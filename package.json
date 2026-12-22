@@ -22,7 +22,7 @@
   "author": "amiwrpremium",
   "type": "module",
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p src/sw/tsconfig.json",
     "format": "prettier --write --cache .",
     "format:check": "prettier --check --cache .",
     "lint": "eslint --cache --max-warnings 0 .",

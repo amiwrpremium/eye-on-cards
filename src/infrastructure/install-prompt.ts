@@ -4,14 +4,13 @@
  * @module
  */
 
+import type { Install } from '../application/ports.ts';
+
 /** Not in the TypeScript DOM types yet. */
-export interface BeforeInstallPromptEvent extends Event {
+interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
   readonly userChoice: Promise<{ readonly outcome: 'accepted' | 'dismissed' }>;
 }
-
-/** Shows the browser's install dialog. Resolves true if the player installed. */
-export type Install = () => Promise<boolean>;
 
 type Target = Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
 

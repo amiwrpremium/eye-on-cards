@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 
-import { DEFAULT_SETTINGS, isTheme, parseSettings, type Settings } from './settings.ts';
+import {
+  DEFAULT_SETTINGS,
+  isTheme,
+  parseSettings,
+  resolveTheme,
+  type Settings,
+} from './settings.ts';
 
 describe('isTheme', () => {
   test('accepts the three themes only', () => {
@@ -11,6 +17,17 @@ describe('isTheme', () => {
       false,
       false,
     ]);
+  });
+});
+
+describe('resolveTheme', () => {
+  test.each([
+    ['system', false, 'light'],
+    ['system', true, 'dark'],
+    ['light', true, 'light'],
+    ['dark', false, 'dark'],
+  ] as const)('%s with a dark system %p is %s', (theme, isDark, resolved) => {
+    expect(resolveTheme(theme, isDark)).toBe(resolved);
   });
 });
 

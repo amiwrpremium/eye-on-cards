@@ -1,11 +1,7 @@
 import { describe, expect, mock, test } from 'bun:test';
 
-import {
-  currentPlatform,
-  requiresManualInstall,
-  watchInstallPrompt,
-  type Install,
-} from './install-prompt.ts';
+import type { Install } from '../application/ports.ts';
+import { currentPlatform, requiresManualInstall, watchInstallPrompt } from './install-prompt.ts';
 
 function promptEvent(
   outcome: 'accepted' | 'dismissed',

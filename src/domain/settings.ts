@@ -22,6 +22,16 @@ export const DEFAULT_SETTINGS: Settings = {
   round: DEFAULT_ROUND_CONFIG,
 };
 
+/** The theme actually shown: "system" resolved against the device setting. */
+export type ResolvedTheme = 'light' | 'dark';
+
+export function resolveTheme(theme: Theme, isSystemDark: boolean): ResolvedTheme {
+  if (theme === 'system') {
+    return isSystemDark ? 'dark' : 'light';
+  }
+  return theme;
+}
+
 export function isTheme(value: unknown): value is Theme {
   return THEME_OPTIONS.includes(value as Theme);
 }

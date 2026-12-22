@@ -4,6 +4,8 @@
  * @module
  */
 
+import type { ResolvedTheme } from '../domain/settings.ts';
+
 export type Cancel = () => void;
 
 export interface Scheduler {
@@ -30,3 +32,20 @@ export interface SoundPlayer {
 export interface Haptics {
   vibrate(pattern: number | readonly number[]): void;
 }
+
+/** Shows the browser's install dialog. Resolves true if the player installed. */
+export type Install = () => Promise<boolean>;
+
+/** Swaps in a waiting new version of the app and reloads. */
+export type ApplyUpdate = () => void;
+
+/** The page's look: light or dark, and the suit colors. */
+export interface Appearance {
+  isSystemDark(): boolean;
+  /** Calls `onChange` when the device switches between light and dark. */
+  watchSystemTheme(onChange: (isDark: boolean) => void): Cancel;
+  apply(theme: ResolvedTheme, hasFourColorSuits: boolean): void;
+}
+
+/** Calls `onLeave` when the player leaves the app or tab. Returns a stop function. */
+export type WatchLeaving = (onLeave: () => void) => Cancel;

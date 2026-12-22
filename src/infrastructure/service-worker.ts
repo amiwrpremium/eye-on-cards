@@ -4,9 +4,8 @@
  * @module
  */
 
+import type { ApplyUpdate } from '../application/ports.ts';
 import { SKIP_WAITING_MESSAGE } from '../offline/cache-strategy.ts';
-
-export type ApplyUpdate = () => void;
 
 type Visibility = Pick<Document, 'addEventListener' | 'visibilityState'>;
 

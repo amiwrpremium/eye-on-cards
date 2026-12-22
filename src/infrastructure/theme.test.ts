@@ -5,21 +5,10 @@ import {
   applyAppearance,
   applyFourColorSuits,
   applyTheme,
+  browserAppearance,
   isSystemDark,
-  resolveTheme,
   watchSystemTheme,
 } from './theme.ts';
-
-describe('resolveTheme', () => {
-  test.each([
-    ['system', false, 'light'],
-    ['system', true, 'dark'],
-    ['light', true, 'light'],
-    ['dark', false, 'dark'],
-  ] as const)('%s with dark system %p is %s', (theme, isDark, resolved) => {
-    expect(resolveTheme(theme, isDark)).toBe(resolved);
-  });
-});
 
 describe('applyTheme', () => {
   test('sets the data attribute, color scheme and browser bar color', () => {
@@ -78,5 +67,18 @@ describe('applyAppearance', () => {
     applyAppearance({ theme: 'system', fourColorSuits: true }, true);
     expect(document.documentElement.dataset['theme']).toBe('dark');
     expect(document.documentElement.dataset['fourColor']).toBe('');
+  });
+});
+
+describe('browserAppearance', () => {
+  test('applies theme and suit colors to the page', () => {
+    browserAppearance.apply('dark', true);
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    expect(document.documentElement.dataset['fourColor']).toBe('');
+    expect(typeof browserAppearance.isSystemDark()).toBe('boolean');
+    const stop = browserAppearance.watchSystemTheme(() => {
+      // Not triggered in this test.
+    });
+    stop();
   });
 });

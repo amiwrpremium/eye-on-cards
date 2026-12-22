@@ -1,6 +1,5 @@
-import type { Settings, Theme } from '../domain/settings.ts';
-
-export type ResolvedTheme = 'light' | 'dark';
+import type { Appearance } from '../application/ports.ts';
+import { resolveTheme, type ResolvedTheme, type Settings } from '../domain/settings.ts';
 
 /** Matches the page background, so the browser bar blends in. */
 export const THEME_COLORS: Readonly<Record<ResolvedTheme, string>> = {
@@ -9,13 +8,6 @@ export const THEME_COLORS: Readonly<Record<ResolvedTheme, string>> = {
 };
 
 export const DARK_QUERY = '(prefers-color-scheme: dark)';
-
-export function resolveTheme(theme: Theme, isDark: boolean): ResolvedTheme {
-  if (theme === 'system') {
-    return isDark ? 'dark' : 'light';
-  }
-  return theme;
-}
 
 /** Sets the theme on the page: CSS reads `data-theme`, the browser reads `color-scheme`. */
 export function applyTheme(
@@ -67,3 +59,13 @@ export function watchSystemTheme(
 export function isSystemDark(): boolean {
   return matchMedia(DARK_QUERY).matches;
 }
+
+/** The real page, for the app. */
+export const browserAppearance: Appearance = {
+  isSystemDark,
+  watchSystemTheme: (onChange) => watchSystemTheme(onChange),
+  apply: (theme, fourColorSuits) => {
+    applyTheme(theme);
+    applyFourColorSuits(fourColorSuits);
+  },
+};

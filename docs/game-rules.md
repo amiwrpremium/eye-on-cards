@@ -8,9 +8,9 @@ other number is fixed so scores stay comparable. The numbers live in
 
 | Decks       | Cards | Answer buttons | Questions, about |
 | ----------- | ----- | -------------- | ---------------- |
-| 1 (default) | 52    | 0 – 1          | 11               |
-| 2           | 104   | 0 – 2          | 24               |
-| 3           | 156   | 0 – 3          | 37               |
+| 1 (default) | 52    | 0 – 1          | 12               |
+| 2           | 104   | 0 – 2          | 25               |
+| 3           | 156   | 0 – 3          | 38               |
 
 ## Speed
 
@@ -25,14 +25,16 @@ other number is fixed so scores stay comparable. The numbers live in
 - The first question comes after 8 cards. Any earlier and almost every answer would be 0.
 - Then one every 3 to 5 cards, picked at random, so players can't tell when to pay attention.
 - Never about the last 2 cards dealt. Remembering those tests nothing.
-- Right answers are spread evenly across 0 up to the number of decks: about half 0 and half 1
-  with one deck. The app picks the answer first, from those that have fallen behind, then a card
-  with that count. Tapping the same number every time scores badly.
+- Right answers are spread evenly across 0 up to the number of decks. At the start of a round,
+  once the shoe is shuffled, the app plans every question's answer: questions with the fewest
+  possible answers first, each taking the answer used least so far. One deck comes out within one
+  of half and half; more decks come out within a couple of points of even. Tapping the same
+  number every time scores badly.
 - The card asked about can be one that hasn't been dealt yet (the answer is 0).
 
 ## Answering and scoring
 
-- You have 5 seconds. No answer counts as wrong.
+- You have 5 seconds. No answer, or an answer after the time is up, counts as wrong.
 - Only the exact count is right.
 - The score is right answers out of all questions, as a whole percentage.
 - Mistakes are split into "said too few", "said too many" and "no answer".

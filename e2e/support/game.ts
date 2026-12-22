@@ -1,0 +1,70 @@
+import { expect, type Page } from '@playwright/test';
+
+export type Speed = 'Slow' | 'Normal' | 'Fast';
+
+/** Opens Home with a fake clock, so a whole round takes seconds instead of minutes. */
+export async function openHome(page: Page): Promise<void> {
+  await page.clock.install();
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Remember every card played.' })).toBeVisible();
+}
+
+export async function chooseRound(page: Page, decks: 1 | 2 | 3, speed: Speed): Promise<void> {
+  await page.getByRole('radio', { name: String(decks), exact: true }).check();
+  await page.getByRole('radio', { name: speed }).check();
+}
+
+export async function startRound(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Start round' }).click();
+  await expect(page.getByRole('button', { name: 'End round' })).toBeVisible();
+}
+
+function playedLabel(count: number): string {
+  return count === 1 ? 'Played 1 time' : `Played ${count} times`;
+}
+
+export interface PlayOptions {
+  /** Return false to answer this question wrong on purpose. */
+  readonly answerRight?: (questionNumber: number) => boolean;
+  readonly decks?: number;
+}
+
+/**
+ * Plays like a player: remembers each dealt card from the screen and answers
+ * every question from memory. Returns how many questions were asked.
+ */
+export async function playRound(page: Page, options: PlayOptions = {}): Promise<number> {
+  const { answerRight = () => true, decks = 1 } = options;
+  const seen = new Map<string, number>();
+  const progress = page.getByRole('progressbar', { name: 'Round progress' });
+  const prompt = page.getByRole('heading', { name: 'How many times has this card been played?' });
+  const results = page.getByRole('heading', { name: 'Results' });
+  let lastDealt = 0;
+  let questions = 0;
+
+  for (let step = 0; step < 10_000; step += 1) {
+    if (await results.isVisible()) {
+      return questions;
+    }
+    if (await prompt.isVisible()) {
+      const asked = await page
+        .locator('.play__question-card [role="img"]')
+        .getAttribute('aria-label');
+      const truth = seen.get(asked ?? '') ?? 0;
+      questions += 1;
+      const given = answerRight(questions) ? truth : (truth + 1) % (decks + 1);
+      await page.getByRole('button', { name: playedLabel(given) }).click();
+      await page.getByRole('button', { name: /Continue now/ }).click();
+      continue;
+    }
+    const dealt = Number(await progress.getAttribute('aria-valuenow'));
+    const card = page.locator('.card-slot [role="img"]');
+    if (dealt > lastDealt && (await card.count()) > 0) {
+      const name = (await card.getAttribute('aria-label')) ?? '';
+      seen.set(name, (seen.get(name) ?? 0) + 1);
+      lastDealt = dealt;
+    }
+    await page.clock.runFor(200);
+  }
+  throw new Error('The round did not finish');
+}

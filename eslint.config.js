@@ -148,7 +148,10 @@ export default defineConfig(
       // Code passed to page.evaluate runs in the browser, where these globals exist.
       'unicorn/isolated-functions': ['error', { overrideGlobals: globals.browser }],
       'unicorn/no-optional-chaining-on-undeclared-variable': 'off',
-      'playwright/expect-expect': ['error', { assertFunctionNames: ['expectNoViolations'] }],
+      'playwright/expect-expect': [
+        'error',
+        { assertFunctionNames: ['expectNoViolations', 'expectNoViolationsWhileTicking'] },
+      ],
       'playwright/no-skipped-test': ['error', { allowConditional: true }],
     },
   },

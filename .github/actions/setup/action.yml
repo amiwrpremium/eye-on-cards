@@ -4,6 +4,12 @@ description: Installs the pinned Bun version and the locked dependencies, with a
 runs:
   using: composite
   steps:
+    - name: Install Node
+      # ESLint, Stylelint and other tools run under Node through bunx.
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24
+
     - name: Install Bun
       uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       with:

@@ -95,8 +95,9 @@ export default defineConfig(
         'error',
         { allowList: { props: true, Props: true, ref: true, Ref: true, env: true } },
       ],
-      // One-line JSDoc type comments are standard.
+      // Standard JSDoc formatting: one-line type comments and leading asterisks.
       'unicorn/single-line-block-comment-style': 'off',
+      'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
       'unicorn/filename-case': ['error', { cases: { kebabCase: true, pascalCase: true } }],
     },
   },

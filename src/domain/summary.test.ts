@@ -17,6 +17,7 @@ describe('percentOf', () => {
     [11, 11, 100],
     [1, 3, 33],
     [2, 3, 67],
+    [23, 40, 58],
     [0, 0, 0],
   ])('%p of %p is %p%', (part, whole, percent) => {
     expect(percentOf(part, whole)).toBe(percent);

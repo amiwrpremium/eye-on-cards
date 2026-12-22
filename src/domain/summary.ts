@@ -19,7 +19,8 @@ export interface RoundSummary {
 }
 
 export function percentOf(part: number, whole: number): number {
-  return whole === 0 ? 0 : Math.round((part / whole) * 100);
+  // Multiply first: (23 / 40) * 100 is 57.4999… in floating point and would round down.
+  return whole === 0 ? 0 : Math.round((part * 100) / whole);
 }
 
 export function summarize(state: Pick<RoundState, 'config' | 'answers'>): RoundSummary {

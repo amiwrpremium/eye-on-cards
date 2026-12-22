@@ -12,10 +12,13 @@ can't stop someone reading the code or writing cards down.
 
 Make cheating pointless rather than impossible:
 
-- Shuffle with a generator seeded from `crypto.getRandomValues`, never from a URL or saved seed.
+- Draw every random number for the shuffle and the questions from `crypto.getRandomValues`. A
+  seeded generator would have a small seed that the first few cards could give away.
 - Show no card history during a round; the deal runs by itself; answers time out after 5 seconds.
-- Stop the round when the page is hidden, loses focus or unloads. Stopped rounds don't count.
-- Spread right answers evenly, so always tapping one number scores badly.
+- Stop the round when the page is hidden, loses focus or unloads, or straight away if it is
+  already hidden. Stopped rounds don't count, and Forward can't bring one back.
+- Answers that arrive after the time limit count as no answer.
+- Plan right answers so they come out even, so always tapping one number scores badly.
 - Expose no test hooks: browser tests play by reading the screen, like a person.
 
 ## Consequences

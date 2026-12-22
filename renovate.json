@@ -15,7 +15,7 @@
   "minimumReleaseAge": "3 days",
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
-    "labels": ["security"],
+    "addLabels": ["security"],
     "minimumReleaseAge": null,
     "schedule": ["at any time"]
   },
@@ -27,10 +27,15 @@
       "automerge": true
     },
     {
-      "description": "Keep GitHub Actions pinned to commits and update them together.",
+      "description": "Keep GitHub Actions pinned to commits and update them together; review majors by hand.",
       "matchManagers": ["github-actions"],
       "groupName": "GitHub Actions",
       "automerge": true
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false
     },
     {
       "description": "Update the linting stack in one pull request.",

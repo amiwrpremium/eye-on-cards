@@ -9,6 +9,8 @@ cspellcache
 eslintcache
 fontsource
 gitleaks
+inlined
+inlines
 knip
 lefthook
 lighthouseci

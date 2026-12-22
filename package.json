@@ -34,7 +34,9 @@
     "test:coverage": "bun test --coverage",
     "postinstall": "bun scripts/copy-fonts.ts",
     "dev": "bun --hot scripts/start.ts",
-    "icons": "bun scripts/generate-icons.ts"
+    "icons": "bun scripts/generate-icons.ts",
+    "build": "bun scripts/build.ts",
+    "preview": "bun scripts/preview.ts"
   },
   "engines": {
     "bun": ">=1.4.5"

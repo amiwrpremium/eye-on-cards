@@ -13,6 +13,8 @@ max_line_length = off
 [*.md]
 trim_trailing_whitespace = false
 max_line_length = off
+# Numbered list items continue at three spaces.
+indent_size = unset
 
 [*.{png,ico,woff2}]
 charset = unset

@@ -1,7 +1,7 @@
 import type { RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
-import type { Scheduler } from '../application/ports.ts';
+import type { Cancel, Scheduler } from '../application/ports.ts';
 
 export const APP_NAME = 'Eye on Cards';
 
@@ -27,7 +27,9 @@ export function useFocusOnMount<T extends HTMLElement>(): RefObject<T | null> {
 /** Listens for key presses on the whole page while `isActive`. */
 export function useKeyDown(handler: (event: KeyboardEvent) => void, isActive = true): void {
   const latest = useRef(handler);
-  latest.current = handler;
+  useLayoutEffect(() => {
+    latest.current = handler;
+  });
   useEffect(() => {
     if (!isActive) {
       return;
@@ -49,16 +51,14 @@ export function useNow(scheduler: Scheduler, intervalMs: number, isActive: boole
     if (!isActive) {
       return;
     }
-    let cancel = (): void => {
-      // Replaced by the first tick.
-    };
+    let cancel: Cancel | null = null;
     const tick = (): void => {
       setNow(scheduler.now());
       cancel = scheduler.after(intervalMs, tick);
     };
     tick();
     return () => {
-      cancel();
+      cancel?.();
     };
   }, [scheduler, intervalMs, isActive]);
   return isActive ? now : scheduler.now();

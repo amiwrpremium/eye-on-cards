@@ -7,6 +7,7 @@ import {
   APP_SHELL,
   cacheName,
   isSkipWaitingMessage,
+  precacheRequest,
   respond,
   shouldHandle,
   staleCaches,
@@ -25,7 +26,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
-      await cache.addAll(__PRECACHE__.map((path) => scoped(path)));
+      await cache.addAll(__PRECACHE__.map((path) => precacheRequest(scoped(path))));
     })(),
   );
 });

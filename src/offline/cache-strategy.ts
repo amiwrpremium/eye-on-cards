@@ -12,6 +12,20 @@ export const APP_SHELL = 'index.html';
 
 export const SKIP_WAITING = 'SKIP_WAITING';
 
+/** Sent by the page when the player accepts an update; the waiting worker then takes over. */
+export const SKIP_WAITING_MESSAGE = { type: SKIP_WAITING } as const;
+
+/**
+ * Precache requests skip the browser's HTTP cache. GitHub Pages lets files be
+ * cached for ten minutes, so a quick release could otherwise store the old
+ * page next to new assets.
+ */
+export const PRECACHE_REQUEST: RequestInit = { cache: 'reload' };
+
+export function precacheRequest(url: string): Request {
+  return new Request(url, PRECACHE_REQUEST);
+}
+
 export function cacheName(version: string): string {
   return `${CACHE_PREFIX}${version}`;
 }

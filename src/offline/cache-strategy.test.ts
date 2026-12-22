@@ -3,6 +3,9 @@ import { describe, expect, mock, test } from 'bun:test';
 import {
   APP_SHELL,
   SKIP_WAITING,
+  PRECACHE_REQUEST,
+  SKIP_WAITING_MESSAGE,
+  precacheRequest,
   cacheName,
   isSkipWaitingMessage,
   respond,
@@ -69,6 +72,17 @@ describe('isSkipWaitingMessage', () => {
     [undefined, false],
   ])('%p is %p', (data, expected) => {
     expect(isSkipWaitingMessage(data)).toBe(expected);
+  });
+});
+
+describe('precacheRequest', () => {
+  test('skips the HTTP cache', () => {
+    expect(PRECACHE_REQUEST).toEqual({ cache: 'reload' });
+    expect(precacheRequest(`${ORIGIN}/app/index.html`).url).toBe(`${ORIGIN}/app/index.html`);
+  });
+
+  test('the page sends the message the worker listens for', () => {
+    expect(isSkipWaitingMessage(SKIP_WAITING_MESSAGE)).toBe(true);
   });
 });
 

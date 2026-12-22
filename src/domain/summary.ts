@@ -1,0 +1,43 @@
+import { isCorrect, type AnswerRecord, type RoundState } from './round.ts';
+import type { RoundConfig } from './rules.ts';
+
+export interface RoundSummary {
+  readonly config: RoundConfig;
+  readonly questions: number;
+  readonly correct: number;
+  /** Right answers as a whole percentage, 0–100. */
+  readonly percent: number;
+  /** Answered lower than the true count. */
+  readonly saidTooFew: number;
+  /** Answered higher than the true count. */
+  readonly saidTooMany: number;
+  /** Time ran out. */
+  readonly missed: number;
+  /** Mean time to answer, over answered questions only. */
+  readonly averageAnswerMs: number | null;
+  readonly mistakes: readonly AnswerRecord[];
+}
+
+export function percentOf(part: number, whole: number): number {
+  return whole === 0 ? 0 : Math.round((part / whole) * 100);
+}
+
+export function summarize(state: Pick<RoundState, 'config' | 'answers'>): RoundSummary {
+  const { answers } = state;
+  const correct = answers.filter((entry) => isCorrect(entry)).length;
+  const answered = answers.filter((entry) => entry.given !== null);
+  const times = answered.map((entry) => entry.answerMs ?? 0);
+  const totalTime = times.reduce((sum, time) => sum + time, 0);
+
+  return {
+    config: state.config,
+    questions: answers.length,
+    correct,
+    percent: percentOf(correct, answers.length),
+    saidTooFew: answered.filter((entry) => (entry.given ?? 0) < entry.correct).length,
+    saidTooMany: answered.filter((entry) => (entry.given ?? 0) > entry.correct).length,
+    missed: answers.length - answered.length,
+    averageAnswerMs: times.length === 0 ? null : Math.round(totalTime / times.length),
+    mistakes: answers.filter((entry) => !isCorrect(entry)),
+  };
+}

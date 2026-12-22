@@ -105,6 +105,60 @@ export default defineConfig(
   },
 
   {
+    name: 'project/layers',
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.{ts,tsx}'],
+    rules: {
+      // Dependencies point inward: ui → application → domain. See docs/architecture.md.
+      'import-x/no-restricted-paths': [
+        'error',
+        {
+          zones: [
+            {
+              target: './src/domain',
+              from: [
+                './src/application',
+                './src/infrastructure',
+                './src/ui',
+                './src/offline',
+                './src/sw',
+                './src/bootstrap.tsx',
+              ],
+              message: 'The game rules must not depend on anything outside src/domain.',
+            },
+            {
+              target: './src/application',
+              from: ['./src/infrastructure', './src/ui', './src/sw', './src/bootstrap.tsx'],
+              message: 'The application layer talks to the outside world through ports only.',
+            },
+            {
+              target: './src/infrastructure',
+              from: ['./src/ui', './src/sw', './src/bootstrap.tsx'],
+              message: 'Adapters must not depend on the UI.',
+            },
+            {
+              target: './src/ui',
+              from: ['./src/infrastructure', './src/sw', './src/bootstrap.tsx'],
+              message: 'The UI gets browser adapters through the Services context.',
+            },
+            {
+              target: './src/offline',
+              from: [
+                './src/domain',
+                './src/application',
+                './src/infrastructure',
+                './src/ui',
+                './src/bootstrap.tsx',
+              ],
+              message: 'Caching rules stand alone so the service worker stays small.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  {
     name: 'project/browser',
     files: ['src/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },

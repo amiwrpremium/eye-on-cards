@@ -40,3 +40,6 @@ pre-push:
   jobs:
     - name: unit tests
       run: bun run test
+
+    - name: unused code
+      run: bun run lint:unused

@@ -5,6 +5,8 @@ beforeinstallprompt
 bunx
 commitlint
 controllerchange
+cspellcache
+eslintcache
 fontsource
 gitleaks
 knip
@@ -21,6 +23,7 @@ seedable
 sonarjs
 statechange
 stylelint
+stylelintcache
 tsbuildinfo
 unsanitized
 updatefound

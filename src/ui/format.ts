@@ -1,5 +1,5 @@
-import type { DeckCount, RoundConfig, Speed } from '../domain/rules.ts';
-import { CARD_DISPLAY_MS } from '../domain/rules.ts';
+import type { DeckCount, Frequency, RoundConfig, Speed } from '../domain/rules.ts';
+import { CARD_DISPLAY_MS, QUESTION_GAPS } from '../domain/rules.ts';
 
 const SPEED_LABELS: Readonly<Record<Speed, string>> = {
   slow: 'Slow',
@@ -18,6 +18,27 @@ export function speedLabel(speed: Speed): string {
 /** "1.5 s per card" */
 export function speedHint(speed: Speed): string {
   return `${formatSeconds(CARD_DISPLAY_MS[speed])} per card`;
+}
+
+const FREQUENCY_LABELS: Readonly<Record<Frequency, string>> = {
+  often: 'Often',
+  normal: 'Normal',
+  rarely: 'Rarely',
+};
+
+export function frequencyLabel(frequency: Frequency): string {
+  return FREQUENCY_LABELS[frequency];
+}
+
+/** "every 3–5 cards" */
+export function frequencyHint(frequency: Frequency): string {
+  const { min, max } = QUESTION_GAPS[frequency];
+  return `every ${min}–${max} cards`;
+}
+
+/** "First question after 8 cards, then every 3–5 cards" */
+export function questionsSummary(config: RoundConfig): string {
+  return `First question after ${config.firstQuestion} cards, then ${frequencyHint(config.frequency)}`;
 }
 
 /** "2 decks · Fast" */

@@ -4,6 +4,9 @@ import {
   configLabel,
   deckLabel,
   formatDuration,
+  frequencyHint,
+  frequencyLabel,
+  questionsSummary,
   formatSeconds,
   percentLabel,
   speedHint,
@@ -27,6 +30,22 @@ describe('format', () => {
       '1.5 s per card',
       '0.8 s per card',
     ]);
+  });
+
+  test('question frequency', () => {
+    expect([frequencyLabel('often'), frequencyLabel('normal'), frequencyLabel('rarely')]).toEqual([
+      'Often',
+      'Normal',
+      'Rarely',
+    ]);
+    expect([frequencyHint('often'), frequencyHint('normal'), frequencyHint('rarely')]).toEqual([
+      'every 2–3 cards',
+      'every 3–5 cards',
+      'every 5–8 cards',
+    ]);
+    expect(
+      questionsSummary({ decks: 1, speed: 'normal', firstQuestion: 12, frequency: 'rarely' }),
+    ).toBe('First question after 12 cards, then every 5–8 cards');
   });
 
   test('round config', () => {

@@ -1,4 +1,5 @@
 actionlint
+amannn
 amiwrpremium
 appinstalled
 beforeinstallprompt
@@ -14,11 +15,13 @@ inlines
 knip
 lefthook
 lighthouseci
+lighthouserc
 markdownlint
 maskable
 mulberry
 navigations
 nojekyll
+ossf
 pagehide
 preact
 precache
@@ -26,11 +29,14 @@ precached
 precaches
 registrator
 resvg
+rhysd
+sarif
 seedable
 sonarjs
 statechange
 stylelint
 stylelintcache
+treosh
 tsbuildinfo
 unsanitized
 updatefound
@@ -38,3 +44,5 @@ visibilitychange
 wdth
 webmanifest
 wght
+zizmor
+zizmorcore

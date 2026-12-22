@@ -27,6 +27,14 @@ describe('watchForLeaving', () => {
     expect(onLeave).toHaveBeenCalledTimes(1);
   });
 
+  test('fires straight away when the page is already hidden', () => {
+    const targets = fakeTargets();
+    targets.document.visibilityState = 'hidden';
+    const onLeave = mock();
+    watchForLeaving(onLeave, targets);
+    expect(onLeave).toHaveBeenCalledTimes(1);
+  });
+
   test.each(['blur', 'pagehide'])('fires on window %s', (type) => {
     const targets = fakeTargets();
     const onLeave = mock();

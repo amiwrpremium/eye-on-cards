@@ -15,7 +15,10 @@ function browserTargets(): LeaveTargets {
   return { document, window: globalThis };
 }
 
-/** Calls `onLeave` when the page is hidden, loses focus or is unloaded. Returns a stop function. */
+/**
+ * Calls `onLeave` when the page is hidden, loses focus or is unloaded, and
+ * straight away if it is already hidden. Returns a stop function.
+ */
 export function watchForLeaving(
   onLeave: () => void,
   targets: LeaveTargets = browserTargets(),
@@ -31,6 +34,7 @@ export function watchForLeaving(
   targets.document.addEventListener('visibilitychange', handleVisibility);
   targets.window.addEventListener('blur', handleLeave);
   targets.window.addEventListener('pagehide', handleLeave);
+  handleVisibility();
   return () => {
     targets.document.removeEventListener('visibilitychange', handleVisibility);
     targets.window.removeEventListener('blur', handleLeave);

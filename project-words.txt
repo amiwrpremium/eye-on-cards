@@ -1,5 +1,6 @@
 actionlint
 amiwrpremium
+bunx
 commitlint
 fontsource
 gitleaks

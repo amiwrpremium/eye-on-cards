@@ -1,0 +1,42 @@
+# Git hooks. Installed automatically by `bun install`.
+# Skip once with LEFTHOOK=0 (for example, LEFTHOOK=0 git commit ...).
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: eslint
+      glob: '*.{js,ts,tsx}'
+      run: bunx eslint --cache --max-warnings 0 --fix {staged_files}
+      stage_fixed: true
+
+    - name: prettier
+      run: bunx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+    - name: stylelint
+      glob: '*.css'
+      run: bunx stylelint --cache --fix {staged_files}
+      stage_fixed: true
+
+    - name: markdownlint
+      glob: '*.md'
+      run: bunx markdownlint-cli2 --fix {staged_files}
+      stage_fixed: true
+
+    - name: spelling
+      run: bunx cspell --no-progress --no-must-find-files --cache {staged_files}
+
+    - name: typecheck
+      glob: '*.{ts,tsx}'
+      run: bun run typecheck
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: bunx commitlint --edit {1}
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: unit tests
+      run: bun run test

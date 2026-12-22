@@ -1,0 +1,152 @@
+// @ts-check
+import js from '@eslint/js';
+import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
+import prettier from 'eslint-config-prettier/flat';
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
+import { importX } from 'eslint-plugin-import-x';
+import jsxA11y from 'eslint-plugin-jsx-a11y-x';
+import noUnsanitized from 'eslint-plugin-no-unsanitized';
+import playwright from 'eslint-plugin-playwright';
+import promise from 'eslint-plugin-promise';
+import reactHooks from 'eslint-plugin-react-hooks';
+import { configs as regexpConfigs } from 'eslint-plugin-regexp';
+import { configs as sonarjsConfigs } from 'eslint-plugin-sonarjs';
+import unicorn from 'eslint-plugin-unicorn';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import globals from 'globals';
+import { configs as tseslintConfigs } from 'typescript-eslint';
+
+export default defineConfig(
+  globalIgnores([
+    'dist/',
+    'coverage/',
+    'test-results/',
+    'playwright-report/',
+    'blob-report/',
+    '.lighthouseci/',
+  ]),
+
+  js.configs.recommended,
+  tseslintConfigs.strictTypeChecked,
+  tseslintConfigs.stylisticTypeChecked,
+  unicorn.configs.recommended,
+  sonarjsConfigs.recommended,
+  importX.flatConfigs.recommended,
+  importX.flatConfigs.typescript,
+  promise.configs['flat/recommended'],
+  regexpConfigs['flat/recommended'],
+  comments.recommended,
+  noUnsanitized.configs.recommended,
+
+  {
+    name: 'project/base',
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+      reportUnusedInlineConfigs: 'error',
+    },
+    languageOptions: {
+      parserOptions: {
+        projectService: {
+          allowDefaultProject: ['*.js'],
+        },
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    settings: {
+      'import-x/resolver-next': [createTypeScriptImportResolver({ alwaysTryTypes: true })],
+    },
+    rules: {
+      // Correctness
+      eqeqeq: ['error', 'always'],
+      'no-console': ['error', { allow: ['warn', 'error'] }],
+      'no-param-reassign': 'error',
+      'prefer-const': 'error',
+      curly: ['error', 'all'],
+
+      // TypeScript
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        { prefer: 'type-imports', fixStyle: 'separate-type-imports' },
+      ],
+      '@typescript-eslint/consistent-type-exports': 'error',
+      '@typescript-eslint/explicit-module-boundary-types': 'error',
+      '@typescript-eslint/switch-exhaustiveness-check': 'error',
+      '@typescript-eslint/no-import-type-side-effects': 'error',
+      '@typescript-eslint/prefer-readonly': 'error',
+      '@typescript-eslint/strict-boolean-expressions': [
+        'error',
+        { allowNullableBoolean: true, allowString: false, allowNumber: false },
+      ],
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+
+      // Imports
+      'import-x/no-cycle': 'error',
+      'import-x/no-self-import': 'error',
+      'import-x/no-useless-path-segments': 'error',
+      'import-x/no-default-export': 'error',
+      'import-x/first': 'error',
+      'import-x/newline-after-import': 'error',
+      'import-x/no-duplicates': 'error',
+      'import-x/no-unresolved': ['error', { ignore: ['^bun:'] }],
+
+      // Unicorn: keep names readable and allow the null DOM APIs return
+      'unicorn/no-null': 'off',
+      'unicorn/name-replacements': [
+        'error',
+        { allowList: { props: true, Props: true, ref: true, Ref: true, env: true } },
+      ],
+      'unicorn/filename-case': ['error', { cases: { kebabCase: true, pascalCase: true } }],
+    },
+  },
+
+  {
+    name: 'project/browser',
+    files: ['src/**/*.{ts,tsx}'],
+    languageOptions: { globals: globals.browser },
+  },
+
+  {
+    name: 'project/ui',
+    files: ['src/**/*.tsx'],
+    ...jsxA11y.configs.strict,
+  },
+  {
+    name: 'project/hooks',
+    files: ['src/**/*.tsx'],
+    ...reactHooks.configs.flat['recommended-latest'],
+  },
+
+  {
+    name: 'project/tests',
+    files: ['src/**/*.test.{ts,tsx}', 'test/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-non-null-assertion': 'off',
+      'sonarjs/no-duplicate-string': 'off',
+      'unicorn/no-useless-undefined': 'off',
+    },
+  },
+
+  {
+    name: 'project/e2e',
+    files: ['e2e/**/*.ts'],
+    ...playwright.configs['flat/recommended'],
+  },
+
+  {
+    name: 'project/node',
+    files: ['scripts/**/*.ts', '*.config.{js,ts}', 'eslint.config.js'],
+    languageOptions: { globals: { ...globals.node, Bun: 'readonly' } },
+    rules: {
+      'no-console': 'off',
+      'import-x/no-default-export': 'off',
+    },
+  },
+
+  {
+    name: 'project/js',
+    files: ['**/*.js'],
+    extends: [tseslintConfigs.disableTypeChecked],
+  },
+
+  prettier,
+);

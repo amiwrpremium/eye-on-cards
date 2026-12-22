@@ -21,9 +21,15 @@
   "license": "MIT",
   "author": "amiwrpremium",
   "type": "module",
-  "scripts": {},
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
   "engines": {
     "bun": ">=1.4.5"
   },
-  "packageManager": "bun@1.4.5"
+  "packageManager": "bun@1.4.5",
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "typescript": "6.0.3"
+  }
 }

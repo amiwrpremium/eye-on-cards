@@ -3,6 +3,7 @@ actionlint
 amannn
 amiwrpremium
 appinstalled
+autorun
 beforeinstallprompt
 bunfig
 bunx
@@ -18,6 +19,7 @@ inlined
 inlines
 knip
 lefthook
+lhci
 lighthouseci
 lighthouserc
 markdownlint

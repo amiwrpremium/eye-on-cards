@@ -1,0 +1,57 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices",
+    ":semanticCommits",
+    ":maintainLockFilesWeekly",
+    ":rebaseStalePrs",
+    "schedule:weekly"
+  ],
+  "timezone": "UTC",
+  "labels": ["dependencies"],
+  "rangeStrategy": "pin",
+  "dependencyDashboard": true,
+  "prConcurrentLimit": 5,
+  "minimumReleaseAge": "3 days",
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "labels": ["security"],
+    "minimumReleaseAge": null,
+    "schedule": ["at any time"]
+  },
+  "packageRules": [
+    {
+      "description": "Let small updates of tools merge themselves once CI passes.",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "automerge": true
+    },
+    {
+      "description": "Keep GitHub Actions pinned to commits and update them together.",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions",
+      "automerge": true
+    },
+    {
+      "description": "Update the linting stack in one pull request.",
+      "matchPackageNames": ["eslint", "@eslint/**", "typescript-eslint", "eslint-*", "globals"],
+      "groupName": "ESLint"
+    },
+    {
+      "description": "Bun and its types move together.",
+      "matchPackageNames": ["bun", "@types/bun"],
+      "groupName": "Bun"
+    },
+    {
+      "description": "Playwright and its accessibility checker move together.",
+      "matchPackageNames": ["@playwright/test", "@axe-core/playwright"],
+      "groupName": "Playwright"
+    },
+    {
+      "description": "typescript-eslint supports TypeScript below 6.1; wait for it before a TypeScript major.",
+      "matchPackageNames": ["typescript"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}

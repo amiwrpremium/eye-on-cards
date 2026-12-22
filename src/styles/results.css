@@ -1,0 +1,151 @@
+.score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.score__percent {
+  font-size: 3.5625rem;
+  font-weight: 400;
+  line-height: 4rem;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.score__count {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.score__chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.chip--label {
+  width: auto;
+  height: 32px;
+  padding: 0 var(--space-3);
+  border-color: var(--color-outline-muted);
+  background: transparent;
+  color: var(--color-icon);
+  font-size: 0.875rem;
+}
+
+.chip--highlight {
+  border-color: transparent;
+  background: var(--color-correct-container);
+  color: var(--color-on-correct-container);
+}
+
+.results__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: var(--space-2);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+}
+
+.stat__value {
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.75rem;
+}
+
+.stat__label {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.results__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.results__hint {
+  margin-top: calc(var(--space-2) * -1);
+  font-size: 0.8125rem;
+}
+
+.mistakes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mistake {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px var(--space-3);
+}
+
+.mistake .card {
+  --card-width: 34px;
+}
+
+.mistake__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.mistake__truth {
+  font-weight: 500;
+}
+
+.history {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history__item {
+  display: flex;
+  justify-content: center;
+}
+
+.history__item .card {
+  --card-width: 34px;
+}
+
+.history__question {
+  align-items: center;
+  border-radius: var(--radius-xs);
+  aspect-ratio: 5 / 7;
+}
+
+.history__question--right {
+  background: var(--color-correct-container);
+  color: var(--color-on-correct-container);
+}
+
+.history__question--wrong {
+  background: var(--color-wrong-container);
+  color: var(--color-on-wrong-container);
+}

@@ -59,7 +59,7 @@ The first browser test run needs the browsers: `bunx playwright install`.
 
 [Lefthook](https://lefthook.dev) runs on every commit: lint, format, spell check and type check
 on staged files, and [Conventional Commits](https://www.conventionalcommits.org) for the message.
-Unit tests run before each push.
+Unit tests and the unused-code check run before each push.
 
 ## Project layout
 
@@ -89,8 +89,11 @@ One-time setup on GitHub:
 
 1. **Settings → Pages → Source:** GitHub Actions.
 2. **Settings → Secrets → Actions:** add `RELEASE_PLEASE_TOKEN`, a fine-grained token with
-   contents and pull request write access, so release pull requests run CI.
-3. Install the [Renovate app](https://github.com/apps/renovate) for dependency updates.
+   contents, issues and pull request write access. Release pull requests then run CI. Without
+   it, turn on **Settings → Actions → Allow GitHub Actions to create and approve pull requests**.
+3. **Settings → Branches:** protect `main` and require the **CI passed** check.
+4. Install the [Renovate app](https://github.com/apps/renovate) for dependency updates.
+5. Leave CodeQL's default setup off; the CodeQL workflow does the scanning.
 
 ## License
 

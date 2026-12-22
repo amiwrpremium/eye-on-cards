@@ -133,8 +133,8 @@ export function App(): JSX.Element {
           round={settings.round}
           bestScores={bestScores}
           theme={theme}
-          onRoundChange={(next) => {
-            updateSettings({ ...settings, round: next });
+          onEditRules={() => {
+            navigate('settings');
           }}
           onToggleTheme={() => {
             updateSettings({ ...settings, theme: theme === 'dark' ? 'light' : 'dark' });

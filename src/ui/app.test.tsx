@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/preact';
+import { act, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
 
 import { createTestServices, type TestServices } from '../../test/support/services.ts';
@@ -75,7 +75,7 @@ describe('App', () => {
     renderApp(services);
     expect(document.documentElement.dataset['theme']).toBe('dark');
     expect(document.documentElement.dataset['fourColor']).toBe('');
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: '2' }).checked).toBe(true);
+    expect(screen.getByText(/2 decks · Slow/)).toBeDefined();
   });
 
   test('follows the system theme until one is chosen', async () => {
@@ -98,15 +98,21 @@ describe('App', () => {
     expect(services.preferences.loadSettings().theme).toBe('light');
   });
 
-  test('remembers the decks and speed', () => {
+  test('changes the round rules in Settings and remembers them', () => {
     const services = renderApp();
-    fireEvent.click(screen.getByRole('radio', { name: '3' }));
-    fireEvent.click(screen.getByRole('radio', { name: /Slow/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Change round rules' }));
+    expect(location.hash).toBe('#/settings');
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Decks' })).getByRole('radio', { name: '3' }),
+    );
+    fireEvent.click(screen.getByRole('radio', { name: 'Slow' }));
+    fireEvent.click(screen.getByRole('radio', { name: '16' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Often' }));
     expect(services.preferences.loadSettings().round).toEqual({
       decks: 3,
       speed: 'slow',
-      firstQuestion: 8,
-      frequency: 'normal',
+      firstQuestion: 16,
+      frequency: 'often',
     });
   });
 

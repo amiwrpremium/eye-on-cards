@@ -1,20 +1,20 @@
 import type { JSX } from 'preact';
 
 import { bestFor, type BestScores } from '../../domain/best-scores.ts';
-import { DECK_OPTIONS, SPEED_OPTIONS, type RoundConfig } from '../../domain/rules.ts';
+import type { RoundConfig } from '../../domain/rules.ts';
 import type { ResolvedTheme } from '../../domain/settings.ts';
 import { AppLogo, Icon } from '../components/icon.tsx';
 import { CardBack, PlayingCard } from '../components/playing-card.tsx';
-import { SegmentedControl } from '../components/segmented-control.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
-import { configLabel, percentLabel, speedHint, speedLabel } from '../format.ts';
+import { configLabel, percentLabel, questionsSummary, speedHint } from '../format.ts';
 import { APP_NAME, useDocumentTitle, useFocusOnMount } from '../hooks.ts';
 
 export interface HomeScreenProps {
   readonly round: RoundConfig;
   readonly bestScores: BestScores;
   readonly theme: ResolvedTheme;
-  readonly onRoundChange: (round: RoundConfig) => void;
+  /** Opens Settings, where the round rules are. */
+  readonly onEditRules: () => void;
   readonly onToggleTheme: () => void;
   readonly onStart: () => void;
   readonly onOpenSettings: () => void;
@@ -26,14 +26,11 @@ export interface HomeScreenProps {
   };
 }
 
-const DECK_SEGMENTS = DECK_OPTIONS.map((decks) => ({ value: decks, label: String(decks) }));
-const SPEED_SEGMENTS = SPEED_OPTIONS.map((speed) => ({ value: speed, label: speedLabel(speed) }));
-
 export function HomeScreen({
   round,
   bestScores,
   theme,
-  onRoundChange,
+  onEditRules,
   onToggleTheme,
   onStart,
   onOpenSettings,
@@ -79,27 +76,25 @@ export function HomeScreen({
           </p>
         </div>
 
-        <div class="home__options">
-          <SegmentedControl
-            legend="Decks"
-            name="decks"
-            options={DECK_SEGMENTS}
-            value={round.decks}
-            onChange={(decks) => {
-              onRoundChange({ ...round, decks });
-            }}
-          />
-          <SegmentedControl
-            legend="Speed"
-            hint={speedHint(round.speed)}
-            name="speed"
-            options={SPEED_SEGMENTS}
-            value={round.speed}
-            onChange={(speed) => {
-              onRoundChange({ ...round, speed });
-            }}
-          />
-        </div>
+        <section class="tile rules-tile" aria-labelledby="rules-title">
+          <div class="rules-tile__text">
+            <h2 class="rules-tile__title" id="rules-title">
+              Round rules
+            </h2>
+            <p class="rules-tile__main">
+              {configLabel(round)} · {speedHint(round.speed)}
+            </p>
+            <p class="rules-tile__detail">{questionsSummary(round)}</p>
+          </div>
+          <button
+            type="button"
+            class="button button--outlined rules-tile__change"
+            aria-label="Change round rules"
+            onClick={onEditRules}
+          >
+            Change
+          </button>
+        </section>
 
         <div class="home__footer">
           {installOffer !== undefined && (
@@ -129,7 +124,7 @@ export function HomeScreen({
           <div class="tile best-tile">
             <div class="best-tile__text">
               <span class="best-tile__label">Best score</span>
-              <span class="best-tile__combo">{configLabel(round)}</span>
+              <span class="best-tile__combo">With these rules</span>
             </div>
             <span class="best-tile__value">{percentLabel(bestFor(bestScores, round))}</span>
           </div>

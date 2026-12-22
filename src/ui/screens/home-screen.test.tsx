@@ -8,7 +8,7 @@ function renderHome(overrides: Partial<HomeScreenProps> = {}): HomeScreenProps {
     round: { decks: 1, speed: 'normal', firstQuestion: 8, frequency: 'normal' },
     bestScores: { '1-normal-8-normal': 84 },
     theme: 'light',
-    onRoundChange: mock(),
+    onEditRules: mock(),
     onToggleTheme: mock(),
     onStart: mock(),
     onOpenSettings: mock(),
@@ -27,34 +27,26 @@ describe('HomeScreen', () => {
     expect(document.title).toBe('Eye on Cards');
   });
 
-  test('shows the best score for the chosen decks and speed', () => {
+  test('sums up the round rules and their best score', () => {
     renderHome();
-    expect(screen.getByText('1 deck · Normal')).toBeDefined();
+    const rules = screen.getByRole('region', { name: 'Round rules' });
+    expect(rules.textContent).toContain('1 deck · Normal · 1.5 s per card');
+    expect(rules.textContent).toContain('First question after 8 cards, then every 3–5 cards');
     expect(screen.getByText('84%')).toBeDefined();
   });
 
-  test('shows a dash when there is no best score yet', () => {
-    renderHome({ round: { decks: 3, speed: 'fast', firstQuestion: 8, frequency: 'normal' } });
+  test('shows a dash when there is no best score yet for these rules', () => {
+    renderHome({ round: { decks: 4, speed: 'fast', firstQuestion: 16, frequency: 'often' } });
     expect(screen.getByText('—')).toBeDefined();
+    expect(screen.getByRole('region', { name: 'Round rules' }).textContent).toContain(
+      '4 decks · Fast · 0.8 s per card',
+    );
   });
 
-  test('changes decks and speed', () => {
+  test('opens the rules in Settings', () => {
     const props = renderHome();
-    fireEvent.click(screen.getByRole('radio', { name: '2' }));
-    expect(props.onRoundChange).toHaveBeenCalledWith({
-      decks: 2,
-      speed: 'normal',
-      firstQuestion: 8,
-      frequency: 'normal',
-    });
-    fireEvent.click(screen.getByRole('radio', { name: /Fast/ }));
-    expect(props.onRoundChange).toHaveBeenCalledWith({
-      decks: 1,
-      speed: 'fast',
-      firstQuestion: 8,
-      frequency: 'normal',
-    });
-    expect(screen.getByRole('group', { name: 'Speed · 1.5 s per card' })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Change round rules' }));
+    expect(props.onEditRules).toHaveBeenCalledTimes(1);
   });
 
   test('starts a round, opens settings and how to play', () => {
@@ -88,6 +80,6 @@ describe('HomeScreen', () => {
 
   test('hides the install card otherwise', () => {
     renderHome();
-    expect(screen.queryByRole('region')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Install Eye on Cards' })).toBeNull();
   });
 });

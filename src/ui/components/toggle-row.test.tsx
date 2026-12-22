@@ -6,7 +6,7 @@ import { ToggleRow } from './toggle-row.tsx';
 describe('ToggleRow', () => {
   test('is a labelled switch with a description', () => {
     render(<ToggleRow label="Sound" description="Deal and answer sounds" isOn onChange={mock()} />);
-    const toggle = screen.getByRole<HTMLInputElement>('switch', { name: /Sound/ });
+    const toggle = screen.getByRole<HTMLInputElement>('switch', { name: 'Sound' });
     expect(toggle.checked).toBe(true);
     expect(toggle.getAttribute('aria-describedby')).toBe(
       screen.getByText('Deal and answer sounds').id,

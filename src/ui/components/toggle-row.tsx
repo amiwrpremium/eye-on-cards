@@ -17,11 +17,14 @@ export function ToggleRow({
   onChange,
   children,
 }: ToggleRowProps): JSX.Element {
+  const labelId = useId();
   const descriptionId = useId();
   return (
     <label class="toggle-row">
       <span class="toggle-row__text">
-        <span class="toggle-row__label">{label}</span>
+        <span class="toggle-row__label" id={labelId}>
+          {label}
+        </span>
         {description !== undefined && (
           <span class="toggle-row__description" id={descriptionId}>
             {description}
@@ -34,6 +37,8 @@ export function ToggleRow({
         type="checkbox"
         role="switch"
         checked={isOn}
+        // Name from the label only; the description is read once, as a description.
+        aria-labelledby={labelId}
         aria-describedby={description === undefined ? undefined : descriptionId}
         onChange={(event) => {
           onChange(event.currentTarget.checked);

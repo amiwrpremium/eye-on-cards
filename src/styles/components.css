@@ -330,9 +330,9 @@
 
 .snackbar {
   position: fixed;
-  right: var(--space-4);
+  right: max(var(--space-4), env(safe-area-inset-right));
   bottom: max(var(--space-4), env(safe-area-inset-bottom));
-  left: var(--space-4);
+  left: max(var(--space-4), env(safe-area-inset-left));
   z-index: 10;
   display: flex;
   align-items: center;
@@ -347,6 +347,20 @@
   color: var(--color-on-snackbar);
   font-size: 0.875rem;
   box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
+}
+
+.snackbar__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.snackbar__dismiss {
+  color: var(--color-on-snackbar);
+}
+
+.snackbar__dismiss:hover {
+  background: rgb(255 255 255 / 12%);
 }
 
 .snackbar__action {

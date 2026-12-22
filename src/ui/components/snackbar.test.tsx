@@ -12,6 +12,13 @@ describe('Snackbar', () => {
     expect(onAction).toHaveBeenCalledTimes(1);
   });
 
+  test('can be dismissed', () => {
+    const onDismiss = mock();
+    render(<Snackbar message="A new version is ready." onDismiss={onDismiss} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
   test('can be a plain message', () => {
     render(<Snackbar message="Saved" />);
     expect(screen.queryByRole('button')).toBeNull();

@@ -240,7 +240,14 @@ export function App(): JSX.Element {
     <>
       {screen}
       {applyUpdate !== null && route === 'home' && (
-        <Snackbar message="A new version is ready." actionLabel="Reload" onAction={applyUpdate} />
+        <Snackbar
+          message="A new version is ready."
+          actionLabel="Reload"
+          onAction={applyUpdate}
+          onDismiss={() => {
+            setApplyUpdate(null);
+          }}
+        />
       )}
     </>
   );

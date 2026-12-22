@@ -10,8 +10,19 @@ import { DIST } from './paths.ts';
 /** "/eye-on-cards/", taken from the homepage URL. */
 export const BASE_PATH = new URL(packageJson.homepage).pathname;
 
+function decode(path: string): string | null {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return null;
+  }
+}
+
 function resolveFile(pathname: string): string | null {
-  const relative = decodeURIComponent(pathname.slice(BASE_PATH.length));
+  const relative = decode(pathname.slice(BASE_PATH.length));
+  if (relative === null || relative.includes('\0')) {
+    return null;
+  }
   const isFolder = relative === '' || relative.endsWith('/');
   const file = path.resolve(DIST, isFolder ? `${relative}index.html` : relative);
   // Refuse anything that escapes dist/, such as "/../package.json".
@@ -21,6 +32,9 @@ function resolveFile(pathname: string): string | null {
 export function startPreview(port: number): ReturnType<typeof Bun.serve> {
   return Bun.serve({
     port,
+    // Only this machine, and plain error pages without stack traces.
+    hostname: 'localhost',
+    development: false,
     async fetch(request) {
       const { pathname } = new URL(request.url);
       if (pathname === '/' || pathname === BASE_PATH.slice(0, -1)) {

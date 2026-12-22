@@ -9,6 +9,7 @@ await copyFonts();
 
 const server = Bun.serve({
   port: Number(process.env['PORT'] ?? 3000),
+  hostname: 'localhost',
   routes: { '/': index },
   development: { hmr: true, console: true },
 });

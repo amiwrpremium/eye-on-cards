@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/preact';
+import { act, fireEvent, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
 import { render } from 'preact';
 
@@ -30,6 +30,30 @@ describe('bootstrap', () => {
   test('renders the app with real browser services', async () => {
     await boot(false);
     expect(screen.getByRole('button', { name: 'Start round' })).toBeDefined();
+  });
+
+  test('deals a securely shuffled round', async () => {
+    await boot(false);
+    await act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Start round' }));
+    });
+    expect(screen.getByRole('banner').textContent).toContain('Card 1 of 52');
+  });
+
+  test('knows when it runs as an installed app', async () => {
+    spyOn(globalThis, 'matchMedia').mockImplementation(
+      (query: string) =>
+        ({
+          matches: query.includes('standalone'),
+          addEventListener: mock(),
+          removeEventListener: mock(),
+        }) as unknown as MediaQueryList,
+    );
+    await boot(false);
+    await act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    });
+    expect(screen.getByText('Installed on this device')).toBeDefined();
   });
 
   test('tries to register the service worker when enabled, and survives failure', async () => {

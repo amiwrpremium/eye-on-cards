@@ -28,8 +28,9 @@
   min-height: 0;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   padding: var(--space-4) var(--space-6);
+  overflow-y: auto;
 }
 
 .play__deal {
@@ -217,6 +218,7 @@
 }
 
 .play__footer {
+  pointer-events: none;
   display: flex;
   flex: none;
   align-items: center;
@@ -225,6 +227,55 @@
   padding: 0 var(--space-6) var(--space-6);
   color: var(--color-text-muted);
   font-size: 0.8125rem;
+}
+
+/* Short screens, such as a phone with browser toolbars: shrink the question. */
+@media (height <= 640px) {
+  .play {
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+  }
+
+  .play__question,
+  .play__panel {
+    gap: var(--space-3);
+  }
+
+  .play__question-card .card {
+    --card-width: min(120px, 32vw, 24dvh);
+  }
+
+  .play__prompt {
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+  }
+
+  .answer {
+    height: 56px;
+  }
+
+  .play__note,
+  .play__footer {
+    display: none;
+  }
+}
+
+/* Phones in landscape: the card sits beside the question. */
+@media (orientation: landscape) and (height <= 500px) {
+  .play__question {
+    flex-direction: row;
+    justify-content: center;
+    max-width: none;
+    gap: var(--space-6);
+  }
+
+  .play__panel {
+    max-width: 420px;
+  }
+
+  .play__prompt {
+    text-align: left;
+  }
 }
 
 /* Keyboard hints only make sense with a keyboard. */

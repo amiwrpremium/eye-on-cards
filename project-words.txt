@@ -8,7 +8,9 @@ knip
 lefthook
 lighthouseci
 markdownlint
+mulberry
 preact
+seedable
 sonarjs
 stylelint
 tsbuildinfo

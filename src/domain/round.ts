@@ -54,8 +54,6 @@ export type RoundState =
   | (RoundBase & { readonly phase: 'finished' })
   | (RoundBase & { readonly phase: 'stopped' });
 
-export type RoundPhase = RoundState['phase'];
-
 function base(state: RoundState): RoundBase {
   return {
     config: state.config,

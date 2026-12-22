@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/main.tsx",
+    "src/theme-boot.ts",
+    "src/sw/service-worker.ts",
+    "scripts/*.ts",
+    "src/**/*.test.{ts,tsx}",
+    "test/*.ts"
+  ],
+  "project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts", "test/**/*.ts", "e2e/**/*.ts"],
+  "ignoreDependencies": ["@fontsource-variable/roboto"],
+  "ignoreExportsUsedInFile": true
+}

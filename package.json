@@ -30,7 +30,8 @@
     "lint:css": "stylelint --cache \"src/**/*.css\" --allow-empty-input",
     "lint:md": "markdownlint-cli2 \"**/*.md\"",
     "lint:spelling": "cspell --no-progress --cache --gitignore \"**\"",
-    "test": "bun test"
+    "test": "bun test",
+    "test:coverage": "bun test --coverage"
   },
   "engines": {
     "bun": ">=1.4.5"

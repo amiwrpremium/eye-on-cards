@@ -1,0 +1,216 @@
+import { describe, expect, test } from 'bun:test';
+
+import { ManualScheduler, RecordingHaptics, RecordingSound } from '../../test/support/fakes.ts';
+import { mulberry32 } from '../domain/random.ts';
+import { timesPlayed, type RoundState } from '../domain/round.ts';
+import {
+  ANSWER_TIME_MS,
+  CARD_DISPLAY_MS,
+  CARD_GAP_MS,
+  FEEDBACK_MS,
+  type RoundConfig,
+} from '../domain/rules.ts';
+import {
+  RoundController,
+  WRONG_ANSWER_VIBRATION,
+  type FeedbackOptions,
+  type RoundSnapshot,
+} from './round-controller.ts';
+
+const CONFIG: RoundConfig = { decks: 1, speed: 'normal' };
+const DISPLAY = CARD_DISPLAY_MS.normal;
+/** Time from the start until the eighth card's display ends and the first question opens. */
+const FIRST_QUESTION_AT = 8 * DISPLAY + 7 * CARD_GAP_MS;
+
+const ALL_ON: FeedbackOptions = { sound: true, vibrate: true };
+
+function setup({
+  config = CONFIG,
+  feedback = ALL_ON,
+}: { config?: RoundConfig; feedback?: FeedbackOptions } = {}): {
+  controller: RoundController;
+  scheduler: ManualScheduler;
+  sound: RecordingSound;
+  haptics: RecordingHaptics;
+} {
+  const scheduler = new ManualScheduler();
+  const sound = new RecordingSound();
+  const haptics = new RecordingHaptics();
+  const controller = new RoundController({
+    config,
+    random: mulberry32(42),
+    scheduler,
+    sound,
+    haptics,
+    feedback: () => feedback,
+  });
+  return { controller, scheduler, sound, haptics };
+}
+
+function questionOf(controller: RoundController): Extract<RoundState, { phase: 'asking' }> {
+  const { state } = controller.snapshot;
+  if (state.phase !== 'asking') {
+    throw new Error(`expected a question, got ${state.phase}`);
+  }
+  return state;
+}
+
+function wrongAnswerFor(state: Extract<RoundState, { phase: 'asking' }>): number {
+  return state.question.answer === 0 ? 1 : 0;
+}
+
+describe('RoundController', () => {
+  test('waits for start before dealing', () => {
+    const { controller, scheduler } = setup();
+    expect(controller.snapshot.state.phase).toBe('ready');
+    expect(controller.snapshot.timing).toEqual({ startedAt: 0, durationMs: null });
+    scheduler.advance(10_000);
+    expect(controller.snapshot.state.dealt).toBe(0);
+  });
+
+  test('shows each card for the speed, then a short blank gap', () => {
+    const { controller, scheduler, sound } = setup();
+    controller.start();
+    expect(controller.snapshot.state.phase).toBe('showing');
+    expect(controller.snapshot.timing).toEqual({ startedAt: 0, durationMs: DISPLAY });
+    expect(sound.played).toEqual(['deal']);
+
+    scheduler.advance(DISPLAY - 1);
+    expect(controller.snapshot.state.phase).toBe('showing');
+    scheduler.advance(1);
+    expect(controller.snapshot.state.phase).toBe('gap');
+    expect(controller.snapshot.timing).toEqual({ startedAt: DISPLAY, durationMs: CARD_GAP_MS });
+
+    scheduler.advance(CARD_GAP_MS);
+    expect(controller.snapshot.state.dealt).toBe(2);
+    expect(sound.played).toEqual(['deal', 'deal']);
+  });
+
+  test.each([
+    ['slow', CARD_DISPLAY_MS.slow],
+    ['fast', CARD_DISPLAY_MS.fast],
+  ] as const)('uses the %s speed', (speed, display) => {
+    const { controller } = setup({ config: { decks: 1, speed } });
+    controller.start();
+    expect(controller.snapshot.timing.durationMs).toBe(display);
+  });
+
+  test('ignores a second start', () => {
+    const { controller } = setup();
+    controller.start();
+    controller.start();
+    expect(controller.snapshot.state.dealt).toBe(1);
+  });
+
+  test('asks after the eighth card and records the answer time', () => {
+    const { controller, scheduler, sound, haptics } = setup();
+    controller.start();
+    scheduler.advance(FIRST_QUESTION_AT);
+    const question = questionOf(controller);
+    expect(controller.snapshot.timing.durationMs).toBe(ANSWER_TIME_MS);
+
+    scheduler.advance(2100);
+    controller.answer(timesPlayed(question, question.question.card));
+    const { state, timing } = controller.snapshot;
+    expect(state.phase).toBe('feedback');
+    expect(state.answers[0]?.answerMs).toBe(2100);
+    expect(timing.durationMs).toBe(FEEDBACK_MS.correct);
+    expect(sound.played.at(-1)).toBe('correct');
+    expect(haptics.patterns).toEqual([]);
+  });
+
+  test('plays the wrong sound and vibrates on a wrong answer', () => {
+    const { controller, scheduler, sound, haptics } = setup();
+    controller.start();
+    scheduler.advance(FIRST_QUESTION_AT);
+    controller.answer(wrongAnswerFor(questionOf(controller)));
+    expect(sound.played.at(-1)).toBe('wrong');
+    expect(haptics.patterns).toEqual([WRONG_ANSWER_VIBRATION]);
+    expect(controller.snapshot.timing.durationMs).toBe(FEEDBACK_MS.wrong);
+  });
+
+  test('counts running out of time as wrong', () => {
+    const { controller, scheduler, sound } = setup();
+    controller.start();
+    scheduler.advance(FIRST_QUESTION_AT + ANSWER_TIME_MS);
+    const { state } = controller.snapshot;
+    expect(state.phase).toBe('feedback');
+    expect(state.answers[0]?.given).toBeNull();
+    expect(sound.played.at(-1)).toBe('wrong');
+  });
+
+  test('moves on after the feedback, or straight away when asked', () => {
+    const { controller, scheduler } = setup();
+    controller.start();
+    scheduler.advance(FIRST_QUESTION_AT);
+    controller.answer(0);
+    controller.continueNow();
+    expect(controller.snapshot.state.phase).toBe('gap');
+    scheduler.advance(CARD_GAP_MS);
+    expect(controller.snapshot.state.dealt).toBe(9);
+  });
+
+  test('stays quiet and still when sound and vibration are off', () => {
+    const { controller, scheduler, sound, haptics } = setup({
+      feedback: { sound: false, vibrate: false },
+    });
+    controller.start();
+    scheduler.advance(FIRST_QUESTION_AT);
+    controller.answer(wrongAnswerFor(questionOf(controller)));
+    expect(sound.played).toEqual([]);
+    expect(haptics.patterns).toEqual([]);
+  });
+
+  test('stops the round and cancels the pending timer', () => {
+    const { controller, scheduler } = setup();
+    controller.start();
+    controller.stop();
+    expect(controller.snapshot.state.phase).toBe('stopped');
+    expect(scheduler.pending).toBe(0);
+    scheduler.advance(60_000);
+    expect(controller.snapshot.state.dealt).toBe(1);
+  });
+
+  test('tells listeners about every change until they unsubscribe', () => {
+    const { controller, scheduler } = setup();
+    const phases: string[] = [];
+    const unsubscribe = controller.subscribe((snapshot) => {
+      phases.push(snapshot.state.phase);
+    });
+    controller.start();
+    scheduler.advance(DISPLAY);
+    unsubscribe();
+    scheduler.advance(CARD_GAP_MS);
+    expect(phases).toEqual(['showing', 'gap']);
+  });
+
+  test('dispose cancels timers and drops listeners', () => {
+    const { controller, scheduler } = setup();
+    const seen: RoundSnapshot[] = [];
+    controller.subscribe((snapshot) => {
+      seen.push(snapshot);
+    });
+    controller.start();
+    controller.dispose();
+    expect(scheduler.pending).toBe(0);
+    scheduler.advance(60_000);
+    expect(seen).toHaveLength(1);
+  });
+
+  test('plays a whole round to the end', () => {
+    const { controller, scheduler } = setup({ config: { decks: 2, speed: 'fast' } });
+    controller.subscribe(({ state }) => {
+      if (state.phase === 'asking') {
+        controller.answer(timesPlayed(state, state.question.card));
+      }
+    });
+    controller.start();
+    scheduler.advance(10 * 60_000);
+    const { state, timing } = controller.snapshot;
+    expect(state.phase).toBe('finished');
+    expect(state.dealt).toBe(104);
+    expect(state.answers.every((entry) => entry.given === entry.correct)).toBe(true);
+    expect(timing.durationMs).toBeNull();
+    expect(scheduler.pending).toBe(0);
+  });
+});

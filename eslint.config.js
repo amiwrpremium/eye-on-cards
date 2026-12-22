@@ -95,6 +95,8 @@ export default defineConfig(
         'error',
         { allowList: { props: true, Props: true, ref: true, Ref: true, env: true } },
       ],
+      // One-line JSDoc type comments are standard.
+      'unicorn/single-line-block-comment-style': 'off',
       'unicorn/filename-case': ['error', { cases: { kebabCase: true, pascalCase: true } }],
     },
   },

@@ -15,6 +15,34 @@ Every few cards the app shows a card and asks how many times it has been played 
 - Installs as an app and works offline.
 - Fair play: leaving the app stops the round, and there is no way to scroll back.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/light-home.png" width="200" alt="Home: choose decks and speed, see your best score, start a round">
+  <img src="docs/screenshots/light-dealing.png" width="200" alt="A card being dealt, with the round's progress above it">
+  <img src="docs/screenshots/light-question.png" width="200" alt="A question: how many times has the 2 of diamonds been played, with a 5 second timer">
+  <img src="docs/screenshots/light-feedback.png" width="200" alt="A right answer: Correct. It was played 0 times">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/dark-question.png" width="200" alt="The question screen in the dark theme">
+  <img src="docs/screenshots/dark-feedback.png" width="200" alt="A wrong answer in the dark theme, with the right count marked">
+  <img src="docs/screenshots/light-results.png" width="200" alt="Results: 82%, mistakes, and every card in the order dealt">
+  <img src="docs/screenshots/dark-settings.png" width="200" alt="Settings: theme, four-color suits, sound and vibration">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/light-how-to-play.png" width="200" alt="How to play, in three steps">
+  <img src="docs/screenshots/light-round-stopped.png" width="200" alt="Round stopped after leaving the app">
+  <img src="docs/screenshots/dark-home.png" width="200" alt="Home in the dark theme">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/desktop-question.png" width="820" alt="A question on a wide screen, with keyboard shortcuts">
+</p>
+
+The screenshots are drawn from the production build with a fixed shuffle: `make screenshots`.
+
 ## How a round works
 
 1. All decks are shuffled into one pile.

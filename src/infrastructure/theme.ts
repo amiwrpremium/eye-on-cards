@@ -1,0 +1,48 @@
+import type { Theme } from '../domain/settings.ts';
+
+export type ResolvedTheme = 'light' | 'dark';
+
+/** Matches the page background, so the browser bar blends in. */
+export const THEME_COLORS: Readonly<Record<ResolvedTheme, string>> = {
+  light: '#f5f6fa',
+  dark: '#111318',
+};
+
+export const DARK_QUERY = '(prefers-color-scheme: dark)';
+
+export function resolveTheme(theme: Theme, isDark: boolean): ResolvedTheme {
+  if (theme === 'system') {
+    return isDark ? 'dark' : 'light';
+  }
+  return theme;
+}
+
+/** Sets the theme on the page: CSS reads `data-theme`, the browser reads `color-scheme`. */
+export function applyTheme(
+  resolved: ResolvedTheme,
+  root: HTMLElement = document.documentElement,
+): void {
+  root.dataset['theme'] = resolved;
+  root.style.colorScheme = resolved;
+  for (const meta of root.ownerDocument.querySelectorAll('meta[name="theme-color"]')) {
+    meta.setAttribute('content', THEME_COLORS[resolved]);
+  }
+}
+
+/** Calls `onChange` when the system switches between light and dark. */
+export function watchSystemTheme(
+  onChange: (isDark: boolean) => void,
+  media: Pick<MediaQueryList, 'addEventListener' | 'removeEventListener'> = matchMedia(DARK_QUERY),
+): () => void {
+  const listener = (event: { readonly matches: boolean }): void => {
+    onChange(event.matches);
+  };
+  media.addEventListener('change', listener);
+  return () => {
+    media.removeEventListener('change', listener);
+  };
+}
+
+export function isSystemDark(): boolean {
+  return matchMedia(DARK_QUERY).matches;
+}

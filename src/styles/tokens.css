@@ -51,6 +51,8 @@
   --card-question-border: #4355b9;
   --card-question-ink: #1b1d24;
   --card-question-red: #c62828;
+  --card-question-blue: #1565c0;
+  --card-question-green: #2e7d32;
   --card-badge-bg: #4355b9;
   --card-badge-fg: #fff;
 
@@ -123,6 +125,8 @@
   --card-question-border: #b9c3ff;
   --card-question-ink: #e3e5ec;
   --card-question-red: #ffb4ab;
+  --card-question-blue: #a8c7fa;
+  --card-question-green: #8fd49a;
   --card-badge-bg: #b9c3ff;
   --card-badge-fg: #102178;
 }

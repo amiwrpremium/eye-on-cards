@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an idea for the game.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe the need first; the solution can come after.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+  - type: checkboxes
+    id: fair-play
+    attributes:
+      label: Fair play
+      options:
+        - label: This doesn't make it easier to cheat (see docs/game-rules.md).
+          required: true

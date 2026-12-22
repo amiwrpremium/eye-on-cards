@@ -1,0 +1,265 @@
+/* Play screen: dealing, questions and feedback. */
+
+.screen--play {
+  max-width: 1040px;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.play__status {
+  flex: none;
+  padding: 0 var(--space-6);
+}
+
+.play__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.play {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4) var(--space-6);
+}
+
+.play__deal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.card-slot {
+  --card-width: min(240px, 62vw, 40dvh);
+
+  width: var(--card-width);
+  aspect-ratio: 5 / 7;
+}
+
+.play__deal .timer-bar {
+  width: min(240px, 62vw, 40dvh);
+}
+
+.play__question {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: var(--content-width);
+}
+
+.play__question-card .card {
+  --card-width: min(176px, 44vw, 28dvh);
+}
+
+.play__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  width: 100%;
+}
+
+.play__prompt {
+  max-width: 300px;
+  text-align: center;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.75rem;
+}
+
+.countdown {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.countdown .timer-bar {
+  flex: 1;
+}
+
+.timer-bar--low .timer-bar__fill {
+  background: var(--color-timer-low);
+}
+
+.countdown__text {
+  width: 28px;
+  text-align: right;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown__text--low {
+  color: var(--color-timer-low);
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: repeat(var(--answer-count, 3), minmax(0, 1fr));
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 72px;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  transition: background-color 150ms ease;
+}
+
+.answer:disabled {
+  cursor: default;
+}
+
+.answer:hover:not(:disabled) {
+  background: var(--color-surface-variant);
+}
+
+.answer:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.answer__value {
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.875rem;
+}
+
+.answer__tag {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.answer--dim {
+  border-color: var(--color-outline-muted);
+  background: transparent;
+  color: var(--color-text-disabled);
+}
+
+.answer--correct {
+  border: 2px solid var(--color-correct);
+  background: var(--color-correct-container);
+  color: var(--color-on-correct-container);
+}
+
+.answer--wrong {
+  border: 2px solid var(--color-wrong);
+  background: var(--color-wrong-container);
+  color: var(--color-on-wrong-container);
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+}
+
+.banner--correct {
+  background: var(--color-correct-container);
+  color: var(--color-on-correct-container);
+}
+
+.banner--wrong {
+  background: var(--color-wrong-container);
+  color: var(--color-on-wrong-container);
+}
+
+.banner__icon {
+  flex: none;
+}
+
+.banner__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.banner__title {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.375rem;
+}
+
+.banner__detail {
+  font-size: 0.875rem;
+}
+
+.play__note {
+  color: var(--color-text-muted);
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.play__footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-6) var(--space-6);
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+/* Keyboard hints only make sense with a keyboard. */
+@media (hover: none) {
+  .play__keys {
+    display: none;
+  }
+}
+
+/* Wide screens: the card sits beside the question. */
+@media (width >= 900px) {
+  .screen--question .play__question {
+    flex-direction: row;
+    justify-content: center;
+    gap: 64px;
+    max-width: none;
+  }
+
+  .screen--question .play__question-card .card {
+    --card-width: 240px;
+  }
+
+  .play__panel {
+    align-items: flex-start;
+    max-width: 420px;
+  }
+
+  .play__prompt {
+    max-width: none;
+    text-align: left;
+    font-size: 2rem;
+    line-height: 2.5rem;
+  }
+
+  .play__note {
+    text-align: left;
+  }
+}

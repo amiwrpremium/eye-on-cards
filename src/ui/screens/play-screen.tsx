@@ -1,0 +1,355 @@
+import type { JSX } from 'preact';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+
+import { RoundController, type FeedbackOptions } from '../../application/round-controller.ts';
+import { cardName } from '../../domain/cards.ts';
+import { answerOptions } from '../../domain/questions.ts';
+import {
+  correctCount,
+  currentCard,
+  isCorrect,
+  isOver,
+  type AnswerRecord,
+  type RoundState,
+} from '../../domain/round.ts';
+import { QUESTION_SCHEDULE, type RoundConfig } from '../../domain/rules.ts';
+import { watchForLeaving } from '../../infrastructure/leave-guard.ts';
+import { dealIn, popIn, shake } from '../animation.ts';
+import { Dialog } from '../components/dialog.tsx';
+import { Icon } from '../components/icon.tsx';
+import { PlayingCard } from '../components/playing-card.tsx';
+import { ProgressBar } from '../components/progress-bar.tsx';
+import { TimerBar } from '../components/timer-bar.tsx';
+import { IconButton, TopBar } from '../components/top-bar.tsx';
+import { configLabel, timesLabel } from '../format.ts';
+import { useDocumentTitle, useKeyDown, useNow } from '../hooks.ts';
+import { useServices } from '../services.tsx';
+
+export interface PlayScreenProps {
+  readonly config: RoundConfig;
+  /** Read on every sound or vibration, so changes apply mid-round. */
+  readonly feedback: FeedbackOptions;
+  readonly onFinish: (state: RoundState) => void;
+  readonly onExit: () => void;
+  readonly onRestart: () => void;
+}
+
+/** Seconds left in a phase, rounded up, so the countdown shows 5 … 1. */
+function secondsLeft(startedAt: number, durationMs: number | null, now: number): number {
+  if (durationMs === null) {
+    return 0;
+  }
+  return Math.max(0, Math.ceil((startedAt + durationMs - now) / 1000));
+}
+
+function scoreLine(state: RoundState): string {
+  const asked = state.answers.length;
+  if (asked === 0) {
+    return `Questions start after ${QUESTION_SCHEDULE.firstAfter} cards`;
+  }
+  return `${correctCount(state)} of ${asked} correct`;
+}
+
+interface AnswerButtonsProps {
+  readonly state: RoundState;
+  readonly onAnswer: (given: number) => void;
+}
+
+function answerClass(value: number, record: AnswerRecord | null): string {
+  if (record === null) {
+    return 'answer';
+  }
+  if (value === record.correct) {
+    return 'answer answer--correct';
+  }
+  return value === record.given ? 'answer answer--wrong' : 'answer answer--dim';
+}
+
+function AnswerButtons({ state, onAnswer }: AnswerButtonsProps): JSX.Element {
+  const record = state.phase === 'feedback' ? state.record : null;
+  const wrongButton = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (record !== null && !isCorrect(record)) {
+      shake(wrongButton.current);
+    }
+  }, [record]);
+
+  const options = answerOptions(state.config.decks);
+  return (
+    <div class="answers" style={{ '--answer-count': options.length }}>
+      {options.map((value) => {
+        const isChosenWrong = value === record?.given && !isCorrect(record);
+        return (
+          <button
+            key={value}
+            type="button"
+            class={answerClass(value, record)}
+            aria-label={`Played ${timesLabel(value)}`}
+            disabled={record !== null}
+            ref={isChosenWrong ? wrongButton : null}
+            onClick={() => {
+              onAnswer(value);
+            }}
+          >
+            <span class="answer__value">{value}</span>
+            {value === record?.correct && <span class="answer__tag">Correct</span>}
+            {isChosenWrong && <span class="answer__tag">Your answer</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function FeedbackBanner({ record }: { readonly record: AnswerRecord }): JSX.Element {
+  const banner = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    popIn(banner.current);
+  }, [record]);
+  const isRight = isCorrect(record);
+  const played = `It was played ${timesLabel(record.correct)}.`;
+  let detail = 'Nice.';
+  if (!isRight) {
+    detail = record.given === null ? 'Time ran out.' : `You said ${record.given}.`;
+  }
+  return (
+    <div
+      ref={banner}
+      class={`banner ${isRight ? 'banner--correct' : 'banner--wrong'}`}
+      role="status"
+    >
+      <Icon name={isRight ? 'check' : 'cross'} class="banner__icon" />
+      <div class="banner__text">
+        <span class="banner__title">{isRight ? `Correct. ${played}` : `Not quite. ${played}`}</span>
+        <span class="banner__detail">{detail}</span>
+      </div>
+    </div>
+  );
+}
+
+function DealtCard({ state }: { readonly state: RoundState }): JSX.Element {
+  const slot = useRef<HTMLDivElement>(null);
+  const card = currentCard(state);
+  useLayoutEffect(() => {
+    if (card !== null) {
+      dealIn(slot.current?.firstElementChild ?? null);
+    }
+  }, [card, state.dealt]);
+  return (
+    <div class="card-slot" ref={slot}>
+      {card !== null && <PlayingCard card={card} key={state.dealt} />}
+    </div>
+  );
+}
+
+export function PlayScreen({
+  config,
+  feedback,
+  onFinish,
+  onExit,
+  onRestart,
+}: PlayScreenProps): JSX.Element {
+  useDocumentTitle('Playing');
+  const services = useServices();
+  const feedbackRef = useRef(feedback);
+  const onFinishRef = useRef(onFinish);
+  useLayoutEffect(() => {
+    feedbackRef.current = feedback;
+    onFinishRef.current = onFinish;
+  });
+
+  const [controller] = useState(
+    () =>
+      new RoundController({
+        config,
+        random: services.createRandom(),
+        scheduler: services.scheduler,
+        sound: services.sound,
+        haptics: services.haptics,
+        feedback: () => feedbackRef.current,
+      }),
+  );
+  const [snapshot, setSnapshot] = useState(controller.snapshot);
+  const [hasLeft, setHasLeft] = useState(false);
+  const continueButton = useRef<HTMLButtonElement>(null);
+
+  // Layout effects clean up synchronously, so no timer fires after the screen closes.
+  useLayoutEffect(() => {
+    const unsubscribe = controller.subscribe(setSnapshot);
+    controller.start();
+    return () => {
+      unsubscribe();
+      controller.dispose();
+    };
+  }, [controller]);
+
+  const { state, timing } = snapshot;
+  const isRoundOver = isOver(state);
+
+  useEffect(() => {
+    if (isRoundOver) {
+      return;
+    }
+    return watchForLeaving(() => {
+      setHasLeft(true);
+      controller.stop();
+    });
+  }, [controller, isRoundOver]);
+
+  useEffect(() => {
+    if (state.phase === 'finished') {
+      onFinishRef.current(state);
+    }
+  }, [state]);
+
+  useLayoutEffect(() => {
+    if (state.phase === 'feedback') {
+      continueButton.current?.focus({ preventScroll: true });
+    }
+  }, [state.phase]);
+
+  const now = useNow(
+    services.scheduler,
+    200,
+    state.phase === 'asking' || state.phase === 'feedback',
+  );
+
+  const answer = (given: number): void => {
+    services.sound.unlock();
+    controller.answer(given);
+  };
+  const exit = (): void => {
+    controller.stop();
+    onExit();
+  };
+
+  useKeyDown((event) => {
+    if (event.key === 'Escape') {
+      exit();
+    } else if (state.phase === 'asking' && /^\d$/.test(event.key)) {
+      answer(Number(event.key));
+    } else if (state.phase === 'feedback' && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      controller.continueNow();
+    }
+  }, !isRoundOver);
+
+  const total = state.shoe.length;
+  const shownCard = currentCard(state);
+  const isQuestion = state.phase === 'asking' || state.phase === 'feedback';
+  const remaining = secondsLeft(timing.startedAt, timing.durationMs, now);
+
+  return (
+    <div class={`screen screen--play${isQuestion ? ' screen--question' : ''}`}>
+      <TopBar
+        align="center"
+        leading={<IconButton icon="close" label="End round" onClick={exit} />}
+        title={`Card ${Math.max(1, state.dealt)} of ${total}`}
+      />
+      <div class="play__status">
+        <ProgressBar label="Round progress" value={state.dealt} max={total} />
+        <div class="play__meta">
+          <span>{configLabel(config)}</span>
+          <span>{scoreLine(state)}</span>
+        </div>
+      </div>
+
+      <main class="play">
+        <span class="visually-hidden" aria-live="polite">
+          {shownCard === null ? '' : cardName(shownCard)}
+        </span>
+
+        {!isQuestion && (
+          <div class="play__deal">
+            <DealtCard state={state} />
+            {state.phase === 'showing' && timing.durationMs !== null && (
+              <TimerBar key={state.dealt} durationMs={timing.durationMs} tone="display" />
+            )}
+          </div>
+        )}
+
+        {isQuestion && (
+          <div class="play__question">
+            <div class="play__question-card">
+              <PlayingCard card={state.question.card} variant="question" />
+            </div>
+            <div class="play__panel">
+              {state.phase === 'asking' ? (
+                <>
+                  <h1 class="play__prompt">How many times has this card been played?</h1>
+                  <div class="countdown">
+                    {timing.durationMs !== null && (
+                      <TimerBar
+                        key={`answer-${state.dealt}`}
+                        durationMs={timing.durationMs}
+                        tone="answer"
+                        class={remaining <= 2 ? 'timer-bar--low' : undefined}
+                      />
+                    )}
+                    <span class={`countdown__text${remaining <= 2 ? ' countdown__text--low' : ''}`}>
+                      {remaining} s
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <FeedbackBanner record={state.record} />
+              )}
+
+              <AnswerButtons state={state} onAnswer={answer} />
+
+              {state.phase === 'asking' ? (
+                <p class="play__note">
+                  No answer in 5 seconds counts as wrong.
+                  <span class="play__keys">
+                    {' '}
+                    Press <kbd>0</kbd>–<kbd>{state.config.decks}</kbd> to answer, <kbd>Esc</kbd> to
+                    end.
+                  </span>
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  class="button button--text"
+                  ref={continueButton}
+                  onClick={() => {
+                    controller.continueNow();
+                  }}
+                >
+                  Next card in {Math.max(1, remaining)} s · Continue now
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </main>
+
+      <footer class="play__footer">
+        <Icon name="info" size={18} />
+        <span>Leaving the app stops the round.</span>
+      </footer>
+
+      <Dialog
+        open={hasLeft && state.phase === 'stopped'}
+        labelledBy="stopped-title"
+        describedBy="stopped-body"
+        onCancel={onExit}
+      >
+        <Icon name="eye-off" class="dialog__icon" />
+        <h2 class="dialog__title" id="stopped-title">
+          Round stopped
+        </h2>
+        <p class="dialog__body" id="stopped-body">
+          You left the app, so this round won't count. Start a new one when you're ready.
+        </p>
+        <div class="dialog__actions">
+          <button type="button" class="button button--text" onClick={onExit}>
+            Home
+          </button>
+          <button type="button" class="button button--filled" onClick={onRestart}>
+            New round
+          </button>
+        </div>
+      </Dialog>
+    </div>
+  );
+}

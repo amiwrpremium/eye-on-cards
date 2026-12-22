@@ -44,10 +44,12 @@ function secondsLeft(startedAt: number, durationMs: number | null, now: number):
 
 function scoreLine(state: RoundState): string {
   const asked = state.answers.length;
-  if (asked === 0) {
-    return `Questions start after ${QUESTION_SCHEDULE.firstAfter} cards`;
+  if (asked > 0) {
+    return `${correctCount(state)} of ${asked} correct`;
   }
-  return `${correctCount(state)} of ${asked} correct`;
+  return state.phase === 'asking'
+    ? 'First question'
+    : `Questions start after ${QUESTION_SCHEDULE.firstAfter} cards`;
 }
 
 interface AnswerButtonsProps {

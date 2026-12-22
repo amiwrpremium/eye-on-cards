@@ -94,6 +94,7 @@ describe('PlayScreen', () => {
       screen.getAllByRole('button', { name: /^Played/ }).map((button) => button.textContent),
     ).toEqual(['Played 0 times', 'Played 1 time']);
     expect(screen.getByText('5 s')).toBeDefined();
+    expect(screen.getByText('First question')).toBeDefined();
     await advance(2000);
     expect(screen.getByText('3 s')).toBeDefined();
     await advance(1000);

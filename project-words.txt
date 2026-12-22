@@ -1,12 +1,16 @@
+Anson
 actionlint
 amannn
 amiwrpremium
 appinstalled
 beforeinstallprompt
+bunfig
 bunx
 commitlint
 controllerchange
 cspellcache
+dbaeumer
+esbenp
 eslintcache
 fontsource
 gitleaks

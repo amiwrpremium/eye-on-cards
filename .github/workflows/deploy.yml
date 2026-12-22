@@ -38,7 +38,6 @@ jobs:
       - run: bun run build
       - name: Check size budgets
         run: bun run size
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist/
@@ -50,6 +49,7 @@ jobs:
         if: inputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag }}
         run: |
           (cd dist && zip -qr "../eye-on-cards-$TAG.zip" .)

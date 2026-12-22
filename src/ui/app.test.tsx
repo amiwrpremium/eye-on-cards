@@ -1,0 +1,286 @@
+import { act, fireEvent, render, screen } from '@testing-library/preact';
+import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
+
+import { createTestServices, type TestServices } from '../../test/support/services.ts';
+import { STORAGE_KEYS } from '../application/preferences.ts';
+import { cardName } from '../domain/cards.ts';
+import { mulberry32 } from '../domain/random.ts';
+import { startRound } from '../domain/round.ts';
+import { DEFAULT_SETTINGS } from '../domain/settings.ts';
+import { App } from './app.tsx';
+import { ServicesContext } from './services.tsx';
+
+const SEED = 3;
+
+function renderApp(services: TestServices = createTestServices(SEED), hash = '#/'): TestServices {
+  history.replaceState(null, '', hash);
+  render(
+    <ServicesContext.Provider value={services}>
+      <App />
+    </ServicesContext.Provider>,
+  );
+  return services;
+}
+
+async function advance(services: TestServices, ms: number): Promise<void> {
+  await act(() => {
+    services.scheduler.advance(ms);
+  });
+}
+
+/** Plays the round on screen, answering every question correctly. */
+async function playPerfectRound(services: TestServices): Promise<void> {
+  const settings = services.preferences.loadSettings();
+  const expected = startRound(settings.round, mulberry32(SEED));
+  for (
+    let step = 0;
+    step < 5000 && screen.queryByRole('heading', { name: 'Results' }) === null;
+    step += 1
+  ) {
+    if (screen.queryByRole('heading', { name: /How many times/ }) === null) {
+      await advance(services, 100);
+    } else {
+      const dealt = Number(screen.getByRole('progressbar').getAttribute('aria-valuenow'));
+      const asked = screen.getByRole('img', { name: /of/ }).getAttribute('aria-label');
+      const count = expected.shoe.slice(0, dealt).filter((card) => cardName(card) === asked).length;
+      fireEvent.keyDown(document, { key: String(count) });
+      fireEvent.keyDown(document, { key: 'Enter' });
+    }
+  }
+}
+
+afterEach(() => {
+  mock.restore();
+  history.replaceState(null, '', '#/');
+});
+
+describe('App', () => {
+  test('opens on Home in the light theme by default', () => {
+    renderApp();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Remember every card played.' }),
+    ).toBeDefined();
+    expect(document.documentElement.dataset['theme']).toBe('light');
+    expect(document.documentElement.dataset['fourColor']).toBeUndefined();
+  });
+
+  test('restores saved settings', () => {
+    const services = createTestServices(SEED);
+    services.preferences.saveSettings({
+      ...DEFAULT_SETTINGS,
+      theme: 'dark',
+      fourColorSuits: true,
+      round: { decks: 2, speed: 'slow' },
+    });
+    renderApp(services);
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    expect(document.documentElement.dataset['fourColor']).toBe('');
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: '2' }).checked).toBe(true);
+  });
+
+  test('follows the system theme until one is chosen', async () => {
+    const listeners: ((event: { matches: boolean }) => void)[] = [];
+    spyOn(globalThis, 'matchMedia').mockImplementation(
+      () =>
+        ({
+          matches: true,
+          addEventListener: (_type: string, listener: (event: { matches: boolean }) => void) => {
+            listeners.push(listener);
+          },
+          removeEventListener: mock(),
+        }) as unknown as MediaQueryList,
+    );
+    renderApp();
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    await act(() => {
+      for (const listener of listeners) {
+        listener({ matches: false });
+      }
+    });
+    expect(document.documentElement.dataset['theme']).toBe('light');
+  });
+
+  test('switches theme from Home and remembers it', () => {
+    const services = renderApp();
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }));
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    expect(services.preferences.loadSettings().theme).toBe('dark');
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to light theme' }));
+    expect(services.preferences.loadSettings().theme).toBe('light');
+  });
+
+  test('remembers the decks and speed', () => {
+    const services = renderApp();
+    fireEvent.click(screen.getByRole('radio', { name: '3' }));
+    fireEvent.click(screen.getByRole('radio', { name: /Slow/ }));
+    expect(services.preferences.loadSettings().round).toEqual({ decks: 3, speed: 'slow' });
+  });
+
+  test('opens How to play and Settings and comes back', () => {
+    renderApp();
+    fireEvent.click(screen.getByRole('button', { name: 'How to play' }));
+    expect(location.hash).toBe('#/how-to');
+    fireEvent.click(screen.getByRole('button', { name: 'Got it' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeDefined();
+    fireEvent.click(screen.getByRole('switch', { name: /Four-color/ }));
+    expect(document.documentElement.dataset['fourColor']).toBe('');
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+  });
+
+  test('leaves Settings with its back button', () => {
+    renderApp();
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    const back = spyOn(history, 'back').mockImplementation(() => {
+      // The test checks the call only.
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+
+  test('goes back with the browser history', async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    await act(() => {
+      history.replaceState({ depth: 0 }, '', '#/');
+      dispatchEvent(new PopStateEvent('popstate'));
+    });
+    expect(screen.getByRole('button', { name: 'Start round' })).toBeDefined();
+  });
+
+  test('plays a round, shows results and saves the best score', async () => {
+    const services = renderApp();
+    fireEvent.click(screen.getByRole('button', { name: 'Start round' }));
+    expect(services.sound.unlocked).toBe(1);
+    expect(location.hash).toBe('#/play');
+
+    await playPerfectRound(services);
+    expect(location.hash).toBe('#/results');
+    expect(screen.getByText('New best!')).toBeDefined();
+    expect(services.preferences.loadBestScores()).toEqual({ '1-normal': 100 });
+
+    const back = spyOn(history, 'back').mockImplementation(() => {
+      history.replaceState({ depth: 0 }, '', '#/');
+      dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Home' }));
+    });
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('100%')).toBeDefined();
+  });
+
+  test('plays again from the results', async () => {
+    const services = renderApp();
+    fireEvent.click(screen.getByRole('button', { name: 'Start round' }));
+    await playPerfectRound(services);
+    const unlocked = services.sound.unlocked;
+    fireEvent.click(screen.getByRole('button', { name: 'Play again' }));
+    expect(location.hash).toBe('#/play');
+    expect(screen.getByRole('banner').textContent).toContain('Card 1 of 52');
+    expect(services.sound.unlocked).toBe(unlocked + 1);
+  });
+
+  test('keeps an earlier, higher best score', async () => {
+    const services = createTestServices(SEED);
+    services.store.set(STORAGE_KEYS.bestScores, JSON.stringify({ '1-normal': 100 }));
+    renderApp(services);
+    fireEvent.click(screen.getByRole('button', { name: 'Start round' }));
+    await playPerfectRound(services);
+    expect(screen.getByText('Best 100%')).toBeDefined();
+  });
+
+  test('ends a round early with the close button', () => {
+    renderApp();
+    fireEvent.click(screen.getByRole('button', { name: 'Start round' }));
+    const back = spyOn(history, 'back').mockImplementation(() => {
+      // The test checks the call only.
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'End round' }));
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+
+  test('starts a fresh round after leaving the app', async () => {
+    const services = renderApp();
+    fireEvent.click(screen.getByRole('button', { name: 'Start round' }));
+    await advance(services, 0);
+    await act(() => {
+      dispatchEvent(new Event('blur'));
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'New round' }));
+    expect(screen.getByRole('banner').textContent).toContain('Card 1 of 52');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  test.each(['#/play', '#/results'])('sends a reload on %s back to Home', (hash) => {
+    renderApp(createTestServices(SEED), hash);
+    expect(location.hash).toBe('#/');
+    expect(screen.getByRole('button', { name: 'Start round' })).toBeDefined();
+  });
+
+  test('offers to install from Home and Settings', async () => {
+    const services = renderApp();
+    const install = mock(() => Promise.resolve(true));
+    await act(() => {
+      services.offerInstall(install);
+    });
+    expect(screen.getByRole('region', { name: 'Install Eye on Cards' })).toBeDefined();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Install' }));
+      await Bun.sleep(0);
+    });
+    expect(install).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('region', { name: 'Install Eye on Cards' })).toBeNull();
+
+    await act(() => {
+      services.offerInstall(install);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Install' }));
+      await Bun.sleep(0);
+    });
+    expect(install).toHaveBeenCalledTimes(2);
+  });
+
+  test('hides the install card for this visit when dismissed', async () => {
+    const services = renderApp();
+    await act(() => {
+      services.offerInstall(mock(() => Promise.resolve(false)));
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    expect(screen.queryByRole('region', { name: 'Install Eye on Cards' })).toBeNull();
+  });
+
+  test('explains manual install steps where needed', () => {
+    renderApp(createTestServices(SEED, 'manual'));
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(screen.getByText(/Add to Home Screen/)).toBeDefined();
+  });
+
+  test('offers a waiting update on Home only', async () => {
+    const services = renderApp();
+    const apply = mock();
+    await act(() => {
+      services.announceUpdate(apply);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
+    expect(apply).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start round' }));
+    expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
+  });
+
+  test('resets best scores from Settings', () => {
+    const services = createTestServices(SEED);
+    services.preferences.saveBestScores({ '1-normal': 80 });
+    renderApp(services);
+    expect(screen.getByText('80%')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset best scores' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(services.preferences.loadBestScores()).toEqual({});
+  });
+});

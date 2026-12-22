@@ -6,9 +6,9 @@ open a pull request.
 ## Setup
 
 1. Install [Bun](https://bun.sh) 1.4.5 or newer.
-2. `bun install` installs the dependencies and the git hooks.
-3. `bun run dev` starts the app at <http://localhost:3000>.
-4. `bunx playwright install` once, before the first browser test run.
+2. `make setup` installs the dependencies, the git hooks and the test browsers.
+3. `make dev` starts the app at <http://localhost:3000>.
+4. `make` lists every other command.
 
 ## Making a change
 
@@ -22,9 +22,11 @@ open a pull request.
 Before pushing, run the same checks CI runs:
 
 ```sh
-bun run check      # lint, spelling, formatting, types, unit tests, build and size budgets
-bun run test:e2e   # browser tests
+make check   # lint, spelling, formatting, types, unit tests, build and size budgets
+make e2e     # browser tests
 ```
+
+`make ci` runs both.
 
 ## Commits and pull requests
 

@@ -30,9 +30,12 @@ The full rules, with the numbers behind them, are in [docs/game-rules.md](docs/g
 You need [Bun](https://bun.sh) 1.4.5 or newer.
 
 ```sh
-bun install       # also installs the git hooks
-bun run dev       # http://localhost:3000 with hot reload
+make setup        # dependencies, git hooks and the browsers for browser tests
+make dev          # http://localhost:3000 with hot reload
+make              # lists every command
 ```
+
+Every `make` command runs a script from `package.json`, so `bun run <script>` works the same.
 
 | Command                     | What it does                                              |
 | --------------------------- | --------------------------------------------------------- |

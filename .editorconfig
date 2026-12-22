@@ -16,6 +16,10 @@ max_line_length = off
 # Numbered list items continue at three spaces.
 indent_size = unset
 
+[Makefile]
+# Make requires tabs before recipe lines.
+indent_style = tab
+
 [*.{png,ico,woff2}]
 charset = unset
 end_of_line = unset

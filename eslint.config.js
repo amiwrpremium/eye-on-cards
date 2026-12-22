@@ -98,6 +98,8 @@ export default defineConfig(
       // Standard JSDoc formatting: one-line type comments and leading asterisks.
       'unicorn/single-line-block-comment-style': 'off',
       'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
+      // Early-return guard clauses read better than ternaries.
+      'unicorn/prefer-ternary': 'off',
       'unicorn/filename-case': ['error', { cases: { kebabCase: true, pascalCase: true } }],
     },
   },
@@ -126,6 +128,8 @@ export default defineConfig(
       '@typescript-eslint/no-non-null-assertion': 'off',
       'sonarjs/no-duplicate-string': 'off',
       'unicorn/no-useless-undefined': 'off',
+      // describe → test → callback → expect nests calls by design.
+      'unicorn/max-nested-calls': 'off',
     },
   },
 

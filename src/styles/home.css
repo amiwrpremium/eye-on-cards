@@ -117,3 +117,41 @@
   justify-content: flex-end;
   gap: var(--space-2);
 }
+
+/* Phones with browser toolbars leave about 660 px: keep Start round on screen. */
+@media (height <= 760px) {
+  .home {
+    gap: var(--space-3);
+  }
+
+  .home__hero {
+    width: 150px;
+    height: 104px;
+  }
+
+  .home__hero .card {
+    --card-width: 68px;
+  }
+
+  .home__hero-back {
+    top: 6px;
+    left: 10px;
+  }
+
+  .home__hero-face {
+    top: 4px;
+    left: 66px;
+  }
+
+  .home__title {
+    font-size: 1.5rem;
+    line-height: 1.875rem;
+  }
+}
+
+/* Very short screens, such as small phones or landscape: drop the picture. */
+@media (height <= 600px) {
+  .home__hero {
+    display: none;
+  }
+}

@@ -18,7 +18,7 @@ export function SuitIcon({
   class: className,
 }: {
   readonly suit: Suit;
-  readonly class?: string;
+  readonly class?: string | undefined;
 }): JSX.Element {
   return (
     <svg

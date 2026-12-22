@@ -6,7 +6,7 @@ interface IconButtonProps {
   readonly icon: IconName;
   readonly label: string;
   readonly onClick: () => void;
-  readonly class?: string;
+  readonly class?: string | undefined;
 }
 
 export function IconButton({

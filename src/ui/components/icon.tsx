@@ -51,7 +51,7 @@ export type IconName = keyof typeof ICONS;
 interface IconProps {
   readonly name: IconName;
   readonly size?: number;
-  readonly class?: string;
+  readonly class?: string | undefined;
 }
 
 /** A decorative line icon. Give the surrounding control its accessible name. */

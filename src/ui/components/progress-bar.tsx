@@ -4,7 +4,7 @@ interface ProgressBarProps {
   readonly label: string;
   readonly value: number;
   readonly max: number;
-  readonly class?: string;
+  readonly class?: string | undefined;
 }
 
 export function ProgressBar({

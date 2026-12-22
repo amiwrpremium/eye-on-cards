@@ -15,9 +15,13 @@ lighthouseci
 markdownlint
 maskable
 mulberry
+navigations
 nojekyll
 pagehide
 preact
+precache
+precached
+precaches
 registrator
 resvg
 seedable

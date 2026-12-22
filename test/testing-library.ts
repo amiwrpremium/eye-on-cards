@@ -5,5 +5,6 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
   delete document.documentElement.dataset['theme'];
+  delete document.documentElement.dataset['fourColor'];
   document.documentElement.removeAttribute('style');
 });

@@ -27,7 +27,8 @@
     "format:check": "prettier --check --cache .",
     "lint": "eslint --cache --max-warnings 0 .",
     "lint:fix": "eslint --cache --fix .",
-    "lint:css": "stylelint --cache \"src/**/*.css\" --allow-empty-input"
+    "lint:css": "stylelint --cache \"src/**/*.css\" --allow-empty-input",
+    "lint:md": "markdownlint-cli2 \"**/*.md\""
   },
   "engines": {
     "bun": ">=1.4.5"
@@ -50,6 +51,7 @@
     "eslint-plugin-sonarjs": "4.2.3",
     "eslint-plugin-unicorn": "81.0.2",
     "globals": "17.15.1",
+    "markdownlint-cli2": "0.25.0",
     "prettier": "3.10.3",
     "stylelint": "18.2.0",
     "stylelint-config-standard": "41.1.0",

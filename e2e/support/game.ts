@@ -45,9 +45,16 @@ export async function openHome(page: Page, { clock = false }: OpenOptions = {}):
   }
 }
 
-export async function chooseRound(page: Page, decks: 1 | 2 | 3, speed: Speed): Promise<void> {
-  await page.getByRole('radio', { name: String(decks), exact: true }).check();
+/** Sets decks and speed in Settings, then returns to Home. */
+export async function chooseRound(page: Page, decks: 1 | 2 | 3 | 4, speed: Speed): Promise<void> {
+  await page.getByRole('button', { name: 'Change round rules' }).click();
+  await page
+    .getByRole('group', { name: 'Decks' })
+    .getByRole('radio', { name: String(decks), exact: true })
+    .check();
   await page.getByRole('radio', { name: speed }).check();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('button', { name: 'Start round' })).toBeVisible();
 }
 
 export async function startRound(page: Page): Promise<void> {

@@ -23,7 +23,7 @@ test.describe('A round', () => {
     await expect(
       page.getByRole('heading', { name: 'How many times has this card been played?' }),
     ).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Played/ })).toHaveCount(2);
+    await expect(page.getByRole('button', { name: /^Played/ })).toHaveCount(5);
     await page.clock.runFor(TIMING.answer);
     await expect(page.getByRole('status')).toContainText('Time ran out.');
   });

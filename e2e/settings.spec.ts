@@ -9,6 +9,15 @@ test.describe('Settings', () => {
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeFocused();
   });
 
+  test('sets when questions start and how often they come', async ({ page }) => {
+    await page.getByRole('radio', { name: '16' }).check();
+    await page.getByRole('radio', { name: 'Often' }).check();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(page.getByRole('region', { name: 'Round rules' })).toContainText(
+      'First question after 16 cards, then every 2–3 cards',
+    );
+  });
+
   test('changes the theme', async ({ page }) => {
     await page.getByRole('radio', { name: 'Dark' }).check();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

@@ -10,13 +10,13 @@ test.describe('Home', () => {
     await expect(page.getByText('Best score')).toBeVisible();
   });
 
-  test('remembers decks and speed after a reload', async ({ page }) => {
+  test('sums up the round rules and remembers them after a reload', async ({ page }) => {
     await openHome(page);
-    await chooseRound(page, 3, 'Fast');
-    await expect(page.getByRole('group', { name: /Speed · 0.8 s per card/ })).toBeVisible();
+    await chooseRound(page, 4, 'Fast');
+    const rules = page.getByRole('region', { name: 'Round rules' });
+    await expect(rules).toContainText('4 decks · Fast · 0.8 s per card');
     await page.reload();
-    await expect(page.getByRole('radio', { name: '3', exact: true })).toBeChecked();
-    await expect(page.getByRole('radio', { name: 'Fast' })).toBeChecked();
+    await expect(rules).toContainText('4 decks · Fast');
   });
 
   test('switches theme and keeps it without a flash after reload', async ({ page }) => {

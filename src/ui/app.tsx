@@ -9,6 +9,7 @@ import { summarize, type RoundSummary } from '../domain/summary.ts';
 import type { Install } from '../infrastructure/install-prompt.ts';
 import type { ApplyUpdate } from '../infrastructure/service-worker.ts';
 import {
+  applyFourColorSuits,
   applyTheme,
   isSystemDark,
   resolveTheme,
@@ -54,7 +55,7 @@ export function App(): JSX.Element {
   }, [theme]);
 
   useLayoutEffect(() => {
-    document.documentElement.toggleAttribute('data-four-color', settings.fourColorSuits);
+    applyFourColorSuits(settings.fourColorSuits);
   }, [settings.fourColorSuits]);
 
   useEffect(() => watchSystemTheme(setDarkSystem), []);

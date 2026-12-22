@@ -1,6 +1,14 @@
 import { describe, expect, mock, test } from 'bun:test';
 
-import { THEME_COLORS, applyTheme, isSystemDark, resolveTheme, watchSystemTheme } from './theme.ts';
+import {
+  THEME_COLORS,
+  applyAppearance,
+  applyFourColorSuits,
+  applyTheme,
+  isSystemDark,
+  resolveTheme,
+  watchSystemTheme,
+} from './theme.ts';
 
 describe('resolveTheme', () => {
   test.each([
@@ -53,5 +61,22 @@ describe('watchSystemTheme', () => {
 describe('isSystemDark', () => {
   test('reads the media query', () => {
     expect(typeof isSystemDark()).toBe('boolean');
+  });
+});
+
+describe('applyFourColorSuits', () => {
+  test('toggles the data attribute', () => {
+    applyFourColorSuits(true);
+    expect(document.documentElement.dataset['fourColor']).toBe('');
+    applyFourColorSuits(false);
+    expect(document.documentElement.dataset['fourColor']).toBeUndefined();
+  });
+});
+
+describe('applyAppearance', () => {
+  test('applies the resolved theme and suit colors', () => {
+    applyAppearance({ theme: 'system', fourColorSuits: true }, true);
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    expect(document.documentElement.dataset['fourColor']).toBe('');
   });
 });

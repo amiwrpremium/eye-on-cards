@@ -1,4 +1,4 @@
-import type { Theme } from '../domain/settings.ts';
+import type { Settings, Theme } from '../domain/settings.ts';
 
 export type ResolvedTheme = 'light' | 'dark';
 
@@ -27,6 +27,27 @@ export function applyTheme(
   for (const meta of root.ownerDocument.querySelectorAll('meta[name="theme-color"]')) {
     meta.setAttribute('content', THEME_COLORS[resolved]);
   }
+}
+
+/** Turns four-color suits on or off; CSS reads `data-four-color`. */
+export function applyFourColorSuits(
+  isOn: boolean,
+  root: HTMLElement = document.documentElement,
+): void {
+  root.toggleAttribute('data-four-color', isOn);
+}
+
+/**
+ * Applies saved appearance settings. Runs inline before the page paints, so
+ * a dark-theme player never sees a flash of light theme.
+ */
+export function applyAppearance(
+  settings: Pick<Settings, 'theme' | 'fourColorSuits'>,
+  isDark: boolean,
+  root: HTMLElement = document.documentElement,
+): void {
+  applyTheme(resolveTheme(settings.theme, isDark), root);
+  applyFourColorSuits(settings.fourColorSuits, root);
 }
 
 /** Calls `onChange` when the system switches between light and dark. */

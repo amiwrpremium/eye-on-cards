@@ -16,7 +16,7 @@ import { ServicesContext } from '../services.tsx';
 import { PlayScreen, type PlayScreenProps } from './play-screen.tsx';
 
 const SEED = 7;
-const ONE_DECK: RoundConfig = { decks: 1, speed: 'normal' };
+const ONE_DECK: RoundConfig = { decks: 1, speed: 'normal', firstQuestion: 8, frequency: 'normal' };
 const DISPLAY = CARD_DISPLAY_MS.normal;
 const FIRST_QUESTION_AT = 8 * DISPLAY + 7 * CARD_GAP_MS;
 
@@ -97,7 +97,13 @@ describe('PlayScreen', () => {
     ).toBeDefined();
     expect(
       screen.getAllByRole('button', { name: /^Played/ }).map((button) => button.textContent),
-    ).toEqual(['Played 0 times', 'Played 1 time']);
+    ).toEqual([
+      'Played 0 times',
+      'Played 1 time',
+      'Played 2 times',
+      'Played 3 times',
+      'Played 4 times',
+    ]);
     expect(screen.getByText('5 s')).toBeDefined();
     expect(screen.getByText('First question')).toBeDefined();
     expect(screen.getByRole('status').textContent).toMatch(
@@ -224,15 +230,20 @@ describe('PlayScreen', () => {
     expect(props.onExit).toHaveBeenCalledTimes(2);
   });
 
-  test('offers three answers with two decks', async () => {
-    const { advance } = setup({ decks: 2, speed: 'normal' });
+  test('offers the same five answers whatever the decks', async () => {
+    const { advance } = setup({ decks: 2, speed: 'normal', firstQuestion: 8, frequency: 'normal' });
     await advance(FIRST_QUESTION_AT);
-    expect(screen.getAllByRole('button', { name: /^Played/ })).toHaveLength(3);
-    expect(screen.getByText('2', { selector: 'kbd' })).toBeDefined();
+    expect(screen.getAllByRole('button', { name: /^Played/ })).toHaveLength(5);
+    expect(screen.getByText('4', { selector: 'kbd' })).toBeDefined();
   });
 
   test('plays a whole round and reports the result', async () => {
-    const { advance, expected, props } = setup({ decks: 1, speed: 'fast' });
+    const { advance, expected, props } = setup({
+      decks: 1,
+      speed: 'fast',
+      firstQuestion: 8,
+      frequency: 'normal',
+    });
     for (
       let step = 0;
       step < 2000 && (props.onFinish as ReturnType<typeof mock>).mock.calls.length === 0;

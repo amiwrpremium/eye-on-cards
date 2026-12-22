@@ -21,7 +21,7 @@ import {
 } from './round.ts';
 import { ANSWER_TIME_MS, DECK_OPTIONS, type RoundConfig } from './rules.ts';
 
-const ONE_DECK: RoundConfig = { decks: 1, speed: 'normal' };
+const ONE_DECK: RoundConfig = { decks: 1, speed: 'normal', firstQuestion: 8, frequency: 'normal' };
 const ACE: Card = { rank: 'A', suit: 'spades' };
 const fixedPicker: CardPicker = () => ({ card: ACE, answer: 0 });
 
@@ -77,7 +77,10 @@ function playThrough(config: RoundConfig, seed: number, respond: Responder): Rou
 
 describe('startRound', () => {
   test('shuffles the shoe and plans questions without dealing', () => {
-    const state = startRound({ decks: 2, speed: 'fast' }, mulberry32(1));
+    const state = startRound(
+      { decks: 2, speed: 'fast', firstQuestion: 8, frequency: 'normal' },
+      mulberry32(1),
+    );
     expect(state.phase).toBe('ready');
     expect(state.shoe).toHaveLength(104);
     expect(state.schedule[0]).toBe(8);
@@ -181,7 +184,7 @@ describe('answering', () => {
     expect(answer(asking, 0, -50).answers[0]?.answerMs).toBe(0);
   });
 
-  test.each([-1, 2, 0.5, NaN])('ignores the answer %p with one deck', (given) => {
+  test.each([-1, 5, 0.5, NaN])('ignores the answer %p', (given) => {
     const asking = untilQuestion(startRound(ONE_DECK, mulberry32(7)));
     expect(answer(asking, given, 100)).toBe(asking);
   });
@@ -216,7 +219,7 @@ describe('answering', () => {
 
 describe('a whole round', () => {
   test.each(DECK_OPTIONS)('with %p decks deals every card and asks every question', (decks) => {
-    const state = playThrough({ decks, speed: 'normal' }, decks * 7, (asking) => {
+    const state = playThrough({ ...ONE_DECK, decks }, decks * 7, (asking) => {
       return timesPlayed(asking, asking.question.card);
     });
     expect(state.phase).toBe('finished');

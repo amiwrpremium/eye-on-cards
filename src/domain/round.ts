@@ -15,7 +15,7 @@
 import type { Card } from './cards.ts';
 import { pickCard, planAnswers, type CardPicker, type Question } from './questions.ts';
 import type { Random } from './random.ts';
-import { ANSWER_TIME_MS, type RoundConfig } from './rules.ts';
+import { ANSWER_TIME_MS, isAnswerChoice, questionSchedule, type RoundConfig } from './rules.ts';
 import { planQuestions } from './schedule.ts';
 import { createShoe } from './shoe.ts';
 
@@ -70,7 +70,7 @@ function base(state: RoundState): RoundBase {
 /** Shuffles the shoe and plans the questions and their answers. Nothing is dealt yet. */
 export function startRound(config: RoundConfig, random: Random): RoundState {
   const shoe = createShoe(config.decks, random);
-  const schedule = planQuestions(shoe.length, random);
+  const schedule = planQuestions(shoe.length, random, questionSchedule(config));
   return {
     phase: 'ready',
     config,
@@ -138,16 +138,11 @@ function record(
 }
 
 /**
- * The player's answer. Anything outside 0..decks is ignored, and an answer
- * that arrives after the time limit counts as no answer.
+ * The player's answer. Anything but one of the answer buttons is ignored, and
+ * an answer that arrives after the time limit counts as no answer.
  */
 export function answer(state: RoundState, given: number, answerMs: number): RoundState {
-  if (
-    state.phase !== 'asking' ||
-    !Number.isSafeInteger(given) ||
-    given < 0 ||
-    given > state.config.decks
-  ) {
+  if (state.phase !== 'asking' || !isAnswerChoice(given)) {
     return state;
   }
   if (answerMs >= ANSWER_TIME_MS) {

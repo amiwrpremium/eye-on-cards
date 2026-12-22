@@ -3,7 +3,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 import { RoundController, type FeedbackOptions } from '../../application/round-controller.ts';
 import { cardName } from '../../domain/cards.ts';
-import { answerOptions } from '../../domain/questions.ts';
 import {
   correctCount,
   currentCard,
@@ -12,7 +11,7 @@ import {
   type AnswerRecord,
   type RoundState,
 } from '../../domain/round.ts';
-import { ANSWER_TIME_MS, QUESTION_SCHEDULE, type RoundConfig } from '../../domain/rules.ts';
+import { ANSWER_CHOICES, ANSWER_TIME_MS, type RoundConfig } from '../../domain/rules.ts';
 import { dealIn, popIn, shake } from '../animation.ts';
 import { Dialog } from '../components/dialog.tsx';
 import { Icon } from '../components/icon.tsx';
@@ -96,7 +95,7 @@ function scoreLine(state: RoundState): string {
   }
   return state.phase === 'asking'
     ? 'First question'
-    : `Questions start after ${QUESTION_SCHEDULE.firstAfter} cards`;
+    : `Questions start after ${state.config.firstQuestion} cards`;
 }
 
 interface AnswerButtonsProps {
@@ -123,7 +122,7 @@ function AnswerButtons({ state, onAnswer }: AnswerButtonsProps): JSX.Element {
     }
   }, [record]);
 
-  const options = answerOptions(state.config.decks);
+  const options = ANSWER_CHOICES;
   return (
     <div class="answers" style={{ '--answer-count': options.length }}>
       {options.map((value) => {
@@ -346,8 +345,8 @@ export function PlayScreen({
                   No answer in {formatDuration(ANSWER_TIME_MS)} counts as wrong.
                   <span class="play__keys">
                     {' '}
-                    Press <kbd>0</kbd>–<kbd>{state.config.decks}</kbd> to answer, <kbd>Esc</kbd> to
-                    end.
+                    Press <kbd>0</kbd>–<kbd>{ANSWER_CHOICES.at(-1)}</kbd> to answer, <kbd>Esc</kbd>{' '}
+                    to end.
                   </span>
                 </p>
               ) : (

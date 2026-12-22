@@ -21,9 +21,16 @@ describe('TopBar', () => {
     expect(screen.getByText('Card 1 of 52')).toBeDefined();
   });
 
-  test('aligns the title to the start by default', () => {
+  test('aligns the title to the start by default, without empty slots', () => {
     render(<TopBar title="Settings" />);
-    expect(screen.getByRole('banner').className).toBe('top-bar top-bar--start');
+    const header = screen.getByRole('banner');
+    expect(header.className).toBe('top-bar top-bar--start');
+    expect(header.children).toHaveLength(1);
+  });
+
+  test('keeps both slots around a centered title', () => {
+    render(<TopBar align="center" title="Card 1 of 52" />);
+    expect(screen.getByRole('banner').children).toHaveLength(3);
   });
 
   test('passes extra classes to icon buttons', () => {

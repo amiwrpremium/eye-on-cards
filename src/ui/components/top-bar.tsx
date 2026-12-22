@@ -37,11 +37,13 @@ interface TopBarProps {
 }
 
 export function TopBar({ leading, title, trailing, align = 'start' }: TopBarProps): JSX.Element {
+  // A centered title needs equal slots on both sides, even when one is empty.
+  const isCentered = align === 'center';
   return (
     <header class={`top-bar top-bar--${align}`}>
-      <div class="top-bar__leading">{leading}</div>
+      {(isCentered || leading !== undefined) && <div class="top-bar__leading">{leading}</div>}
       <div class="top-bar__title">{title}</div>
-      <div class="top-bar__trailing">{trailing}</div>
+      {(isCentered || trailing !== undefined) && <div class="top-bar__trailing">{trailing}</div>}
     </header>
   );
 }

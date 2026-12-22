@@ -71,12 +71,16 @@
 /* Top app bar */
 
 .top-bar {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
   gap: var(--space-1);
   min-height: 64px;
   padding: 0 var(--space-2);
+}
+
+.top-bar--center {
+  display: grid;
+  grid-template-columns: var(--touch-target) minmax(0, 1fr) var(--touch-target);
 }
 
 .top-bar__leading,
@@ -87,6 +91,7 @@
 }
 
 .top-bar__title {
+  flex: 1;
   min-width: 0;
   font-size: 1.375rem;
   line-height: 1.75rem;

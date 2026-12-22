@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import type { Card } from './cards.ts';
-import type { QuestionPicker } from './questions.ts';
+import type { CardPicker } from './questions.ts';
 import { mulberry32, type Random } from './random.ts';
 import {
   answer,
@@ -18,11 +18,11 @@ import {
   timesPlayed,
   type RoundState,
 } from './round.ts';
-import { DECK_OPTIONS, type RoundConfig } from './rules.ts';
+import { ANSWER_TIME_MS, DECK_OPTIONS, type RoundConfig } from './rules.ts';
 
 const ONE_DECK: RoundConfig = { decks: 1, speed: 'normal' };
 const ACE: Card = { rank: 'A', suit: 'spades' };
-const fixedPicker: QuestionPicker = () => ({ card: ACE, answer: 0 });
+const fixedPicker: CardPicker = () => ({ card: ACE, answer: 0 });
 
 /** Deals until the first question, answering nothing. */
 function untilQuestion(state: RoundState): RoundState {
@@ -80,6 +80,7 @@ describe('startRound', () => {
     expect(state.phase).toBe('ready');
     expect(state.shoe).toHaveLength(104);
     expect(state.schedule[0]).toBe(8);
+    expect(state.plan).toHaveLength(state.schedule.length);
     expect(state.dealt).toBe(0);
     expect(state.answers).toEqual([]);
     expect(currentCard(state)).toBeNull();
@@ -162,6 +163,18 @@ describe('answering', () => {
     expect(correctCount(state)).toBe(0);
   });
 
+  test('treats an answer that arrives after the time limit as no answer', () => {
+    const asking = untilQuestion(startRound(ONE_DECK, mulberry32(6)));
+    const state = answer(asking, 0, ANSWER_TIME_MS);
+    expect(state.answers[0]).toMatchObject({ given: null, answerMs: null });
+  });
+
+  test('asks for the planned answer', () => {
+    const start = startRound(ONE_DECK, mulberry32(13));
+    const asking = untilQuestion(start);
+    expect(asking.phase === 'asking' && asking.question.answer).toBe(start.plan[0]!);
+  });
+
   test('clamps a negative answer time to zero', () => {
     const asking = untilQuestion(startRound(ONE_DECK, mulberry32(6)));
     expect(answer(asking, 0, -50).answers[0]?.answerMs).toBe(0);
@@ -214,7 +227,7 @@ describe('a whole round', () => {
 
   test('finishes after a question on the last card', () => {
     const random = mulberry32(1);
-    let state: RoundState = { ...startRound(ONE_DECK, random), schedule: [52] };
+    let state: RoundState = { ...startRound(ONE_DECK, random), schedule: [52], plan: [1] };
     while (state.dealt < 52) {
       state = endCard(dealNext(state), random);
     }

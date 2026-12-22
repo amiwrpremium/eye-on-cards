@@ -1,12 +1,15 @@
 /**
- * Chooses the card to ask about. Right answers are spread evenly across
- * 0..decks, so tapping the same number every time scores badly.
+ * Choosing what to ask. The right answers for a whole round are planned up
+ * front so they come out as even as the shoe allows across 0..decks; tapping
+ * the same number every time then scores badly. Each card is picked when its
+ * question comes up.
  * @module
  */
 
 import { cardKey, createDeck, type Card, type CardKey } from './cards.ts';
 import { pickOne, type Random } from './random.ts';
-import { ANSWER_BALANCE_TOLERANCE, QUESTION_SCHEDULE, type DeckCount } from './rules.ts';
+import { QUESTION_SCHEDULE, type DeckCount } from './rules.ts';
+import { shuffle } from './shuffle.ts';
 
 export interface Question {
   readonly card: Card;
@@ -14,15 +17,15 @@ export interface Question {
   readonly answer: number;
 }
 
-export interface QuestionContext {
-  readonly decks: DeckCount;
+export interface CardRequest {
   /** Cards dealt so far, oldest first. */
   readonly dealt: readonly Card[];
-  /** Right answers of the questions already asked this round. */
-  readonly previousAnswers: readonly number[];
+  /** The planned right answer for this question. */
+  readonly answer: number;
 }
 
-export type QuestionPicker = (context: QuestionContext, random: Random) => Question;
+/** Picks the card to ask about, given the planned answer. Swappable in tests. */
+export type CardPicker = (request: CardRequest, random: Random) => Question;
 
 const ALL_FACES = createDeck();
 
@@ -41,31 +44,58 @@ export function answerOptions(decks: DeckCount): readonly number[] {
   return Array.from({ length: decks + 1 }, (_, index) => index);
 }
 
+/** Faces played exactly `answer` times, leaving out the most recent cards. */
+function facesPlayed(dealt: readonly Card[], answer: number): Card[] {
+  const counts = countFaces(dealt);
+  const recent = new Set(dealt.slice(-QUESTION_SCHEDULE.skipRecent).map((card) => cardKey(card)));
+  return ALL_FACES.filter((face) => {
+    const key = cardKey(face);
+    return !recent.has(key) && (counts.get(key) ?? 0) === answer;
+  });
+}
+
+/** Answers that some card could have after `dealt`. */
+export function possibleAnswers(dealt: readonly Card[], decks: DeckCount): number[] {
+  return answerOptions(decks).filter((answer) => facesPlayed(dealt, answer).length > 0);
+}
+
+export interface PlanRequest {
+  readonly shoe: readonly Card[];
+  /** Cards dealt before each question. */
+  readonly schedule: readonly number[];
+  readonly decks: DeckCount;
+}
+
 /**
- * Picks the answer first, then a card with that answer. Only answers that
- * have fallen behind the others by no more than the tolerance are eligible.
+ * Plans the right answer of every question. Questions with the fewest
+ * possible answers are filled first; each takes the possible answer used least
+ * so far, at random among ties. Equal questions are visited in random order,
+ * so the sequence of answers can't be guessed from the ones already shown.
  */
-export const pickQuestion: QuestionPicker = (context, random) => {
-  const counts = countFaces(context.dealt);
-  const recent = new Set(
-    context.dealt.slice(-QUESTION_SCHEDULE.skipRecent).map((card) => cardKey(card)),
-  );
+export function planAnswers({ shoe, schedule, decks }: PlanRequest, random: Random): number[] {
+  const possible = schedule.map((position) => possibleAnswers(shoe.slice(0, position), decks));
+  const used = answerOptions(decks).map(() => 0);
+  const plan = schedule.map(() => 0);
+  const order = shuffle(
+    schedule.map((_, index) => index),
+    random,
+  ).toSorted((a, b) => (possible[a]?.length ?? 0) - (possible[b]?.length ?? 0));
 
-  const candidatesByAnswer = answerOptions(context.decks)
-    .map((answer) => ({
-      answer,
-      cards: ALL_FACES.filter((face) => {
-        const key = cardKey(face);
-        return !recent.has(key) && (counts.get(key) ?? 0) === answer;
-      }),
-      used: context.previousAnswers.filter((previous) => previous === answer).length,
-    }))
-    .filter((option) => option.cards.length > 0);
+  for (const index of order) {
+    const choices = possible[index] ?? [];
+    const fewest = Math.min(...choices.map((answer) => used[answer] ?? 0));
+    const answer = pickOne(
+      random,
+      choices.filter((choice) => used[choice] === fewest),
+    );
+    plan[index] = answer;
+    used[answer] = fewest + 1;
+  }
+  return plan;
+}
 
-  const leastUsed = Math.min(...candidatesByAnswer.map((option) => option.used));
-  const eligible = candidatesByAnswer.filter(
-    (option) => option.used <= leastUsed + ANSWER_BALANCE_TOLERANCE,
-  );
-  const chosen = pickOne(random, eligible);
-  return { card: pickOne(random, chosen.cards), answer: chosen.answer };
-};
+/** Picks a card played exactly the planned number of times. */
+export const pickCard: CardPicker = ({ dealt, answer }, random) => ({
+  card: pickOne(random, facesPlayed(dealt, answer)),
+  answer,
+});

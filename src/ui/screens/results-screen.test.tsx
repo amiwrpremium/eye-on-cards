@@ -26,6 +26,7 @@ function finishedRound(answers: readonly AnswerRecord[]): RoundState {
     config: { decks: 2, speed: 'fast' },
     shoe,
     schedule: answers.map((answer) => answer.position),
+    plan: answers.map((answer) => answer.correct),
     dealt: shoe.length,
     answers,
   };

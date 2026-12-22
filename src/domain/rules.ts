@@ -50,9 +50,6 @@ export const QUESTION_SCHEDULE: QuestionSchedule = {
   skipRecent: 2,
 };
 
-/** How far apart the counts of each right answer may drift. Keeps answers spread evenly. */
-export const ANSWER_BALANCE_TOLERANCE = 1;
-
 export function isDeckCount(value: unknown): value is DeckCount {
   return DECK_OPTIONS.includes(value as DeckCount);
 }

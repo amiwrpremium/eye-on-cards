@@ -140,6 +140,18 @@ export default defineConfig(
     files: ['e2e/**/*.ts'],
     ...playwright.configs['flat/recommended'],
   },
+  {
+    name: 'project/e2e-rules',
+    files: ['e2e/**/*.ts'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+    rules: {
+      // Code passed to page.evaluate runs in the browser, where these globals exist.
+      'unicorn/isolated-functions': ['error', { overrideGlobals: globals.browser }],
+      'unicorn/no-optional-chaining-on-undeclared-variable': 'off',
+      'playwright/expect-expect': ['error', { assertFunctionNames: ['expectNoViolations'] }],
+      'playwright/no-skipped-test': ['error', { allowConditional: true }],
+    },
+  },
 
   {
     name: 'project/node',

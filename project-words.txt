@@ -19,6 +19,7 @@ nojekyll
 pagehide
 preact
 registrator
+resvg
 seedable
 sonarjs
 statechange

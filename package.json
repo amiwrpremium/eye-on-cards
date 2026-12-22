@@ -33,7 +33,8 @@
     "test": "bun test",
     "test:coverage": "bun test --coverage",
     "postinstall": "bun scripts/copy-fonts.ts",
-    "dev": "bun --hot scripts/start.ts"
+    "dev": "bun --hot scripts/start.ts",
+    "icons": "bun scripts/generate-icons.ts"
   },
   "engines": {
     "bun": ">=1.4.5"
@@ -45,6 +46,7 @@
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@eslint/js": "10.0.1",
     "@happy-dom/global-registrator": "21.0.4",
+    "@resvg/resvg-js": "2.6.2",
     "@testing-library/dom": "10.4.2",
     "@testing-library/preact": "3.2.6",
     "@testing-library/user-event": "14.6.15",

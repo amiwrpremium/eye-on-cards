@@ -24,20 +24,23 @@ flowchart LR
 | `infrastructure` | `application`, `domain`        | Adapters for `setTimeout`, `localStorage`, Web Audio, vibration, theme, install, updates   |
 | `ui`             | `application`, `domain`, infra | Components, screens, hooks, routing and Web Animations                                     |
 | `bootstrap`      | everything                     | Builds the real services and renders the app (the only place that wires adapters to ports) |
+| `theme-boot`     | `application`, infra           | A second, tiny entry inlined into the page head to apply the saved theme before paint      |
 | `offline`, `sw`  | nothing else                   | Cache-first rules and the service worker that uses them                                    |
 
 ## How a round runs
 
-1. `startRound` shuffles the shoe with a seeded generator (seeded from `crypto.getRandomValues`)
-   and plans when questions come.
+1. `startRound` shuffles the shoe, plans when questions come and plans each question's right
+   answer. Real rounds draw every random number from `crypto.getRandomValues`; tests pass a
+   seeded generator instead.
 2. `RoundController` drives the state machine in real time through the `Scheduler` port:
    `ready → showing → gap → showing … → asking → feedback → gap … → finished`.
    Every transition is a pure function; calling one in the wrong phase returns the state
    unchanged, so late timers and double taps are harmless.
-3. The play screen subscribes to the controller, draws the current phase and animates the card
-   with the Web Animations API. Leaving the page calls `stop()`.
+3. The play screen subscribes to the controller, draws the current phase, announces it to screen
+   readers and animates the card with the Web Animations API. Leaving the app calls `stop()`;
+   closing the screen calls `dispose()`, which cancels every timer.
 4. At the end, `summarize` computes the score and `recordScore` keeps the best per decks and
-   speed. Both are saved through the `PreferencesRepository`.
+   speed. Best scores are saved through the `PreferencesRepository`.
 
 ## Patterns
 
@@ -45,13 +48,16 @@ flowchart LR
   carries the data it has.
 - **Ports and adapters** (`application/ports.ts`, `infrastructure/`): the core never touches a
   browser API directly.
-- **Strategy**: the random source and the question picker are passed in, so tests replay exact
-  rounds from a seed.
+- **Strategy**: the random source is passed in, so tests replay exact rounds from a seed; the card
+  picker can be swapped in tests of the state machine.
 - **Facade and observer**: `RoundController` hides timers and the state machine behind
   `start / answer / continueNow / stop` and notifies subscribers.
 - **Repository**: `PreferencesRepository` reads and writes versioned, validated JSON.
 - **Composition root**: `bootstrap.tsx` is the only place that creates real adapters.
-- **Dependency injection** through a Preact context (`ui/services.tsx`).
+- **Dependency injection** through a Preact context (`ui/services.tsx`). The UI never imports an
+  adapter; ESLint (`import-x/no-restricted-paths`) enforces the direction of every layer.
+- **Replay channel** (`application/replay-channel.ts`): an update found before the UI listens is
+  still delivered.
 
 ## Quality gates
 

@@ -12,7 +12,7 @@ import {
   type AnswerRecord,
   type RoundState,
 } from '../../domain/round.ts';
-import { QUESTION_SCHEDULE, type RoundConfig } from '../../domain/rules.ts';
+import { ANSWER_TIME_MS, QUESTION_SCHEDULE, type RoundConfig } from '../../domain/rules.ts';
 import { watchForLeaving } from '../../infrastructure/leave-guard.ts';
 import { dealIn, popIn, shake } from '../animation.ts';
 import { Dialog } from '../components/dialog.tsx';
@@ -21,7 +21,7 @@ import { PlayingCard } from '../components/playing-card.tsx';
 import { ProgressBar } from '../components/progress-bar.tsx';
 import { TimerBar } from '../components/timer-bar.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
-import { configLabel, timesLabel } from '../format.ts';
+import { configLabel, formatDuration, timesLabel } from '../format.ts';
 import { useDocumentTitle, useKeyDown, useNow } from '../hooks.ts';
 import { useServices } from '../services.tsx';
 
@@ -39,7 +39,55 @@ function secondsLeft(startedAt: number, durationMs: number | null, now: number):
   if (durationMs === null) {
     return 0;
   }
-  return Math.max(0, Math.ceil((startedAt + durationMs - now) / 1000));
+  // `now` can lag behind a phase that has just begun; never show more than the full time.
+  const elapsed = Math.max(0, now - startedAt);
+  return Math.max(0, Math.ceil((durationMs - elapsed) / 1000));
+}
+
+interface FeedbackText {
+  readonly title: string;
+  readonly detail: string;
+}
+
+function feedbackText(record: AnswerRecord): FeedbackText {
+  const played = `It was played ${timesLabel(record.correct)}.`;
+  if (isCorrect(record)) {
+    return { title: `Correct. ${played}`, detail: 'Nice.' };
+  }
+  return {
+    title: `Not quite. ${played}`,
+    detail: record.given === null ? 'Time ran out.' : `You said ${record.given}.`,
+  };
+}
+
+/** What a screen reader hears: each card, each question and each result. */
+function announcement(state: RoundState): string {
+  switch (state.phase) {
+    case 'showing': {
+      const card = currentCard(state);
+      return card === null ? '' : cardName(card);
+    }
+    case 'asking': {
+      return `How many times has the ${cardName(state.question.card)} been played? ${formatDuration(ANSWER_TIME_MS)}.`;
+    }
+    case 'feedback': {
+      const { title, detail } = feedbackText(state.record);
+      return `${title} ${detail}`;
+    }
+    case 'ready':
+    case 'gap':
+    case 'finished':
+    case 'stopped': {
+      return '';
+    }
+  }
+}
+
+/** Number keys answer, but not as part of a shortcut or while held down. */
+function isPlainDigit(event: KeyboardEvent): boolean {
+  return (
+    /^\d$/.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat
+  );
 }
 
 function scoreLine(state: RoundState): string {
@@ -111,20 +159,13 @@ function FeedbackBanner({ record }: { readonly record: AnswerRecord }): JSX.Elem
     popIn(banner.current);
   }, [record]);
   const isRight = isCorrect(record);
-  const played = `It was played ${timesLabel(record.correct)}.`;
-  let detail = 'Nice.';
-  if (!isRight) {
-    detail = record.given === null ? 'Time ran out.' : `You said ${record.given}.`;
-  }
+  const { title, detail } = feedbackText(record);
+  // The play screen's status region announces this; the banner is for the eyes.
   return (
-    <div
-      ref={banner}
-      class={`banner ${isRight ? 'banner--correct' : 'banner--wrong'}`}
-      role="status"
-    >
+    <div ref={banner} class={`banner ${isRight ? 'banner--correct' : 'banner--wrong'}`}>
       <Icon name={isRight ? 'check' : 'cross'} class="banner__icon" />
       <div class="banner__text">
-        <span class="banner__title">{isRight ? `Correct. ${played}` : `Not quite. ${played}`}</span>
+        <span class="banner__title">{title}</span>
         <span class="banner__detail">{detail}</span>
       </div>
     </div>
@@ -190,7 +231,8 @@ export function PlayScreen({
   const { state, timing } = snapshot;
   const isRoundOver = isOver(state);
 
-  useEffect(() => {
+  // A layout effect, so the guard is in place before the first card is painted.
+  useLayoutEffect(() => {
     if (isRoundOver) {
       return;
     }
@@ -230,7 +272,7 @@ export function PlayScreen({
   useKeyDown((event) => {
     if (event.key === 'Escape') {
       exit();
-    } else if (state.phase === 'asking' && /^\d$/.test(event.key)) {
+    } else if (state.phase === 'asking' && isPlainDigit(event)) {
       answer(Number(event.key));
     } else if (state.phase === 'feedback' && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
@@ -239,7 +281,6 @@ export function PlayScreen({
   }, !isRoundOver);
 
   const total = state.shoe.length;
-  const shownCard = currentCard(state);
   const isQuestion = state.phase === 'asking' || state.phase === 'feedback';
   const remaining = secondsLeft(timing.startedAt, timing.durationMs, now);
 
@@ -259,9 +300,9 @@ export function PlayScreen({
       </div>
 
       <main class="play">
-        <span class="visually-hidden" aria-live="polite">
-          {shownCard === null ? '' : cardName(shownCard)}
-        </span>
+        <p class="visually-hidden" role="status">
+          {announcement(state)}
+        </p>
 
         {!isQuestion && (
           <div class="play__deal">
@@ -303,7 +344,7 @@ export function PlayScreen({
 
               {state.phase === 'asking' ? (
                 <p class="play__note">
-                  No answer in 5 seconds counts as wrong.
+                  No answer in {formatDuration(ANSWER_TIME_MS)} counts as wrong.
                   <span class="play__keys">
                     {' '}
                     Press <kbd>0</kbd>–<kbd>{state.config.decks}</kbd> to answer, <kbd>Esc</kbd> to

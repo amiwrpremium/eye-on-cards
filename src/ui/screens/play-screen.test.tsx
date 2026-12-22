@@ -56,6 +56,11 @@ function setup(config: RoundConfig = ONE_DECK): Setup {
   };
 }
 
+/** The right/wrong banner, if one is showing. */
+function banner(): Element | null {
+  return document.querySelector('.banner');
+}
+
 /** How many times the asked card was dealt in the first `dealt` cards of the expected shoe. */
 function rightAnswer(expected: RoundState, dealt: number): number {
   const label = screen.getByRole('img', { name: /of/ }).getAttribute('aria-label');
@@ -68,7 +73,7 @@ describe('PlayScreen', () => {
     const first = expected.shoe[0]!;
     expect(screen.getByRole('banner').textContent).toContain('Card 1 of 52');
     expect(screen.getByRole('img', { name: cardName(first) })).toBeDefined();
-    expect(screen.getByText(cardName(first), { selector: '[aria-live]' })).toBeDefined();
+    expect(screen.getByText(cardName(first), { selector: '[role="status"]' })).toBeDefined();
     expect(screen.getByText('1 deck · Normal')).toBeDefined();
     expect(screen.getByText('Questions start after 8 cards')).toBeDefined();
     expect(services.sound.played).toEqual(['deal']);
@@ -95,6 +100,9 @@ describe('PlayScreen', () => {
     ).toEqual(['Played 0 times', 'Played 1 time']);
     expect(screen.getByText('5 s')).toBeDefined();
     expect(screen.getByText('First question')).toBeDefined();
+    expect(screen.getByRole('status').textContent).toMatch(
+      /^How many times has the .+ been played\? 5 seconds\.$/,
+    );
     await advance(2000);
     expect(screen.getByText('3 s')).toBeDefined();
     await advance(1000);
@@ -148,25 +156,29 @@ describe('PlayScreen', () => {
     expect(screen.getByRole('banner').textContent).toContain('Card 9 of 52');
 
     await advance(FEEDBACK_MS.wrong);
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(banner()).toBeNull();
   });
 
   test('answers and continues from the keyboard', async () => {
     const { advance } = setup();
     await advance(FIRST_QUESTION_AT);
     fireEvent.keyDown(document, { key: 'x' });
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(banner()).toBeNull();
     fireEvent.keyDown(document, { key: '1' });
-    expect(screen.getByRole('status')).toBeDefined();
+    expect(banner()).not.toBeNull();
     fireEvent.keyDown(document, { key: 'Enter' });
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(banner()).toBeNull();
   });
 
   test('ignores keys that do not answer', async () => {
     const { advance } = setup();
     await advance(FIRST_QUESTION_AT);
     fireEvent.keyDown(document, { key: '7' });
-    expect(screen.queryByRole('status')).toBeNull();
+    fireEvent.keyDown(document, { key: '1', ctrlKey: true });
+    fireEvent.keyDown(document, { key: '1', metaKey: true });
+    fireEvent.keyDown(document, { key: '1', altKey: true });
+    fireEvent.keyDown(document, { key: '1', repeat: true });
+    expect(banner()).toBeNull();
     fireEvent.keyDown(document, { key: 'Enter' });
     expect(screen.getByRole('heading', { name: /How many times/ })).toBeDefined();
   });

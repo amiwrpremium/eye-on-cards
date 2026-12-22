@@ -2,6 +2,7 @@ import { render } from 'preact';
 
 import type { ApplyUpdate } from './application/ports.ts';
 import { createPreferencesRepository } from './application/preferences.ts';
+import { createReplayChannel } from './application/replay-channel.ts';
 import { createSecureRandom } from './domain/random.ts';
 import { browserScheduler } from './infrastructure/browser-scheduler.ts';
 import {
@@ -32,35 +33,9 @@ function installHelp(): InstallHelp {
   return requiresManualInstall(platform) ? 'manual' : 'none';
 }
 
-/** Small event channel: the service worker may report an update before the UI subscribes. */
-export function createUpdateChannel(): {
-  readonly announce: (apply: ApplyUpdate) => void;
-  readonly watch: Services['watchUpdates'];
-} {
-  const listeners = new Set<(apply: ApplyUpdate) => void>();
-  let pending: ApplyUpdate | null = null;
-  return {
-    announce: (apply) => {
-      pending = apply;
-      for (const listener of listeners) {
-        listener(apply);
-      }
-    },
-    watch: (onReady) => {
-      listeners.add(onReady);
-      if (pending !== null) {
-        onReady(pending);
-      }
-      return () => {
-        listeners.delete(onReady);
-      };
-    },
-  };
-}
-
 /** Composition root: builds the real browser services and renders the app into `root`. */
 export function bootstrap(root: HTMLElement, options: BootstrapOptions): Services {
-  const updates = createUpdateChannel();
+  const updates = createReplayChannel<ApplyUpdate>();
   const services: Services = {
     scheduler: browserScheduler,
     sound: new WebAudioSoundPlayer(),

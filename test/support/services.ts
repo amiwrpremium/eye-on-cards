@@ -1,6 +1,7 @@
 import { createPreferencesRepository } from '../../src/application/preferences.ts';
 import { mulberry32 } from '../../src/domain/random.ts';
 import type { ApplyUpdate, Install } from '../../src/application/ports.ts';
+import { createReplayChannel } from '../../src/application/replay-channel.ts';
 import { watchForLeaving } from '../../src/infrastructure/leave-guard.ts';
 import { browserAppearance } from '../../src/infrastructure/theme.ts';
 import type { InstallHelp, Services } from '../../src/ui/services.tsx';
@@ -23,7 +24,7 @@ export interface TestServices extends Services {
 export function createTestServices(seed = 42, installHelp: InstallHelp = 'none'): TestServices {
   const store = new MemoryStore();
   const installListeners = new Set<(install: Install | null) => void>();
-  const updateListeners = new Set<(apply: ApplyUpdate) => void>();
+  const updates = createReplayChannel<ApplyUpdate>();
   const themeListeners = new Set<(isDark: boolean) => void>();
   const system = { isDark: false };
   return {
@@ -39,20 +40,13 @@ export function createTestServices(seed = 42, installHelp: InstallHelp = 'none')
       installListeners.add(onChange);
       return () => installListeners.delete(onChange);
     },
-    watchUpdates: (onReady) => {
-      updateListeners.add(onReady);
-      return () => updateListeners.delete(onReady);
-    },
+    watchUpdates: updates.watch,
     offerInstall: (install) => {
       for (const listener of installListeners) {
         listener(install);
       }
     },
-    announceUpdate: (apply) => {
-      for (const listener of updateListeners) {
-        listener(apply);
-      }
-    },
+    announceUpdate: updates.announce,
     // The page is the simulated DOM; only the device's light or dark setting is faked.
     appearance: {
       isSystemDark: () => system.isDark,

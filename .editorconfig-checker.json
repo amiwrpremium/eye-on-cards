@@ -1,0 +1,13 @@
+{
+  "Exclude": [
+    "^dist/",
+    "^coverage/",
+    "^playwright-report/",
+    "^test-results/",
+    "bun\\.lock$",
+    "\\.png$",
+    "\\.woff2$",
+    "^CHANGELOG\\.md$",
+    "^src/styles/fonts/"
+  ]
+}

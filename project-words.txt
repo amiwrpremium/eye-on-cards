@@ -10,6 +10,7 @@ lighthouseci
 markdownlint
 mulberry
 preact
+registrator
 seedable
 sonarjs
 stylelint

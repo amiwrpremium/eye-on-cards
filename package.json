@@ -22,7 +22,9 @@
   "author": "amiwrpremium",
   "type": "module",
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "format": "prettier --write --cache .",
+    "format:check": "prettier --check --cache ."
   },
   "engines": {
     "bun": ">=1.4.5"
@@ -30,6 +32,7 @@
   "packageManager": "bun@1.4.5",
   "devDependencies": {
     "@types/bun": "1.5.0",
+    "prettier": "3.10.3",
     "typescript": "6.0.3"
   }
 }

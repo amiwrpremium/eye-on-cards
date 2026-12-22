@@ -22,10 +22,6 @@ docs:
   - changed-files:
       - any-glob-to-any-file: ['**/*.md', docs/**]
 
-dependencies:
-  - changed-files:
-      - any-glob-to-any-file: [package.json, bun.lock]
-
 build:
   - changed-files:
       - any-glob-to-any-file: scripts/**

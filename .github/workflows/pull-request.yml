@@ -41,10 +41,13 @@ jobs:
 
   labels:
     name: Label by changed files
+    # Pull requests from forks get a read-only token.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
+      issues: write
       pull-requests: write
     steps:
       - name: Harden the runner

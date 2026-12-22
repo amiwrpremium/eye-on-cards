@@ -95,11 +95,30 @@ describe('RoundController', () => {
     expect(controller.snapshot.timing.durationMs).toBe(display);
   });
 
-  test('ignores a second start', () => {
-    const { controller } = setup();
+  test('ignores start once the round has begun, even between cards', () => {
+    const { controller, scheduler } = setup();
     controller.start();
     controller.start();
     expect(controller.snapshot.state.dealt).toBe(1);
+    scheduler.advance(DISPLAY);
+    expect(controller.snapshot.state.phase).toBe('gap');
+    controller.start();
+    expect(controller.snapshot.state.dealt).toBe(1);
+  });
+
+  test('keeps the same snapshot until something changes', () => {
+    const { controller } = setup();
+    expect(controller.snapshot).toBe(controller.snapshot);
+  });
+
+  test('counts an answer at the time limit as no answer', () => {
+    const { controller, scheduler } = setup();
+    controller.start();
+    scheduler.advance(FIRST_QUESTION_AT);
+    // The click is handled before the timeout task that is due at the same moment.
+    scheduler.jump(ANSWER_TIME_MS);
+    controller.answer(0);
+    expect(controller.snapshot.state.answers[0]?.given).toBeNull();
   });
 
   test('asks after the eighth card and records the answer time', () => {

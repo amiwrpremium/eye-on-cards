@@ -4,7 +4,6 @@
  * @module
  */
 
-import { pickQuestion, type QuestionPicker } from '../domain/questions.ts';
 import type { Random } from '../domain/random.ts';
 import {
   answer,
@@ -24,7 +23,7 @@ import {
   FEEDBACK_MS,
   type RoundConfig,
 } from '../domain/rules.ts';
-import type { Cancel, Haptics, Scheduler, SoundPlayer } from './ports.ts';
+import type { Cancel, Haptics, Scheduler, SoundName, SoundPlayer } from './ports.ts';
 
 /** When the current phase began and how long it lasts, for progress bars. */
 export interface PhaseTiming {
@@ -51,7 +50,6 @@ export interface RoundControllerOptions {
   readonly haptics: Haptics;
   /** Read on every event, so changing a setting applies straight away. */
   readonly feedback: () => FeedbackOptions;
-  readonly picker?: QuestionPicker;
 }
 
 export type RoundListener = (snapshot: RoundSnapshot) => void;
@@ -61,59 +59,68 @@ export const WRONG_ANSWER_VIBRATION = [80, 60, 80] as const;
 export class RoundController {
   readonly #options: RoundControllerOptions;
   readonly #listeners = new Set<RoundListener>();
-  #state: RoundState;
-  #timing: PhaseTiming;
+  #snapshot: RoundSnapshot;
   #cancelTimer: Cancel | null = null;
 
   constructor(options: RoundControllerOptions) {
     this.#options = options;
-    this.#state = startRound(options.config, options.random);
-    this.#timing = { startedAt: options.scheduler.now(), durationMs: null };
+    this.#snapshot = {
+      state: startRound(options.config, options.random),
+      timing: { startedAt: options.scheduler.now(), durationMs: null },
+    };
   }
 
   #transition(next: RoundState): void {
-    if (next === this.#state) {
+    if (next === this.#snapshot.state) {
       return;
     }
     this.#clearTimer();
-    this.#state = next;
-    this.#timing = {
-      startedAt: this.#options.scheduler.now(),
-      durationMs: this.#enter(next),
+    // Schedule the next step before any sound or vibration, so a failing
+    // device can never leave the round without a timer.
+    const durationMs = this.#schedule(next);
+    this.#snapshot = {
+      state: next,
+      timing: { startedAt: this.#options.scheduler.now(), durationMs },
     };
+    this.#announce(next);
     for (const listener of this.#listeners) {
-      listener(this.snapshot);
+      listener(this.#snapshot);
     }
   }
 
-  /** Side effects of entering a phase. Returns how long the phase lasts. */
-  #enter(state: RoundState): number | null {
+  /** Starts the timer that ends the phase. Returns how long the phase lasts. */
+  #schedule(state: RoundState): number | null {
     if (state.phase === 'ready' || state.phase === 'finished' || state.phase === 'stopped') {
       return null;
     }
-    const { random, picker = pickQuestion } = this.#options;
     switch (state.phase) {
       case 'showing': {
-        this.#play('deal');
         return this.#after(CARD_DISPLAY_MS[state.config.speed], () =>
-          endCard(this.#state, random, picker),
+          endCard(this.#snapshot.state, this.#options.random),
         );
       }
       case 'gap': {
-        return this.#after(CARD_GAP_MS, () => dealNext(this.#state));
+        return this.#after(CARD_GAP_MS, () => dealNext(this.#snapshot.state));
       }
       case 'asking': {
-        return this.#after(ANSWER_TIME_MS, () => expireQuestion(this.#state));
+        return this.#after(ANSWER_TIME_MS, () => expireQuestion(this.#snapshot.state));
       }
       case 'feedback': {
-        const isRight = isCorrect(state.record);
-        this.#play(isRight ? 'correct' : 'wrong');
-        if (!isRight && this.#options.feedback().vibrate) {
-          this.#options.haptics.vibrate(WRONG_ANSWER_VIBRATION);
-        }
-        return this.#after(isRight ? FEEDBACK_MS.correct : FEEDBACK_MS.wrong, () =>
-          continueRound(this.#state),
-        );
+        const ms = isCorrect(state.record) ? FEEDBACK_MS.correct : FEEDBACK_MS.wrong;
+        return this.#after(ms, () => continueRound(this.#snapshot.state));
+      }
+    }
+  }
+
+  /** Sound and vibration for entering a phase. */
+  #announce(state: RoundState): void {
+    if (state.phase === 'showing') {
+      this.#play('deal');
+    } else if (state.phase === 'feedback') {
+      const isRight = isCorrect(state.record);
+      this.#play(isRight ? 'correct' : 'wrong');
+      if (!isRight && this.#options.feedback().vibrate) {
+        this.#options.haptics.vibrate(WRONG_ANSWER_VIBRATION);
       }
     }
   }
@@ -126,7 +133,7 @@ export class RoundController {
     return ms;
   }
 
-  #play(sound: 'deal' | 'correct' | 'wrong'): void {
+  #play(sound: SoundName): void {
     if (this.#options.feedback().sound) {
       this.#options.sound.play(sound);
     }
@@ -137,8 +144,9 @@ export class RoundController {
     this.#cancelTimer = null;
   }
 
+  /** The same object until the next change, so it is safe to keep in UI state. */
   get snapshot(): RoundSnapshot {
-    return { state: this.#state, timing: this.#timing };
+    return this.#snapshot;
   }
 
   subscribe(listener: RoundListener): () => void {
@@ -148,23 +156,26 @@ export class RoundController {
     };
   }
 
-  /** Deals the first card. */
+  /** Deals the first card. Does nothing once the round has begun. */
   start(): void {
-    this.#transition(dealNext(this.#state));
+    const { state } = this.#snapshot;
+    if (state.phase === 'ready') {
+      this.#transition(dealNext(state));
+    }
   }
 
   answer(given: number): void {
-    const answerMs = this.#options.scheduler.now() - this.#timing.startedAt;
-    this.#transition(answer(this.#state, given, answerMs));
+    const { state, timing } = this.#snapshot;
+    this.#transition(answer(state, given, this.#options.scheduler.now() - timing.startedAt));
   }
 
   /** Skips the rest of the right/wrong banner. */
   continueNow(): void {
-    this.#transition(continueRound(this.#state));
+    this.#transition(continueRound(this.#snapshot.state));
   }
 
   stop(): void {
-    this.#transition(stopRound(this.#state));
+    this.#transition(stopRound(this.#snapshot.state));
   }
 
   /** Cancels timers and drops listeners. The controller can't be used after. */

@@ -36,6 +36,11 @@ export class ManualScheduler implements Scheduler {
     return this.timers.length;
   }
 
+  /** Moves the clock without running timers, like a click handled before a due timer fires. */
+  jump(ms: number): void {
+    this.time += ms;
+  }
+
   /** Moves the clock forward, running timers in order as they come due. */
   advance(ms: number): void {
     const end = this.time + ms;

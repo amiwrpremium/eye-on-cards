@@ -30,7 +30,9 @@ describe('format', () => {
   });
 
   test('round config', () => {
-    expect(configLabel({ decks: 2, speed: 'fast' })).toBe('2 decks · Fast');
+    expect(configLabel({ decks: 2, speed: 'fast', firstQuestion: 8, frequency: 'normal' })).toBe(
+      '2 decks · Fast',
+    );
   });
 
   test.each([

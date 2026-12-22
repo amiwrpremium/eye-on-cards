@@ -1,30 +1,42 @@
 import { describe, expect, test } from 'bun:test';
 
 import { SCORE_KEYS, bestFor, parseBestScores, recordScore, scoreKey } from './best-scores.ts';
+import { DEFAULT_ROUND_CONFIG, type RoundConfig } from './rules.ts';
+
+const STANDARD: RoundConfig = DEFAULT_ROUND_CONFIG;
+const HARD: RoundConfig = { decks: 4, speed: 'fast', firstQuestion: 16, frequency: 'often' };
 
 describe('scoreKey', () => {
-  test('combines decks and speed', () => {
-    expect(scoreKey({ decks: 2, speed: 'fast' })).toBe('2-fast');
-    expect(SCORE_KEYS).toHaveLength(9);
+  test('combines every round rule', () => {
+    expect(scoreKey(HARD)).toBe('4-fast-16-often');
+    expect(scoreKey(STANDARD)).toBe('1-normal-8-normal');
+  });
+
+  test('has a key for every combination', () => {
+    expect(SCORE_KEYS).toHaveLength(4 * 3 * 4 * 3);
+    expect(new Set(SCORE_KEYS).size).toBe(SCORE_KEYS.length);
   });
 });
 
 describe('recordScore', () => {
   test('saves the first score for a combination', () => {
-    const update = recordScore({}, { decks: 1, speed: 'normal' }, 70);
-    expect(update).toEqual({ scores: { '1-normal': 70 }, isNewBest: true, previousBest: null });
+    expect(recordScore({}, STANDARD, 70)).toEqual({
+      scores: { '1-normal-8-normal': 70 },
+      isNewBest: true,
+      previousBest: null,
+    });
   });
 
   test('replaces a lower best', () => {
-    const update = recordScore({ '1-normal': 70 }, { decks: 1, speed: 'normal' }, 82);
-    expect(update.scores).toEqual({ '1-normal': 82 });
+    const update = recordScore({ '1-normal-8-normal': 70 }, STANDARD, 82);
+    expect(update.scores).toEqual({ '1-normal-8-normal': 82 });
     expect(update.isNewBest).toBe(true);
     expect(update.previousBest).toBe(70);
   });
 
   test('keeps a higher or equal best', () => {
-    const scores = { '1-normal': 90 } as const;
-    expect(recordScore(scores, { decks: 1, speed: 'normal' }, 90)).toEqual({
+    const scores = { '1-normal-8-normal': 90 } as const;
+    expect(recordScore(scores, STANDARD, 90)).toEqual({
       scores,
       isNewBest: false,
       previousBest: 90,
@@ -32,30 +44,38 @@ describe('recordScore', () => {
   });
 
   test('keeps other combinations apart', () => {
-    const update = recordScore({ '1-normal': 90 }, { decks: 3, speed: 'slow' }, 40);
-    expect(update.scores).toEqual({ '1-normal': 90, '3-slow': 40 });
-    expect(bestFor(update.scores, { decks: 2, speed: 'slow' })).toBeNull();
+    const update = recordScore({ '1-normal-8-normal': 90 }, HARD, 40);
+    expect(update.scores).toEqual({ '1-normal-8-normal': 90, '4-fast-16-often': 40 });
+    expect(bestFor(update.scores, { ...STANDARD, frequency: 'rarely' })).toBeNull();
   });
 });
 
 describe('parseBestScores', () => {
   test('keeps valid entries', () => {
-    expect(parseBestScores({ '1-normal': 84, '2-fast': 0, '3-slow': 100 })).toEqual({
-      '1-normal': 84,
-      '2-fast': 0,
-      '3-slow': 100,
+    expect(parseBestScores({ '1-normal-8-normal': 84, '4-fast-16-often': 0 })).toEqual({
+      '1-normal-8-normal': 84,
+      '4-fast-16-often': 0,
+    });
+  });
+
+  test('carries version 1 scores over to the default question rules', () => {
+    expect(parseBestScores({ '2-fast': 75, '1-normal': 90 })).toEqual({
+      '2-fast-8-normal': 75,
+      '1-normal-8-normal': 90,
     });
   });
 
   test('drops unknown keys and bad values', () => {
     expect(
       parseBestScores({
-        '4-normal': 50,
-        '1-turbo': 50,
-        '1-slow': 101,
-        '1-fast': -1,
-        '2-normal': '9',
-        '3-fast': 2.5,
+        '5-normal-8-normal': 50,
+        '1-turbo-8-normal': 50,
+        '1-slow-6-normal': 50,
+        '1-slow-8-never': 50,
+        '1-slow-8-normal': 101,
+        '1-fast-8-normal': -1,
+        '2-normal-8-normal': '9',
+        '3-fast-8-normal': 2.5,
       }),
     ).toEqual({});
   });

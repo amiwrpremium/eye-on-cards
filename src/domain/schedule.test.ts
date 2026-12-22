@@ -1,52 +1,71 @@
 import { describe, expect, test } from 'bun:test';
 
 import { mulberry32 } from './random.ts';
-import { QUESTION_SCHEDULE } from './rules.ts';
+import {
+  DEFAULT_ROUND_CONFIG,
+  FIRST_QUESTION_OPTIONS,
+  FREQUENCY_OPTIONS,
+  questionSchedule,
+  type Frequency,
+} from './rules.ts';
 import { planQuestions } from './schedule.ts';
 
+const NORMAL = questionSchedule(DEFAULT_ROUND_CONFIG);
+
+function scheduleFor(frequency: Frequency, firstQuestion: 4 | 8 | 12 | 16 = 8) {
+  return questionSchedule({ ...DEFAULT_ROUND_CONFIG, firstQuestion, frequency });
+}
+
 describe('planQuestions', () => {
-  test('starts after the first 8 cards', () => {
-    expect(planQuestions(52, mulberry32(1))[0]).toBe(8);
+  test.each(FIRST_QUESTION_OPTIONS)('starts after the first %p cards', (firstQuestion) => {
+    expect(planQuestions(52, mulberry32(1), scheduleFor('normal', firstQuestion))[0]).toBe(
+      firstQuestion,
+    );
   });
 
-  test('spaces questions 3 to 5 cards apart and stays inside the shoe', () => {
-    for (let seed = 0; seed < 200; seed += 1) {
-      const positions = planQuestions(156, mulberry32(seed));
-      for (let index = 1; index < positions.length; index += 1) {
-        const gap = positions[index]! - positions[index - 1]!;
-        expect(gap).toBeGreaterThanOrEqual(QUESTION_SCHEDULE.minGap);
-        expect(gap).toBeLessThanOrEqual(QUESTION_SCHEDULE.maxGap);
+  test.each(FREQUENCY_OPTIONS)(
+    'spaces %s questions within its range, inside the shoe',
+    (frequency) => {
+      const schedule = scheduleFor(frequency);
+      for (let seed = 0; seed < 200; seed += 1) {
+        const positions = planQuestions(208, mulberry32(seed), schedule);
+        for (let index = 1; index < positions.length; index += 1) {
+          const gap = positions[index]! - positions[index - 1]!;
+          expect(gap).toBeGreaterThanOrEqual(schedule.minGap);
+          expect(gap).toBeLessThanOrEqual(schedule.maxGap);
+        }
+        expect(positions.at(-1)!).toBeLessThanOrEqual(208);
       }
-      expect(positions.at(-1)!).toBeLessThanOrEqual(156);
-    }
-  });
+    },
+  );
 
   test.each([
-    [52, 10, 12],
-    [104, 23, 25],
-    [156, 36, 38],
+    [52, 11, 13],
+    [104, 24, 26],
+    [156, 37, 39],
+    [208, 50, 52],
   ])('asks about the expected number of questions for %p cards', (cards, low, high) => {
     let total = 0;
     const runs = 400;
     for (let seed = 0; seed < runs; seed += 1) {
-      total += planQuestions(cards, mulberry32(seed)).length;
+      total += planQuestions(cards, mulberry32(seed), NORMAL).length;
     }
     const average = total / runs;
     expect(average).toBeGreaterThanOrEqual(low);
     expect(average).toBeLessThanOrEqual(high);
   });
 
+  test('asks more often when questions come often', () => {
+    const often = planQuestions(104, mulberry32(3), scheduleFor('often')).length;
+    const rarely = planQuestions(104, mulberry32(3), scheduleFor('rarely')).length;
+    expect(often).toBeGreaterThan(rarely * 2);
+  });
+
   test('has no questions when the shoe is shorter than the first question', () => {
-    expect(planQuestions(7, mulberry32(1))).toEqual([]);
+    expect(planQuestions(7, mulberry32(1), NORMAL)).toEqual([]);
   });
 
   test('uses a custom schedule', () => {
-    const positions = planQuestions(10, () => 0, {
-      firstAfter: 2,
-      minGap: 4,
-      maxGap: 4,
-      skipRecent: 0,
-    });
-    expect(positions).toEqual([2, 6, 10]);
+    expect(planQuestions(10, () => 0, { firstAfter: 2, minGap: 4, maxGap: 4 })).toEqual([2, 6, 10]);
   });
 });

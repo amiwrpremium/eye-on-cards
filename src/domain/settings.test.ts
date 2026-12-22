@@ -38,7 +38,7 @@ describe('parseSettings', () => {
       fourColorSuits: false,
       sound: true,
       vibrate: true,
-      round: { decks: 1, speed: 'normal' },
+      round: { decks: 1, speed: 'normal', firstQuestion: 8, frequency: 'normal' },
     });
   });
 
@@ -48,7 +48,7 @@ describe('parseSettings', () => {
       fourColorSuits: true,
       sound: false,
       vibrate: false,
-      round: { decks: 3, speed: 'fast' },
+      round: { decks: 3, speed: 'fast', firstQuestion: 8, frequency: 'normal' },
     };
     expect(parseSettings(saved)).toEqual(saved);
   });
@@ -60,16 +60,16 @@ describe('parseSettings', () => {
         fourColorSuits: 'yes',
         sound: 1,
         vibrate: null,
-        round: { decks: 9, speed: 'warp' },
+        round: { decks: 9, speed: 'warp', firstQuestion: 7, frequency: 'never' },
       }),
     ).toEqual(DEFAULT_SETTINGS);
   });
 
   test('keeps the valid half of a round config', () => {
-    expect(parseSettings({ round: { decks: 2, speed: 'warp' } }).round).toEqual({
-      decks: 2,
-      speed: 'normal',
-    });
+    expect(
+      parseSettings({ round: { decks: 4, speed: 'warp', firstQuestion: 12, frequency: 'never' } })
+        .round,
+    ).toEqual({ decks: 4, speed: 'normal', firstQuestion: 12, frequency: 'normal' });
   });
 
   test.each([[null], [undefined], ['dark'], [3]])('returns defaults for %p', (value) => {

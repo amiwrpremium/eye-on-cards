@@ -18,7 +18,7 @@ import {
   type RoundSnapshot,
 } from './round-controller.ts';
 
-const CONFIG: RoundConfig = { decks: 1, speed: 'normal' };
+const CONFIG: RoundConfig = { decks: 1, speed: 'normal', firstQuestion: 8, frequency: 'normal' };
 const DISPLAY = CARD_DISPLAY_MS.normal;
 /** Time from the start until the eighth card's display ends and the first question opens. */
 const FIRST_QUESTION_AT = 8 * DISPLAY + 7 * CARD_GAP_MS;
@@ -91,7 +91,7 @@ describe('RoundController', () => {
     ['slow', CARD_DISPLAY_MS.slow],
     ['fast', CARD_DISPLAY_MS.fast],
   ] as const)('uses the %s speed', (speed, display) => {
-    const { controller } = setup({ config: { decks: 1, speed } });
+    const { controller } = setup({ config: { ...CONFIG, speed } });
     controller.start();
     expect(controller.snapshot.timing.durationMs).toBe(display);
   });
@@ -218,7 +218,9 @@ describe('RoundController', () => {
   });
 
   test('plays a whole round to the end', () => {
-    const { controller, scheduler } = setup({ config: { decks: 2, speed: 'fast' } });
+    const { controller, scheduler } = setup({
+      config: { decks: 2, speed: 'fast', firstQuestion: 8, frequency: 'normal' },
+    });
     controller.subscribe(({ state }) => {
       if (state.phase === 'asking') {
         controller.answer(timesPlayed(state, state.question.card));

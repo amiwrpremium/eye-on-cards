@@ -4,7 +4,7 @@ import {
   ANSWER_TIME_MS,
   CARD_DISPLAY_MS,
   CARD_GAP_MS,
-  QUESTION_SCHEDULE,
+  DEFAULT_ROUND_CONFIG,
 } from '../../src/domain/rules.ts';
 
 /** Timings of a Normal-speed round, taken from the game rules. */
@@ -14,8 +14,8 @@ export const TIMING = {
   answer: ANSWER_TIME_MS,
   /** From the first card until the first question opens. */
   firstQuestion:
-    QUESTION_SCHEDULE.firstAfter * CARD_DISPLAY_MS.normal +
-    (QUESTION_SCHEDULE.firstAfter - 1) * CARD_GAP_MS,
+    DEFAULT_ROUND_CONFIG.firstQuestion * CARD_DISPLAY_MS.normal +
+    (DEFAULT_ROUND_CONFIG.firstQuestion - 1) * CARD_GAP_MS,
 } as const;
 
 export type Speed = 'Slow' | 'Normal' | 'Fast';

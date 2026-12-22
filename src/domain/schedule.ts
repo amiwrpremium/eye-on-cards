@@ -1,5 +1,5 @@
 import { randomInt, type Random } from './random.ts';
-import { QUESTION_SCHEDULE, type QuestionSchedule } from './rules.ts';
+import type { QuestionSchedule } from './rules.ts';
 
 /**
  * Plans when questions are asked. Each number is how many cards have been
@@ -8,7 +8,7 @@ import { QUESTION_SCHEDULE, type QuestionSchedule } from './rules.ts';
 export function planQuestions(
   totalCards: number,
   random: Random,
-  schedule: QuestionSchedule = QUESTION_SCHEDULE,
+  schedule: QuestionSchedule,
 ): readonly number[] {
   const positions: number[] = [];
   for (

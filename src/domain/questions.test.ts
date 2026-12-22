@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { cardKey, type Card } from './cards.ts';
 import { answerOptions, countFaces, pickCard, planAnswers, possibleAnswers } from './questions.ts';
 import { mulberry32 } from './random.ts';
-import { DECK_OPTIONS, type DeckCount } from './rules.ts';
+import { DECK_OPTIONS, DEFAULT_ROUND_CONFIG, questionSchedule, type DeckCount } from './rules.ts';
 import { planQuestions } from './schedule.ts';
 import { createShoe } from './shoe.ts';
 
@@ -21,7 +21,7 @@ function plannedRound(
 } {
   const random = mulberry32(seed);
   const shoe = createShoe(decks, random);
-  const schedule = planQuestions(shoe.length, random);
+  const schedule = planQuestions(shoe.length, random, questionSchedule(DEFAULT_ROUND_CONFIG));
   return { shoe, schedule, plan: planAnswers({ shoe, schedule, decks }, random) };
 }
 

@@ -70,7 +70,7 @@ describe('App', () => {
       ...DEFAULT_SETTINGS,
       theme: 'dark',
       fourColorSuits: true,
-      round: { decks: 2, speed: 'slow' },
+      round: { decks: 2, speed: 'slow', firstQuestion: 8, frequency: 'normal' },
     });
     renderApp(services);
     expect(document.documentElement.dataset['theme']).toBe('dark');
@@ -102,7 +102,12 @@ describe('App', () => {
     const services = renderApp();
     fireEvent.click(screen.getByRole('radio', { name: '3' }));
     fireEvent.click(screen.getByRole('radio', { name: /Slow/ }));
-    expect(services.preferences.loadSettings().round).toEqual({ decks: 3, speed: 'slow' });
+    expect(services.preferences.loadSettings().round).toEqual({
+      decks: 3,
+      speed: 'slow',
+      firstQuestion: 8,
+      frequency: 'normal',
+    });
   });
 
   test('opens How to play and Settings and comes back', () => {
@@ -148,7 +153,7 @@ describe('App', () => {
     await playPerfectRound(services);
     expect(location.hash).toBe('#/results');
     expect(screen.getByText('New best!')).toBeDefined();
-    expect(services.preferences.loadBestScores()).toEqual({ '1-normal': 100 });
+    expect(services.preferences.loadBestScores()).toEqual({ '1-normal-8-normal': 100 });
 
     const back = spyOn(history, 'back').mockImplementation(() => {
       history.replaceState({ depth: 0 }, '', '#/');
@@ -174,7 +179,7 @@ describe('App', () => {
 
   test('keeps an earlier best that this round only equals', async () => {
     const services = createTestServices(SEED);
-    services.store.set(STORAGE_KEYS.bestScores, JSON.stringify({ '1-normal': 100 }));
+    services.store.set(STORAGE_KEYS.bestScores, JSON.stringify({ '1-normal-8-normal': 100 }));
     renderApp(services);
     fireEvent.click(screen.getByRole('button', { name: 'Start round' }));
     await playPerfectRound(services);
@@ -309,7 +314,7 @@ describe('App', () => {
 
   test('resets best scores from Settings', () => {
     const services = createTestServices(SEED);
-    services.preferences.saveBestScores({ '1-normal': 80 });
+    services.preferences.saveBestScores({ '1-normal-8-normal': 80 });
     renderApp(services);
     expect(screen.getByText('80%')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));

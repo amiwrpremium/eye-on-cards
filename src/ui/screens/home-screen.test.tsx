@@ -5,8 +5,8 @@ import { HomeScreen, type HomeScreenProps } from './home-screen.tsx';
 
 function renderHome(overrides: Partial<HomeScreenProps> = {}): HomeScreenProps {
   const props: HomeScreenProps = {
-    round: { decks: 1, speed: 'normal' },
-    bestScores: { '1-normal': 84 },
+    round: { decks: 1, speed: 'normal', firstQuestion: 8, frequency: 'normal' },
+    bestScores: { '1-normal-8-normal': 84 },
     theme: 'light',
     onRoundChange: mock(),
     onToggleTheme: mock(),
@@ -34,16 +34,26 @@ describe('HomeScreen', () => {
   });
 
   test('shows a dash when there is no best score yet', () => {
-    renderHome({ round: { decks: 3, speed: 'fast' } });
+    renderHome({ round: { decks: 3, speed: 'fast', firstQuestion: 8, frequency: 'normal' } });
     expect(screen.getByText('—')).toBeDefined();
   });
 
   test('changes decks and speed', () => {
     const props = renderHome();
     fireEvent.click(screen.getByRole('radio', { name: '2' }));
-    expect(props.onRoundChange).toHaveBeenCalledWith({ decks: 2, speed: 'normal' });
+    expect(props.onRoundChange).toHaveBeenCalledWith({
+      decks: 2,
+      speed: 'normal',
+      firstQuestion: 8,
+      frequency: 'normal',
+    });
     fireEvent.click(screen.getByRole('radio', { name: /Fast/ }));
-    expect(props.onRoundChange).toHaveBeenCalledWith({ decks: 1, speed: 'fast' });
+    expect(props.onRoundChange).toHaveBeenCalledWith({
+      decks: 1,
+      speed: 'fast',
+      firstQuestion: 8,
+      frequency: 'normal',
+    });
     expect(screen.getByRole('group', { name: 'Speed · 1.5 s per card' })).toBeDefined();
   });
 

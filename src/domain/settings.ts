@@ -1,4 +1,11 @@
-import { DEFAULT_ROUND_CONFIG, isDeckCount, isSpeed, type RoundConfig } from './rules.ts';
+import {
+  DEFAULT_ROUND_CONFIG,
+  isDeckCount,
+  isFirstQuestion,
+  isFrequency,
+  isSpeed,
+  type RoundConfig,
+} from './rules.ts';
 
 export const THEME_OPTIONS = ['system', 'light', 'dark'] as const;
 export type Theme = (typeof THEME_OPTIONS)[number];
@@ -10,7 +17,7 @@ export interface Settings {
   readonly sound: boolean;
   /** Vibrate on a wrong answer, where the device supports it. */
   readonly vibrate: boolean;
-  /** The decks and speed picked last time. */
+  /** The round rules picked last time. */
   readonly round: RoundConfig;
 }
 
@@ -47,10 +54,14 @@ function parseRoundConfig(value: unknown): RoundConfig {
   if (typeof value !== 'object' || value === null) {
     return DEFAULT_ROUND_CONFIG;
   }
-  const { decks, speed } = value as Record<string, unknown>;
+  const { decks, speed, firstQuestion, frequency } = value as Record<string, unknown>;
   return {
     decks: isDeckCount(decks) ? decks : DEFAULT_ROUND_CONFIG.decks,
     speed: isSpeed(speed) ? speed : DEFAULT_ROUND_CONFIG.speed,
+    firstQuestion: isFirstQuestion(firstQuestion)
+      ? firstQuestion
+      : DEFAULT_ROUND_CONFIG.firstQuestion,
+    frequency: isFrequency(frequency) ? frequency : DEFAULT_ROUND_CONFIG.frequency,
   };
 }
 

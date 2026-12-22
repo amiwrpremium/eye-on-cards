@@ -8,7 +8,7 @@
 
 import { cardKey, createDeck, type Card, type CardKey } from './cards.ts';
 import { pickOne, type Random } from './random.ts';
-import { QUESTION_SCHEDULE, type DeckCount } from './rules.ts';
+import { RECENT_CARDS_SKIPPED, type DeckCount } from './rules.ts';
 import { shuffle } from './shuffle.ts';
 
 export interface Question {
@@ -47,7 +47,7 @@ export function answerOptions(decks: DeckCount): readonly number[] {
 /** Faces played exactly `answer` times, leaving out the most recent cards. */
 function facesPlayed(dealt: readonly Card[], answer: number): Card[] {
   const counts = countFaces(dealt);
-  const recent = new Set(dealt.slice(-QUESTION_SCHEDULE.skipRecent).map((card) => cardKey(card)));
+  const recent = new Set(dealt.slice(-RECENT_CARDS_SKIPPED).map((card) => cardKey(card)));
   return ALL_FACES.filter((face) => {
     const key = cardKey(face);
     return !recent.has(key) && (counts.get(key) ?? 0) === answer;

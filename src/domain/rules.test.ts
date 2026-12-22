@@ -1,17 +1,29 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+  ANSWER_CHOICES,
   CARD_DISPLAY_MS,
+  DECK_OPTIONS,
   DEFAULT_ROUND_CONFIG,
-  QUESTION_SCHEDULE,
+  FREQUENCY_OPTIONS,
+  QUESTION_GAPS,
+  isFirstQuestion,
+  isFrequency,
+  questionSchedule,
   SPEED_OPTIONS,
+  isAnswerChoice,
   isDeckCount,
   isSpeed,
 } from './rules.ts';
 
 describe('rules', () => {
   test('defaults to one deck at normal speed', () => {
-    expect(DEFAULT_ROUND_CONFIG).toEqual({ decks: 1, speed: 'normal' });
+    expect(DEFAULT_ROUND_CONFIG).toEqual({
+      decks: 1,
+      speed: 'normal',
+      firstQuestion: 8,
+      frequency: 'normal',
+    });
   });
 
   test('faster speeds show cards for less time', () => {
@@ -19,19 +31,50 @@ describe('rules', () => {
     expect(times).toEqual(times.toSorted((a, b) => b - a));
   });
 
-  test('question gaps are a valid range', () => {
-    expect(QUESTION_SCHEDULE.minGap).toBeGreaterThan(0);
-    expect(QUESTION_SCHEDULE.maxGap).toBeGreaterThanOrEqual(QUESTION_SCHEDULE.minGap);
+  test.each(FREQUENCY_OPTIONS)('%s questions have a valid gap range', (frequency) => {
+    const { min, max } = QUESTION_GAPS[frequency];
+    expect(min).toBeGreaterThan(0);
+    expect(max).toBeGreaterThanOrEqual(min);
+  });
+
+  test('builds the schedule from the round rules', () => {
+    expect(
+      questionSchedule({ ...DEFAULT_ROUND_CONFIG, firstQuestion: 12, frequency: 'rarely' }),
+    ).toEqual({
+      firstAfter: 12,
+      minGap: 5,
+      maxGap: 8,
+    });
   });
 });
 
 describe('isDeckCount', () => {
-  test.each([1, 2, 3])('accepts %p', (value) => {
+  test.each([1, 2, 3, 4])('accepts %p', (value) => {
     expect(isDeckCount(value)).toBe(true);
   });
 
-  test.each([0, 4, '1', null, undefined, 1.5])('rejects %p', (value) => {
+  test.each([0, 5, '1', null, undefined, 1.5])('rejects %p', (value) => {
     expect(isDeckCount(value)).toBe(false);
+  });
+});
+
+describe('isAnswerChoice', () => {
+  test('accepts 0 to 4 whatever the decks', () => {
+    expect([0, 1, 2, 3, 4].every((value) => isAnswerChoice(value))).toBe(true);
+    expect([-1, 5, 0.5, NaN].some((value) => isAnswerChoice(value))).toBe(false);
+  });
+
+  test('reaches the highest possible count, the most decks', () => {
+    expect(Math.max(...ANSWER_CHOICES)).toBe(Math.max(...DECK_OPTIONS));
+  });
+});
+
+describe('isFirstQuestion and isFrequency', () => {
+  test('accept only the offered choices', () => {
+    expect([4, 8, 12, 16].every((value) => isFirstQuestion(value))).toBe(true);
+    expect([0, 6, '8', null].some((value) => isFirstQuestion(value))).toBe(false);
+    expect(['often', 'normal', 'rarely'].every((value) => isFrequency(value))).toBe(true);
+    expect(['never', 1, null].some((value) => isFrequency(value))).toBe(false);
   });
 });
 

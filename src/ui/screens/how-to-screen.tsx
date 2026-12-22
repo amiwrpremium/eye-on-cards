@@ -4,7 +4,7 @@ import type { Card } from '../../domain/cards.ts';
 import { ANSWER_TIME_MS } from '../../domain/rules.ts';
 import { PlayingCard } from '../components/playing-card.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
-import { formatSeconds } from '../format.ts';
+import { formatDuration } from '../format.ts';
 import { useDocumentTitle, useFocusOnMount } from '../hooks.ts';
 
 interface HowToScreenProps {
@@ -62,7 +62,7 @@ export function HowToScreen({ onBack }: HowToScreenProps): JSX.Element {
               <h2 class="section-title">Answer the question</h2>
               <p class="muted">
                 Every few cards, a card with a dashed border appears. Tap how many times it has been
-                played so far. You have {formatSeconds(ANSWER_TIME_MS).replace(' s', ' seconds')}.
+                played so far. You have {formatDuration(ANSWER_TIME_MS)}.
               </p>
               <div class="step__chips" aria-hidden="true">
                 <span class="chip">0</span>

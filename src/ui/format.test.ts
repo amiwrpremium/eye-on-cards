@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   configLabel,
   deckLabel,
+  formatDuration,
   formatSeconds,
   percentLabel,
   speedHint,
@@ -39,6 +40,14 @@ describe('format', () => {
     [0, '0 s'],
   ])('%p ms is %s', (ms, label) => {
     expect(formatSeconds(ms)).toBe(label);
+  });
+
+  test('durations in words', () => {
+    expect([formatDuration(5000), formatDuration(1000), formatDuration(2500)]).toEqual([
+      '5 seconds',
+      '1 second',
+      '3 seconds',
+    ]);
   });
 
   test('times', () => {

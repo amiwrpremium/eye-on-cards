@@ -128,6 +128,8 @@ export default defineConfig(
       '@typescript-eslint/no-non-null-assertion': 'off',
       'sonarjs/no-duplicate-string': 'off',
       'unicorn/no-useless-undefined': 'off',
+      // Fakes mirror browser APIs such as navigator.vibrate, whose names we don't choose.
+      'unicorn/consistent-boolean-name': 'off',
       // describe → test → callback → expect nests calls by design.
       'unicorn/max-nested-calls': 'off',
     },

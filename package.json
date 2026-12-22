@@ -1,0 +1,29 @@
+{
+  "name": "eye-on-cards",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Train your card memory. Cards are dealt one at a time and you say how many times each one has been played.",
+  "keywords": [
+    "cards",
+    "memory",
+    "training",
+    "pwa",
+    "game"
+  ],
+  "homepage": "https://amiwrpremium.github.io/eye-on-cards/",
+  "bugs": {
+    "url": "https://github.com/amiwrpremium/eye-on-cards/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amiwrpremium/eye-on-cards.git"
+  },
+  "license": "MIT",
+  "author": "amiwrpremium",
+  "type": "module",
+  "scripts": {},
+  "engines": {
+    "bun": ">=1.4.5"
+  },
+  "packageManager": "bun@1.4.5"
+}

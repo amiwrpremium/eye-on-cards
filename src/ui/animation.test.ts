@@ -1,6 +1,15 @@
 import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
 
-import { countUp, dealIn, drain, fadeOut, popIn, isMotionReduced, shake } from './animation.ts';
+import {
+  cancelAnimation,
+  countUp,
+  dealIn,
+  drain,
+  fadeOut,
+  isMotionReduced,
+  popIn,
+  shake,
+} from './animation.ts';
 
 function setReducedMotion(isReduced: boolean): void {
   spyOn(globalThis, 'matchMedia').mockImplementation(
@@ -129,5 +138,23 @@ describe('countUp', () => {
       // Frames are not run.
     })();
     expect(cancel).toHaveBeenCalledWith(7);
+  });
+});
+
+describe('cancelAnimation', () => {
+  test('cancels without an unhandled rejection', async () => {
+    const { promise: finished, reject } = Promise.withResolvers<Animation>();
+    const cancel = mock(() => {
+      reject(new DOMException('The animation was canceled.', 'AbortError'));
+    });
+    cancelAnimation({ finished, cancel } as unknown as Animation);
+    expect(cancel).toHaveBeenCalledTimes(1);
+    await expect(finished).rejects.toThrow('canceled');
+  });
+
+  test('ignores a missing animation', () => {
+    expect(() => {
+      cancelAnimation(null);
+    }).not.toThrow();
   });
 });

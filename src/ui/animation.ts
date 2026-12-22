@@ -96,6 +96,26 @@ export function drain(element: Element | null, durationMs: number): Animation | 
   });
 }
 
+/**
+ * Stops an animation. Cancelling rejects its `finished` promise, so mark that
+ * as handled first; nobody waits for a cancelled animation.
+ */
+export function cancelAnimation(animation: Animation | null): void {
+  if (animation === null) {
+    return;
+  }
+  void settle(animation.finished);
+  animation.cancel();
+}
+
+async function settle(promise: Promise<unknown>): Promise<void> {
+  try {
+    await promise;
+  } catch {
+    // Expected: the animation was cancelled on purpose.
+  }
+}
+
 /** Counts from 0 to `to`, easing out. Returns a function that cancels it. */
 export function countUp(
   to: number,

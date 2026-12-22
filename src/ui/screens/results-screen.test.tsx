@@ -97,7 +97,7 @@ describe('ResultsScreen', () => {
       'listitem',
     );
     expect(mistakes).toHaveLength(2);
-    expect(mistakes[0]?.textContent).toContain('Played 1 time by card 2');
+    expect(mistakes[0]?.textContent).toContain('Played 1 time after 2 cards');
     expect(mistakes[0]?.textContent).toContain('You said 0');
     expect(mistakes[1]?.textContent).toContain('No answer in time');
   });

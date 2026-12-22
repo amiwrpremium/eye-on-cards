@@ -136,7 +136,7 @@ export function ResultsScreen({
                   <PlayingCard card={entry.card} variant="mini" />
                   <div class="mistake__text">
                     <span class="mistake__truth">
-                      Played {timesLabel(entry.correct)} by card {entry.position}
+                      Played {timesLabel(entry.correct)} after {entry.position} cards
                     </span>
                     <span class="muted">{saidLabel(entry)}</span>
                   </div>
@@ -150,7 +150,9 @@ export function ResultsScreen({
           <h2 class="section-title" id="history-title">
             Every card, in order
           </h2>
-          <p class="muted results__hint">Tinted tiles show where a question came up.</p>
+          <p class="muted results__hint">
+            Green and red tiles mark each question, right or wrong, after the card it followed.
+          </p>
           <History state={state} />
         </section>
       </main>

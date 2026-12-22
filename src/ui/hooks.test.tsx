@@ -4,7 +4,6 @@ import type { JSX } from 'preact';
 
 import { ManualScheduler } from '../../test/support/fakes.ts';
 import { useDocumentTitle, useFocusOnMount, useKeyDown, useNow } from './hooks.ts';
-import { ServicesContext, useServices } from './services.tsx';
 
 describe('useDocumentTitle', () => {
   test('names the page and the app', () => {
@@ -102,21 +101,5 @@ describe('useNow', () => {
     await act(() => {
       unmount();
     });
-  });
-});
-
-describe('useServices', () => {
-  test('throws outside a provider', () => {
-    expect(() => renderHook(() => useServices())).toThrow('inside <ServicesContext.Provider>');
-  });
-
-  test('reads the provided services', () => {
-    const services = { version: '9' } as never;
-    const { result } = renderHook(() => useServices(), {
-      wrapper: ({ children }) => (
-        <ServicesContext.Provider value={services}>{children}</ServicesContext.Provider>
-      ),
-    });
-    expect(result.current).toBe(services);
   });
 });

@@ -67,6 +67,8 @@ export interface PlayOptions {
   /** Return false to answer this question wrong on purpose. */
   readonly answerRight?: (questionNumber: number) => boolean;
   readonly decks?: number;
+  /** How long the player thinks before answering. */
+  readonly thinkMs?: number;
 }
 
 /**
@@ -74,7 +76,7 @@ export interface PlayOptions {
  * every question from memory. Returns how many questions were asked.
  */
 export async function playRound(page: Page, options: PlayOptions = {}): Promise<number> {
-  const { answerRight = () => true, decks = 1 } = options;
+  const { answerRight = () => true, decks = 1, thinkMs = 0 } = options;
   const seen = new Map<string, number>();
   const progress = page.getByRole('progressbar', { name: 'Round progress' });
   const prompt = page.getByRole('heading', { name: 'How many times has this card been played?' });
@@ -93,6 +95,7 @@ export async function playRound(page: Page, options: PlayOptions = {}): Promise<
       const truth = seen.get(asked ?? '') ?? 0;
       questions += 1;
       const given = answerRight(questions) ? truth : (truth + 1) % (decks + 1);
+      await page.clock.runFor(thinkMs);
       await page.getByRole('button', { name: playedLabel(given) }).click();
       await page.getByRole('button', { name: /Continue now/ }).click();
       continue;

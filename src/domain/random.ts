@@ -1,6 +1,7 @@
 /**
  * Random numbers. The game never calls `Math.random` directly: it takes a
- * {@link Random} so tests can replay an exact shuffle from a seed.
+ * {@link Random}. Real rounds use the secure generator; tests use a seeded
+ * one to replay an exact shuffle.
  * @module
  */
 
@@ -21,10 +22,19 @@ export function mulberry32(seed: number): Random {
   };
 }
 
-/** A seed from the platform's secure generator, so players can't predict the shuffle. */
-export function secureSeed(crypto: Pick<Crypto, 'getRandomValues'> = globalThis.crypto): number {
-  const [seed = 0] = crypto.getRandomValues(new Uint32Array(1));
-  return seed;
+/**
+ * Every draw comes straight from the platform's secure generator. Unlike a
+ * seeded generator, there is no small seed to recover from the first few
+ * cards, so the rest of the shoe can't be predicted.
+ */
+export function createSecureRandom(
+  crypto: Pick<Crypto, 'getRandomValues'> = globalThis.crypto,
+): Random {
+  const buffer = new Uint32Array(1);
+  return () => {
+    crypto.getRandomValues(buffer);
+    return (buffer[0] ?? 0) / UINT32_RANGE;
+  };
 }
 
 /** Integer in [min, max], both ends included. */

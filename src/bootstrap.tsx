@@ -1,7 +1,7 @@
 import { render } from 'preact';
 
 import { createPreferencesRepository } from './application/preferences.ts';
-import { mulberry32, secureSeed } from './domain/random.ts';
+import { createSecureRandom } from './domain/random.ts';
 import { browserScheduler } from './infrastructure/browser-scheduler.ts';
 import {
   currentPlatform,
@@ -63,7 +63,7 @@ export function bootstrap(root: HTMLElement, options: BootstrapOptions): Service
     sound: new WebAudioSoundPlayer(),
     haptics: createVibrationHaptics(),
     preferences: createPreferencesRepository(createBrowserStore()),
-    createRandom: () => mulberry32(secureSeed()),
+    createRandom: () => createSecureRandom(),
     version: options.version,
     watchInstall: (onChange) => watchInstallPrompt(onChange),
     installHelp: installHelp(),

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { mulberry32, pickOne, randomInt, secureSeed } from './random.ts';
+import { createSecureRandom, mulberry32, pickOne, randomInt } from './random.ts';
 
 describe('mulberry32', () => {
   test('is deterministic for a seed', () => {
@@ -37,24 +37,30 @@ describe('mulberry32', () => {
   });
 });
 
-describe('secureSeed', () => {
-  test('uses the given crypto source', () => {
+describe('createSecureRandom', () => {
+  test('turns each 32-bit draw into a number in [0, 1)', () => {
+    const draws = [0, 2 ** 31, 2 ** 32 - 1];
     const fake = {
       getRandomValues<T extends ArrayBufferView | null>(array: T): T {
         if (array instanceof Uint32Array) {
-          array[0] = 123;
+          array[0] = draws.shift() ?? 0;
         }
         return array;
       },
     };
-    expect(secureSeed(fake)).toBe(123);
+    const random = createSecureRandom(fake);
+    expect([random(), random()]).toEqual([0, 0.5]);
+    expect(random()).toBeLessThan(1);
   });
 
-  test('returns a 32-bit unsigned integer by default', () => {
-    const seed = secureSeed();
-    expect(Number.isSafeInteger(seed)).toBe(true);
-    expect(seed).toBeGreaterThanOrEqual(0);
-    expect(seed).toBeLessThan(2 ** 32);
+  test('draws fresh values from the platform by default', () => {
+    const random = createSecureRandom();
+    const values = new Set(Array.from({ length: 20 }, () => random()));
+    expect(values.size).toBe(20);
+    for (const value of values) {
+      expect(value).toBeGreaterThanOrEqual(0);
+      expect(value).toBeLessThan(1);
+    }
   });
 });
 

@@ -32,7 +32,8 @@
     "lint:spelling": "cspell --no-progress --cache --gitignore \"**\"",
     "test": "bun test",
     "test:coverage": "bun test --coverage",
-    "postinstall": "bun scripts/copy-fonts.ts"
+    "postinstall": "bun scripts/copy-fonts.ts",
+    "dev": "bun --hot scripts/start.ts"
   },
   "engines": {
     "bun": ">=1.4.5"

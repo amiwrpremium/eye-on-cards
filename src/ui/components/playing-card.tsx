@@ -8,7 +8,7 @@ export type CardVariant = 'face' | 'question' | 'mini';
 interface PlayingCardProps {
   readonly card: Card;
   readonly variant?: CardVariant;
-  readonly class?: string;
+  readonly class?: string | undefined;
 }
 
 function Corner({

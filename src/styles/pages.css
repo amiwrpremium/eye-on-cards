@@ -1,0 +1,129 @@
+/* How to play */
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.step__number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  font-weight: 500;
+}
+
+.step__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.step__cards,
+.step__chips {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.step__cards .card {
+  --card-width: 40px;
+}
+
+.step__card--past {
+  opacity: 0.45;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 36px;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-weight: 500;
+}
+
+.tip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.how-to__done {
+  margin-top: auto;
+}
+
+/* Settings */
+
+.settings__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.settings__title {
+  padding: 0 var(--space-1);
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.settings__group > * + * {
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.settings__padded {
+  padding: var(--space-4);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-4);
+}
+
+.settings-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.9375rem;
+}
+
+.settings-row__text .muted {
+  font-size: 0.875rem;
+}
+
+.suit-preview {
+  display: flex;
+  gap: 6px;
+  margin-top: var(--space-2);
+}
+
+.suit-preview .card {
+  --card-width: 30px;
+}
+
+.inline-icon {
+  vertical-align: -3px;
+}

@@ -21,12 +21,9 @@ export function Dialog({
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const element = dialog.current;
-    if (element === null) {
-      return;
-    }
-    if (open && !element.open) {
+    if (open && element?.open === false) {
       element.showModal();
-    } else if (!open && element.open) {
+    } else if (!open && element?.open === true) {
       element.close();
     }
   }, [open]);

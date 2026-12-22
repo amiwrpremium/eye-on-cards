@@ -84,7 +84,7 @@ function contentSecurityPolicy(inlineScriptHash: string): string {
     "default-src 'self'",
     `script-src 'self' 'sha256-${inlineScriptHash}'`,
     "style-src 'self'",
-    "img-src 'self' data:",
+    "img-src 'self'",
     "font-src 'self'",
     "connect-src 'self'",
     "manifest-src 'self'",

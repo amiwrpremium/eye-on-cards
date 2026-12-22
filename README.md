@@ -81,7 +81,7 @@ How the pieces fit together: [docs/architecture.md](docs/architecture.md).
 
 ## Releases and deployment
 
-Commits on `main` follow Conventional Commits. [release-please](https://github.com/googleapis/release-please)
+Commits on `master` follow Conventional Commits. [release-please](https://github.com/googleapis/release-please)
 keeps a release pull request open with the next version and changelog. Merging it tags a release,
 builds the app, attaches the build to the release and deploys it to GitHub Pages.
 
@@ -91,7 +91,7 @@ One-time setup on GitHub:
 2. **Settings → Secrets → Actions:** add `RELEASE_PLEASE_TOKEN`, a fine-grained token with
    contents, issues and pull request write access. Release pull requests then run CI. Without
    it, turn on **Settings → Actions → Allow GitHub Actions to create and approve pull requests**.
-3. **Settings → Branches:** protect `main` and require the **CI passed** check.
+3. **Settings → Branches:** protect `master` and require the **CI passed** check.
 4. Install the [Renovate app](https://github.com/apps/renovate) for dependency updates.
 5. Leave CodeQL's default setup off; the CodeQL workflow does the scanning.
 

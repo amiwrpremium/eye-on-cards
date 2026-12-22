@@ -1,6 +1,7 @@
 import { describe, expect, mock, spyOn, test } from 'bun:test';
 
-import { SKIP_WAITING_MESSAGE, registerServiceWorker, reloadPage } from './service-worker.ts';
+import { SKIP_WAITING_MESSAGE } from '../offline/cache-strategy.ts';
+import { registerServiceWorker, reloadPage } from './service-worker.ts';
 
 class FakeWorker extends EventTarget {
   state: ServiceWorkerState = 'installing';
@@ -14,6 +15,17 @@ class FakeWorker extends EventTarget {
 class FakeRegistration extends EventTarget {
   waiting: FakeWorker | null = null;
   installing: FakeWorker | null = null;
+  updates = 0;
+  failUpdate = false;
+
+  update(): Promise<void> {
+    this.updates += 1;
+    return this.failUpdate ? Promise.reject(new Error('offline')) : Promise.resolve();
+  }
+}
+
+class FakeVisibility extends EventTarget {
+  visibilityState: DocumentVisibilityState = 'visible';
 }
 
 class FakeContainer extends EventTarget {
@@ -28,15 +40,18 @@ class FakeContainer extends EventTarget {
 }
 
 function setup(): {
+  visibility: FakeVisibility;
   container: FakeContainer;
   reload: ReturnType<typeof mock>;
   updates: (() => void)[];
   register: () => Promise<unknown>;
 } {
   const container = new FakeContainer();
+  const visibility = new FakeVisibility();
   const reload = mock();
   const updates: (() => void)[] = [];
   return {
+    visibility,
     container,
     reload,
     updates,
@@ -48,6 +63,7 @@ function setup(): {
         },
         container: container as unknown as ServiceWorkerContainer,
         reload,
+        visibility,
       }),
   };
 }
@@ -134,6 +150,26 @@ describe('registerServiceWorker', () => {
     container.dispatchEvent(new Event('controllerchange'));
     container.dispatchEvent(new Event('controllerchange'));
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  test('looks for a new version when the app comes back into view', async () => {
+    const { container, visibility, register } = setup();
+    await register();
+    visibility.visibilityState = 'hidden';
+    visibility.dispatchEvent(new Event('visibilitychange'));
+    expect(container.registration.updates).toBe(0);
+    visibility.visibilityState = 'visible';
+    visibility.dispatchEvent(new Event('visibilitychange'));
+    expect(container.registration.updates).toBe(1);
+  });
+
+  test('ignores a failed update check', async () => {
+    const { container, visibility, register } = setup();
+    await register();
+    container.registration.failUpdate = true;
+    visibility.dispatchEvent(new Event('visibilitychange'));
+    await Bun.sleep(0);
+    expect(container.registration.updates).toBe(1);
   });
 
   test('does nothing in a browser without service workers', async () => {

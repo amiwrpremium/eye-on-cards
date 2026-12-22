@@ -4,9 +4,11 @@
  * @module
  */
 
-export const SKIP_WAITING_MESSAGE = { type: 'SKIP_WAITING' } as const;
+import { SKIP_WAITING_MESSAGE } from '../offline/cache-strategy.ts';
 
 export type ApplyUpdate = () => void;
+
+type Visibility = Pick<Document, 'addEventListener' | 'visibilityState'>;
 
 type Container = Pick<ServiceWorkerContainer, 'addEventListener' | 'controller' | 'register'>;
 
@@ -16,6 +18,8 @@ export interface RegisterOptions {
   readonly onUpdateReady: (apply: ApplyUpdate) => void;
   readonly container?: Container | undefined;
   readonly reload?: () => void;
+  /** Checks for a new version whenever this becomes visible again. */
+  readonly visibility?: Visibility;
 }
 
 export function reloadPage(): void {
@@ -32,6 +36,7 @@ export async function registerServiceWorker({
   onUpdateReady,
   container = browserContainer(),
   reload = reloadPage,
+  visibility = document,
 }: RegisterOptions): Promise<ServiceWorkerRegistration | null> {
   if (container === undefined) {
     return null;
@@ -59,6 +64,13 @@ export async function registerServiceWorker({
   if (registration.waiting !== null && container.controller !== null) {
     offer(registration.waiting);
   }
+  // Hash routes never load a new page, so an app left open would never notice a
+  // release. Look again each time the player comes back to it.
+  visibility.addEventListener('visibilitychange', () => {
+    if (visibility.visibilityState === 'visible') {
+      void checkForUpdate(registration);
+    }
+  });
   registration.addEventListener('updatefound', () => {
     const worker = registration.installing;
     worker?.addEventListener('statechange', () => {
@@ -68,4 +80,12 @@ export async function registerServiceWorker({
     });
   });
   return registration;
+}
+
+async function checkForUpdate(registration: ServiceWorkerRegistration): Promise<void> {
+  try {
+    await registration.update();
+  } catch {
+    // Offline or the server is unreachable: try again next time.
+  }
 }

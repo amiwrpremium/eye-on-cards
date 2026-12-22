@@ -172,7 +172,7 @@ describe('App', () => {
     expect(services.sound.unlocked).toBe(unlocked + 1);
   });
 
-  test('keeps an earlier, higher best score', async () => {
+  test('keeps an earlier best that this round only equals', async () => {
     const services = createTestServices(SEED);
     services.store.set(STORAGE_KEYS.bestScores, JSON.stringify({ '1-normal': 100 }));
     renderApp(services);
@@ -207,6 +207,24 @@ describe('App', () => {
     });
     expect(location.hash).toBe('#/');
     expect(screen.getByRole('button', { name: 'Start round' })).toBeDefined();
+  });
+
+  test('does not count a stopped round toward best scores', async () => {
+    const services = renderApp();
+    fireEvent.click(screen.getByRole('button', { name: 'Start round' }));
+    await advance(services, 30_000);
+    await act(() => {
+      dispatchEvent(new Event('blur'));
+    });
+    spyOn(history, 'back').mockImplementation(() => {
+      history.replaceState({ depth: 0 }, '', '#/');
+      dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Home' }));
+    });
+    expect(services.preferences.loadBestScores()).toEqual({});
+    expect(screen.getByText('—')).toBeDefined();
   });
 
   test('starts a fresh round after leaving the app', async () => {

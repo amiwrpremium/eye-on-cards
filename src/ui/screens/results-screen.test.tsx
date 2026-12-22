@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/preact';
-import { describe, expect, mock, spyOn, test } from 'bun:test';
+import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
 
 import type { Card } from '../../domain/cards.ts';
 import type { AnswerRecord, RoundState } from '../../domain/round.ts';
@@ -50,6 +50,10 @@ function renderResults(
   return props;
 }
 
+afterEach(() => {
+  mock.restore();
+});
+
 describe('ResultsScreen', () => {
   test('shows the score, the round and the best', () => {
     renderResults([entry(1, 1, 1), entry(2, 1, 0), entry(3, 2, null)]);
@@ -67,7 +71,7 @@ describe('ResultsScreen', () => {
 
   test('counts the score up', async () => {
     const frames: FrameRequestCallback[] = [];
-    const raf = spyOn(globalThis, 'requestAnimationFrame').mockImplementation((callback) => {
+    spyOn(globalThis, 'requestAnimationFrame').mockImplementation((callback) => {
       frames.push(callback);
       return frames.length;
     });
@@ -80,7 +84,6 @@ describe('ResultsScreen', () => {
       frames.shift()?.(10_000);
     });
     expect(screen.getByText('100%', { selector: '[aria-hidden]' })).toBeDefined();
-    raf.mockRestore();
   });
 
   test('splits mistakes into too few, too many and no answer', () => {

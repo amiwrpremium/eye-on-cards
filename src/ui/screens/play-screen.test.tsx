@@ -147,16 +147,25 @@ describe('PlayScreen', () => {
     expect(screen.getByRole('status').textContent).toContain('Time ran out.');
   });
 
-  test('moves on after the feedback or straight away', async () => {
+  test('moves on straight away with Continue now', async () => {
     const { advance } = setup();
     await advance(FIRST_QUESTION_AT);
     fireEvent.click(screen.getAllByRole('button', { name: /^Played/ })[0]!);
     fireEvent.click(screen.getByRole('button', { name: /Continue now/ }));
+    expect(banner()).toBeNull();
     await advance(CARD_GAP_MS);
     expect(screen.getByRole('banner').textContent).toContain('Card 9 of 52');
+  });
 
-    await advance(FEEDBACK_MS.wrong);
+  test('moves on by itself once the feedback time is up', async () => {
+    const { advance } = setup();
+    await advance(FIRST_QUESTION_AT + ANSWER_TIME_MS);
+    expect(banner()).not.toBeNull();
+    await advance(FEEDBACK_MS.wrong - 1);
+    expect(banner()).not.toBeNull();
+    await advance(1 + CARD_GAP_MS);
     expect(banner()).toBeNull();
+    expect(screen.getByRole('banner').textContent).toContain('Card 9 of 52');
   });
 
   test('answers and continues from the keyboard', async () => {
@@ -183,7 +192,7 @@ describe('PlayScreen', () => {
     expect(screen.getByRole('heading', { name: /How many times/ })).toBeDefined();
   });
 
-  test('ends the round with Escape or the close button', () => {
+  test('ends the round with Escape', () => {
     const { props } = setup();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(props.onExit).toHaveBeenCalledTimes(1);
@@ -209,8 +218,10 @@ describe('PlayScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'New round' }));
     expect(props.onRestart).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Home' }));
+    fireEvent(dialog, new Event('cancel', { cancelable: true }));
     expect(props.onExit).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Home' }));
+    expect(props.onExit).toHaveBeenCalledTimes(2);
   });
 
   test('offers three answers with two decks', async () => {

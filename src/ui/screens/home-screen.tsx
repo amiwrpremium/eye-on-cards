@@ -2,7 +2,7 @@ import type { JSX } from 'preact';
 
 import { bestFor, type BestScores } from '../../domain/best-scores.ts';
 import { DECK_OPTIONS, SPEED_OPTIONS, type RoundConfig } from '../../domain/rules.ts';
-import type { ResolvedTheme } from '../../infrastructure/theme.ts';
+import type { ResolvedTheme } from '../../domain/settings.ts';
 import { AppLogo, Icon } from '../components/icon.tsx';
 import { CardBack, PlayingCard } from '../components/playing-card.tsx';
 import { SegmentedControl } from '../components/segmented-control.tsx';

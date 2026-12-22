@@ -1,11 +1,17 @@
 import { createContext } from 'preact';
 import { useContext } from 'preact/hooks';
 
-import type { Haptics, Scheduler, SoundPlayer } from '../application/ports.ts';
+import type {
+  Appearance,
+  ApplyUpdate,
+  Haptics,
+  Install,
+  Scheduler,
+  SoundPlayer,
+  WatchLeaving,
+} from '../application/ports.ts';
 import type { PreferencesRepository } from '../application/preferences.ts';
 import type { Random } from '../domain/random.ts';
-import type { Install } from '../infrastructure/install-prompt.ts';
-import type { ApplyUpdate } from '../infrastructure/service-worker.ts';
 
 /** How this device can install the app when there is no browser prompt. */
 export type InstallHelp = 'manual' | 'installed' | 'none';
@@ -24,6 +30,9 @@ export interface Services {
   readonly installHelp: InstallHelp;
   /** Calls back when a new version of the app is waiting. */
   readonly watchUpdates: (onReady: (apply: ApplyUpdate) => void) => () => void;
+  readonly appearance: Appearance;
+  /** Fair play: reports when the player leaves the app or tab. */
+  readonly watchLeaving: WatchLeaving;
 }
 
 export const ServicesContext = createContext<Services | null>(null);

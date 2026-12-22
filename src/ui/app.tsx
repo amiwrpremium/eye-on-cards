@@ -4,17 +4,9 @@ import { useCallback, useEffect, useLayoutEffect, useState } from 'preact/hooks'
 import { bestFor, recordScore, type BestScores } from '../domain/best-scores.ts';
 import type { RoundState } from '../domain/round.ts';
 import type { RoundConfig } from '../domain/rules.ts';
-import type { Settings } from '../domain/settings.ts';
+import { resolveTheme, type Settings } from '../domain/settings.ts';
 import { summarize, type RoundSummary } from '../domain/summary.ts';
-import type { Install } from '../infrastructure/install-prompt.ts';
-import type { ApplyUpdate } from '../infrastructure/service-worker.ts';
-import {
-  applyFourColorSuits,
-  applyTheme,
-  isSystemDark,
-  resolveTheme,
-  watchSystemTheme,
-} from '../infrastructure/theme.ts';
+import type { ApplyUpdate, Install } from '../application/ports.ts';
 import { Snackbar } from './components/snackbar.tsx';
 import { useRouter } from './router.ts';
 import { HomeScreen } from './screens/home-screen.tsx';
@@ -34,12 +26,12 @@ interface RoundResult {
 /** The app shell: owns settings, scores and the current screen. */
 export function App(): JSX.Element {
   const services = useServices();
-  const { preferences } = services;
+  const { preferences, appearance } = services;
   const { route, navigate, back } = useRouter();
 
   const [settings, setSettings] = useState<Settings>(() => preferences.loadSettings());
   const [bestScores, setBestScores] = useState<BestScores>(() => preferences.loadBestScores());
-  const [isDarkSystem, setDarkSystem] = useState(isSystemDark);
+  const [isDarkSystem, setDarkSystem] = useState(() => appearance.isSystemDark());
   const [round, setRound] = useState<{ readonly id: number; readonly config: RoundConfig } | null>(
     null,
   );
@@ -51,14 +43,10 @@ export function App(): JSX.Element {
   const theme = resolveTheme(settings.theme, isDarkSystem);
 
   useLayoutEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+    appearance.apply(theme, settings.fourColorSuits);
+  }, [appearance, theme, settings.fourColorSuits]);
 
-  useLayoutEffect(() => {
-    applyFourColorSuits(settings.fourColorSuits);
-  }, [settings.fourColorSuits]);
-
-  useEffect(() => watchSystemTheme(setDarkSystem), []);
+  useEffect(() => appearance.watchSystemTheme(setDarkSystem), [appearance]);
   useEffect(
     () =>
       // Wrap functions stored in state: a bare function would be called as an updater.

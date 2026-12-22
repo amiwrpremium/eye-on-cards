@@ -1,5 +1,6 @@
 import { render } from 'preact';
 
+import type { ApplyUpdate } from './application/ports.ts';
 import { createPreferencesRepository } from './application/preferences.ts';
 import { createSecureRandom } from './domain/random.ts';
 import { browserScheduler } from './infrastructure/browser-scheduler.ts';
@@ -8,8 +9,10 @@ import {
   requiresManualInstall,
   watchInstallPrompt,
 } from './infrastructure/install-prompt.ts';
-import { registerServiceWorker, type ApplyUpdate } from './infrastructure/service-worker.ts';
+import { watchForLeaving } from './infrastructure/leave-guard.ts';
+import { registerServiceWorker } from './infrastructure/service-worker.ts';
 import { createBrowserStore } from './infrastructure/storage.ts';
+import { browserAppearance } from './infrastructure/theme.ts';
 import { createVibrationHaptics } from './infrastructure/vibration.ts';
 import { WebAudioSoundPlayer } from './infrastructure/web-audio-sound.ts';
 import { App } from './ui/app.tsx';
@@ -68,6 +71,8 @@ export function bootstrap(root: HTMLElement, options: BootstrapOptions): Service
     watchInstall: (onChange) => watchInstallPrompt(onChange),
     installHelp: installHelp(),
     watchUpdates: updates.watch,
+    appearance: browserAppearance,
+    watchLeaving: (onLeave) => watchForLeaving(onLeave),
   };
 
   render(

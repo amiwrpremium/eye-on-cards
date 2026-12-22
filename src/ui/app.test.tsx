@@ -79,23 +79,12 @@ describe('App', () => {
   });
 
   test('follows the system theme until one is chosen', async () => {
-    const listeners: ((event: { matches: boolean }) => void)[] = [];
-    spyOn(globalThis, 'matchMedia').mockImplementation(
-      () =>
-        ({
-          matches: true,
-          addEventListener: (_type: string, listener: (event: { matches: boolean }) => void) => {
-            listeners.push(listener);
-          },
-          removeEventListener: mock(),
-        }) as unknown as MediaQueryList,
-    );
-    renderApp();
+    const services = createTestServices(SEED);
+    services.setSystemDark(true);
+    renderApp(services);
     expect(document.documentElement.dataset['theme']).toBe('dark');
     await act(() => {
-      for (const listener of listeners) {
-        listener({ matches: false });
-      }
+      services.setSystemDark(false);
     });
     expect(document.documentElement.dataset['theme']).toBe('light');
   });

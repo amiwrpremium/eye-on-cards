@@ -13,7 +13,6 @@ import {
   type RoundState,
 } from '../../domain/round.ts';
 import { ANSWER_TIME_MS, QUESTION_SCHEDULE, type RoundConfig } from '../../domain/rules.ts';
-import { watchForLeaving } from '../../infrastructure/leave-guard.ts';
 import { dealIn, popIn, shake } from '../animation.ts';
 import { Dialog } from '../components/dialog.tsx';
 import { Icon } from '../components/icon.tsx';
@@ -236,11 +235,11 @@ export function PlayScreen({
     if (isRoundOver) {
       return;
     }
-    return watchForLeaving(() => {
+    return services.watchLeaving(() => {
       setHasLeft(true);
       controller.stop();
     });
-  }, [controller, isRoundOver]);
+  }, [services, controller, isRoundOver]);
 
   useEffect(() => {
     if (state.phase === 'finished') {

@@ -202,6 +202,24 @@ describe('App', () => {
     expect(back).toHaveBeenCalledTimes(1);
   });
 
+  test('does not start a round again when the player goes Forward after ending one', async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole('button', { name: 'Start round' }));
+    spyOn(history, 'back').mockImplementation(() => {
+      history.replaceState({ depth: 0 }, '', '#/');
+      dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'End round' }));
+    });
+    await act(() => {
+      history.replaceState({ depth: 1 }, '', '#/play');
+      dispatchEvent(new PopStateEvent('popstate'));
+    });
+    expect(location.hash).toBe('#/');
+    expect(screen.getByRole('button', { name: 'Start round' })).toBeDefined();
+  });
+
   test('starts a fresh round after leaving the app', async () => {
     const services = renderApp();
     fireEvent.click(screen.getByRole('button', { name: 'Start round' }));
@@ -270,6 +288,15 @@ describe('App', () => {
     expect(apply).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Start round' }));
+    expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
+  });
+
+  test('hides the update message for this visit when dismissed', async () => {
+    const services = renderApp();
+    await act(() => {
+      services.announceUpdate(mock());
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
   });
 

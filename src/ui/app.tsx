@@ -99,6 +99,11 @@ export function App(): JSX.Element {
     navigate('play', options);
   };
 
+  // Forget a round once it is over, so the browser's Forward button can't start another.
+  const endRound = (): void => {
+    setRound(null);
+  };
+
   const finishRound = (state: RoundState): void => {
     const summary = summarize(state);
     const update = recordScore(bestScores, state.config, summary.percent);
@@ -110,6 +115,7 @@ export function App(): JSX.Element {
       best: bestFor(update.scores, state.config),
       isNewBest: update.isNewBest,
     });
+    endRound();
     navigate('results', { replace: true });
   };
 
@@ -207,6 +213,7 @@ export function App(): JSX.Element {
             feedback={{ sound: settings.sound, vibrate: settings.vibrate }}
             onFinish={finishRound}
             onExit={() => {
+              endRound();
               back('home');
             }}
             onRestart={() => {

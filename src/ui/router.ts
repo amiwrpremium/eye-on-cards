@@ -35,9 +35,9 @@ export interface NavigateOptions {
 
 export interface Router {
   readonly route: Route;
-  navigate(route: Route, options?: NavigateOptions): void;
+  readonly navigate: (route: Route, options?: NavigateOptions) => void;
   /** Goes back within the app, or to `fallback` if Back would leave it. */
-  back(fallback: Route): void;
+  readonly back: (fallback: Route) => void;
 }
 
 export function useRouter(): Router {

@@ -5,7 +5,6 @@ import {
   countUp,
   dealIn,
   drain,
-  fadeOut,
   isMotionReduced,
   popIn,
   shake,
@@ -32,7 +31,6 @@ afterEach(() => {
 describe('motion helpers', () => {
   test.each([
     ['dealIn', dealIn, 180],
-    ['fadeOut', fadeOut, 120],
     ['popIn', popIn, 200],
     ['shake', shake, 320],
   ] as const)('%s animates for %p ms', (_name, helper, duration) => {
@@ -43,7 +41,7 @@ describe('motion helpers', () => {
     expect((animate.mock.calls[0] as unknown[])[1]).toMatchObject({ duration });
   });
 
-  test.each([dealIn, fadeOut, popIn, shake])('skips motion when reduced', (helper) => {
+  test.each([dealIn, popIn, shake])('skips motion when reduced', (helper) => {
     setReducedMotion(true);
     const { element, animate } = animatedElement();
     expect(helper(element)).toBeNull();

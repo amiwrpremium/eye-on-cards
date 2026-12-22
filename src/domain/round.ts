@@ -12,7 +12,7 @@
  * @module
  */
 
-import { isSameFace, type Card } from './cards.ts';
+import type { Card } from './cards.ts';
 import { pickCard, planAnswers, type CardPicker, type Question } from './questions.ts';
 import type { Random } from './random.ts';
 import { ANSWER_TIME_MS, type RoundConfig } from './rules.ts';
@@ -188,9 +188,4 @@ export function correctCount(state: RoundState): number {
 
 export function isOver(state: RoundState): boolean {
   return state.phase === 'finished' || state.phase === 'stopped';
-}
-
-/** How many times `card` has been dealt so far. */
-export function timesPlayed(state: RoundState, card: Card): number {
-  return state.shoe.slice(0, state.dealt).filter((dealt) => isSameFace(dealt, card)).length;
 }

@@ -2,7 +2,8 @@ import { describe, expect, test } from 'bun:test';
 
 import { ManualScheduler, RecordingHaptics, RecordingSound } from '../../test/support/fakes.ts';
 import { mulberry32 } from '../domain/random.ts';
-import { timesPlayed, type RoundState } from '../domain/round.ts';
+import { timesPlayed } from '../../test/support/oracle.ts';
+import type { RoundState } from '../domain/round.ts';
 import {
   ANSWER_TIME_MS,
   CARD_DISPLAY_MS,

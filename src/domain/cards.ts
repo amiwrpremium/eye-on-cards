@@ -35,8 +35,6 @@ const RANK_NAMES: Readonly<Record<Rank, string>> = {
   K: 'King',
 };
 
-export const CARDS_PER_DECK = SUITS.length * RANKS.length;
-
 export function cardKey(card: Card): CardKey {
   return `${card.rank}${SUIT_CODES[card.suit]}`;
 }
@@ -44,14 +42,6 @@ export function cardKey(card: Card): CardKey {
 /** Spoken name, for example "Queen of hearts". */
 export function cardName(card: Card): string {
   return `${RANK_NAMES[card.rank]} of ${card.suit}`;
-}
-
-export function isRed(suit: Suit): boolean {
-  return suit === 'hearts' || suit === 'diamonds';
-}
-
-export function isSameFace(a: Card, b: Card): boolean {
-  return a.rank === b.rank && a.suit === b.suit;
 }
 
 /** One standard 52-card deck in a fixed order: suit by suit, ace to king. */

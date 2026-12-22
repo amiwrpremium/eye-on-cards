@@ -5,11 +5,9 @@
  */
 
 export const EASE_STANDARD = 'cubic-bezier(0.2, 0, 0, 1)';
-export const EASE_EXIT = 'cubic-bezier(0.3, 0, 1, 1)';
 
 export const MOTION = {
   dealIn: 180,
-  fadeOut: 120,
   pop: 200,
   shake: 320,
   countUp: 700,
@@ -44,14 +42,6 @@ export function dealIn(element: Element | null): Animation | null {
     ],
     { duration: MOTION.dealIn, easing: EASE_STANDARD },
   );
-}
-
-export function fadeOut(element: Element | null): Animation | null {
-  return animateMotion(element, [{ opacity: 1 }, { opacity: 0 }], {
-    duration: MOTION.fadeOut,
-    easing: EASE_EXIT,
-    fill: 'forwards',
-  });
 }
 
 /** A gentle scale-in for banners and the score. */

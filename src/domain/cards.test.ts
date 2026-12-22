@@ -1,21 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 
-import {
-  CARDS_PER_DECK,
-  RANKS,
-  SUITS,
-  cardKey,
-  cardName,
-  createDeck,
-  isRed,
-  isSameFace,
-} from './cards.ts';
+import { RANKS, SUITS, cardKey, cardName, createDeck } from './cards.ts';
 
 describe('createDeck', () => {
   test('has 52 unique cards', () => {
     const deck = createDeck();
     expect(deck).toHaveLength(52);
-    expect(CARDS_PER_DECK).toBe(52);
     expect(new Set(deck.map((card) => cardKey(card))).size).toBe(52);
   });
 
@@ -49,19 +39,5 @@ describe('cardName', () => {
     [{ rank: '9', suit: 'hearts' }, '9 of hearts'],
   ] as const)('%o is %s', (card, name) => {
     expect(cardName(card)).toBe(name);
-  });
-});
-
-describe('isRed', () => {
-  test('hearts and diamonds are red, spades and clubs are black', () => {
-    expect(SUITS.filter((suit) => isRed(suit))).toEqual(['hearts', 'diamonds']);
-  });
-});
-
-describe('isSameFace', () => {
-  test('matches rank and suit', () => {
-    expect(isSameFace({ rank: '5', suit: 'clubs' }, { rank: '5', suit: 'clubs' })).toBe(true);
-    expect(isSameFace({ rank: '5', suit: 'clubs' }, { rank: '5', suit: 'spades' })).toBe(false);
-    expect(isSameFace({ rank: '5', suit: 'clubs' }, { rank: '6', suit: 'clubs' })).toBe(false);
   });
 });

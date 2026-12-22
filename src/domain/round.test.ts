@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
+import { timesPlayed } from '../../test/support/oracle.ts';
+
 import type { Card } from './cards.ts';
 import type { CardPicker } from './questions.ts';
 import { mulberry32, type Random } from './random.ts';
@@ -15,7 +17,6 @@ import {
   startRound,
   stopRound,
   expireQuestion,
-  timesPlayed,
   type RoundState,
 } from './round.ts';
 import { ANSWER_TIME_MS, DECK_OPTIONS, type RoundConfig } from './rules.ts';
@@ -261,15 +262,5 @@ describe('stopRound', () => {
 
   test('can stop before the first card', () => {
     expect(stopRound(startRound(ONE_DECK, mulberry32(1))).phase).toBe('stopped');
-  });
-});
-
-describe('timesPlayed', () => {
-  test('counts only cards dealt so far', () => {
-    let state = startRound({ decks: 2, speed: 'normal' }, mulberry32(12));
-    const first = state.shoe[0]!;
-    expect(timesPlayed(state, first)).toBe(0);
-    state = dealNext(state);
-    expect(timesPlayed(state, first)).toBe(1);
   });
 });

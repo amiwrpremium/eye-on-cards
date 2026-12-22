@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { openHome, startRound } from './support/game.ts';
+import { TIMING, openHome, startRound } from './support/game.ts';
 
 test.describe('Keyboard', () => {
   test.skip(({ isMobile }) => isMobile, 'Phones have no keyboard shortcuts');
@@ -8,13 +8,13 @@ test.describe('Keyboard', () => {
   test('answers with number keys and continues with Enter', async ({ page }) => {
     await openHome(page, { clock: true });
     await startRound(page);
-    await page.clock.runFor(8 * 1500 + 7 * 250);
+    await page.clock.runFor(TIMING.firstQuestion);
     await expect(page.getByText(/Press 0–1 to answer/)).toBeVisible();
     await page.keyboard.press('0');
-    await expect(page.getByRole('status')).toBeVisible();
+    await expect(page.locator('.banner')).toBeVisible();
     await expect(page.getByRole('button', { name: /Continue now/ })).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('status')).toHaveCount(0);
+    await expect(page.locator('.banner')).toHaveCount(0);
   });
 
   test('ends the round with Escape', async ({ page }) => {
@@ -24,7 +24,7 @@ test.describe('Keyboard', () => {
     await expect(page.getByRole('button', { name: 'Start round' })).toBeVisible();
   });
 
-  test('reaches every control on Home with Tab', async ({ page }) => {
+  test('reaches Start round on Home with Tab', async ({ page }) => {
     await openHome(page, { clock: true });
     const names: string[] = [];
     for (let index = 0; index < 8; index += 1) {

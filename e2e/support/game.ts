@@ -1,5 +1,23 @@
 import { expect, type Page } from '@playwright/test';
 
+import {
+  ANSWER_TIME_MS,
+  CARD_DISPLAY_MS,
+  CARD_GAP_MS,
+  QUESTION_SCHEDULE,
+} from '../../src/domain/rules.ts';
+
+/** Timings of a Normal-speed round, taken from the game rules. */
+export const TIMING = {
+  display: CARD_DISPLAY_MS.normal,
+  gap: CARD_GAP_MS,
+  answer: ANSWER_TIME_MS,
+  /** From the first card until the first question opens. */
+  firstQuestion:
+    QUESTION_SCHEDULE.firstAfter * CARD_DISPLAY_MS.normal +
+    (QUESTION_SCHEDULE.firstAfter - 1) * CARD_GAP_MS,
+} as const;
+
 export type Speed = 'Slow' | 'Normal' | 'Fast';
 
 const START = new Date('2026-01-01T09:00:00Z').getTime();

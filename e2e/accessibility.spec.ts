@@ -1,7 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-import { openHome, startRound } from './support/game.ts';
+import { TIMING, openHome, startRound } from './support/game.ts';
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -72,7 +72,7 @@ for (const scheme of ['light', 'dark'] as const) {
     test('Question and feedback', async ({ page }) => {
       await openHome(page, { clock: true });
       await startRound(page);
-      await page.clock.runFor(8 * 1500 + 7 * 250);
+      await page.clock.runFor(TIMING.firstQuestion);
       await expectNoViolationsWhileTicking(page);
       await page
         .getByRole('button', { name: /^Played/ })

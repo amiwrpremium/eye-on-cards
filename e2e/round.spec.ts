@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { chooseRound, openHome, playRound, startRound } from './support/game.ts';
+import { TIMING, chooseRound, openHome, playRound, startRound } from './support/game.ts';
 
 test.describe('A round', () => {
   test('deals cards one at a time', async ({ page }) => {
@@ -8,9 +8,9 @@ test.describe('A round', () => {
     await startRound(page);
     await expect(page.getByRole('banner')).toContainText('Card 1 of 52');
     await expect(page.locator('.card-slot [role="img"]')).toHaveCount(1);
-    await page.clock.runFor(1500);
+    await page.clock.runFor(TIMING.display);
     await expect(page.locator('.card-slot [role="img"]')).toHaveCount(0);
-    await page.clock.runFor(250);
+    await page.clock.runFor(TIMING.gap);
     await expect(page.getByRole('banner')).toContainText('Card 2 of 52');
   });
 
@@ -19,12 +19,12 @@ test.describe('A round', () => {
   }) => {
     await openHome(page, { clock: true });
     await startRound(page);
-    await page.clock.runFor(8 * 1500 + 7 * 250);
+    await page.clock.runFor(TIMING.firstQuestion);
     await expect(
       page.getByRole('heading', { name: 'How many times has this card been played?' }),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: /^Played/ })).toHaveCount(2);
-    await page.clock.runFor(5000);
+    await page.clock.runFor(TIMING.answer);
     await expect(page.getByRole('status')).toContainText('Time ran out.');
   });
 

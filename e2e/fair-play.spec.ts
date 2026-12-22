@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { openHome, startRound } from './support/game.ts';
+import { TIMING, openHome, startRound } from './support/game.ts';
 
 test.describe('Fair play', () => {
   test('stops the round when the page loses focus', async ({ page }) => {
@@ -40,7 +40,7 @@ test.describe('Fair play', () => {
   test('shows no card history during a round', async ({ page }) => {
     await openHome(page, { clock: true });
     await startRound(page);
-    await page.clock.runFor(3 * 1750);
+    await page.clock.runFor(3 * (TIMING.display + TIMING.gap));
     await expect(page.locator('.card-slot [role="img"]')).toHaveCount(1);
     await expect(page.getByRole('list', { name: 'Cards in the order dealt' })).toHaveCount(0);
   });

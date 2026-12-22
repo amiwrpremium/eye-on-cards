@@ -2,6 +2,13 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 
 import type { Card } from '../../domain/cards.ts';
+import {
+  DECK_OPTIONS,
+  FIRST_QUESTION_OPTIONS,
+  FREQUENCY_OPTIONS,
+  SPEED_OPTIONS,
+  type RoundConfig,
+} from '../../domain/rules.ts';
 import { THEME_OPTIONS, type Settings, type Theme } from '../../domain/settings.ts';
 import { Dialog } from '../components/dialog.tsx';
 import { Icon } from '../components/icon.tsx';
@@ -9,6 +16,7 @@ import { PlayingCard } from '../components/playing-card.tsx';
 import { SegmentedControl } from '../components/segmented-control.tsx';
 import { ToggleRow } from '../components/toggle-row.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
+import { frequencyHint, frequencyLabel, speedHint, speedLabel } from '../format.ts';
 import { useDocumentTitle, useFocusOnMount } from '../hooks.ts';
 
 /** What the App section can offer on this device. */
@@ -34,6 +42,17 @@ const THEME_LABELS: Readonly<Record<Theme, string>> = {
 };
 
 const THEME_SEGMENTS = THEME_OPTIONS.map((theme) => ({ value: theme, label: THEME_LABELS[theme] }));
+
+const DECK_SEGMENTS = DECK_OPTIONS.map((decks) => ({ value: decks, label: String(decks) }));
+const SPEED_SEGMENTS = SPEED_OPTIONS.map((speed) => ({ value: speed, label: speedLabel(speed) }));
+const FIRST_QUESTION_SEGMENTS = FIRST_QUESTION_OPTIONS.map((cards) => ({
+  value: cards,
+  label: String(cards),
+}));
+const FREQUENCY_SEGMENTS = FREQUENCY_OPTIONS.map((frequency) => ({
+  value: frequency,
+  label: frequencyLabel(frequency),
+}));
 
 const PREVIEW_CARDS: readonly Card[] = [
   { rank: 'A', suit: 'spades' },
@@ -100,6 +119,10 @@ export function SettingsScreen({
   const update = (patch: Partial<Settings>): void => {
     onChange({ ...settings, ...patch });
   };
+  const updateRound = (patch: Partial<RoundConfig>): void => {
+    update({ round: { ...settings.round, ...patch } });
+  };
+  const { round } = settings;
 
   return (
     <div class="screen">
@@ -112,6 +135,58 @@ export function SettingsScreen({
         }
       />
       <main class="screen__main settings">
+        <section class="settings__section" aria-labelledby="round-title">
+          <h2 class="settings__title" id="round-title">
+            Round
+          </h2>
+          <div class="tile settings__group">
+            <div class="settings__padded settings__stack">
+              <SegmentedControl
+                legend="Decks"
+                name="decks"
+                options={DECK_SEGMENTS}
+                value={round.decks}
+                onChange={(decks) => {
+                  updateRound({ decks });
+                }}
+              />
+              <SegmentedControl
+                legend="Speed"
+                hint={speedHint(round.speed)}
+                name="speed"
+                options={SPEED_SEGMENTS}
+                value={round.speed}
+                onChange={(speed) => {
+                  updateRound({ speed });
+                }}
+              />
+              <SegmentedControl
+                legend="First question after"
+                hint={`${round.firstQuestion} cards`}
+                name="first-question"
+                options={FIRST_QUESTION_SEGMENTS}
+                value={round.firstQuestion}
+                onChange={(firstQuestion) => {
+                  updateRound({ firstQuestion });
+                }}
+              />
+              <SegmentedControl
+                legend="Questions"
+                hint={frequencyHint(round.frequency)}
+                name="frequency"
+                options={FREQUENCY_SEGMENTS}
+                value={round.frequency}
+                onChange={(frequency) => {
+                  updateRound({ frequency });
+                }}
+              />
+            </div>
+          </div>
+          <p class="settings__note muted">
+            Best scores are kept for each combination of these rules.
+          </p>
+        </section>
+
         <section class="settings__section" aria-labelledby="appearance-title">
           <h2 class="settings__title" id="appearance-title">
             Appearance

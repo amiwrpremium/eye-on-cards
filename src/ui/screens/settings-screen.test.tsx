@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/preact';
+import { fireEvent, render, screen, within } from '@testing-library/preact';
 import { describe, expect, mock, test } from 'bun:test';
 
 import { DEFAULT_SETTINGS } from '../../domain/settings.ts';
@@ -30,6 +30,30 @@ describe('SettingsScreen', () => {
       false,
     );
     expect(screen.getByText('Version 1.4.0 · Works offline')).toBeDefined();
+  });
+
+  test.each([
+    ['Decks', '4', { decks: 4 }],
+    [/^Speed/, 'Fast', { speed: 'fast' }],
+    [/^First question/, '12', { firstQuestion: 12 }],
+    [/^Questions/, 'Rarely', { frequency: 'rarely' }],
+  ] as const)('changes the round rules in %s to %s', (group, name, patch) => {
+    const props = renderSettings();
+    fireEvent.click(
+      within(screen.getByRole('group', { name: group })).getByRole('radio', { name }),
+    );
+    expect(props.onChange).toHaveBeenCalledWith({
+      ...DEFAULT_SETTINGS,
+      round: { ...DEFAULT_SETTINGS.round, ...patch },
+    });
+  });
+
+  test('describes the chosen round rules', () => {
+    renderSettings();
+    expect(screen.getByRole('group', { name: 'Decks' })).toBeDefined();
+    expect(screen.getByRole('group', { name: 'Speed · 1.5 s per card' })).toBeDefined();
+    expect(screen.getByRole('group', { name: 'First question after · 8 cards' })).toBeDefined();
+    expect(screen.getByRole('group', { name: 'Questions · every 3–5 cards' })).toBeDefined();
   });
 
   test('changes the theme', () => {

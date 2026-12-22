@@ -6,6 +6,7 @@ exact = true
 # Unit tests live next to the code they test. Browser tests in e2e/ run with Playwright.
 root = "src"
 coverageSkipTestFiles = true
+coveragePathIgnorePatterns = ["test/**"]
 coverageReporter = ["text", "lcov"]
 coverageDir = "coverage"
 coverageThreshold = { lines = 1.0, functions = 1.0 }

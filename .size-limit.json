@@ -1,0 +1,7 @@
+[
+  { "name": "JavaScript", "path": "dist/assets/*.js", "limit": "24 kB" },
+  { "name": "CSS", "path": "dist/assets/*.css", "limit": "6 kB" },
+  { "name": "Service worker", "path": "dist/sw.js", "limit": "1.5 kB" },
+  { "name": "Page with inline theme script", "path": "dist/index.html", "limit": "2.5 kB" },
+  { "name": "Font", "path": "dist/assets/fonts/*.woff2", "limit": "45 kB", "gzip": false }
+]

@@ -2,11 +2,29 @@ import { expect, type Page } from '@playwright/test';
 
 export type Speed = 'Slow' | 'Normal' | 'Fast';
 
-/** Opens Home with a fake clock, so a whole round takes seconds instead of minutes. */
-export async function openHome(page: Page): Promise<void> {
-  await page.clock.install();
+const START = new Date('2026-01-01T09:00:00Z').getTime();
+/** Enough fake time for Preact's after-paint effects to run, far less than any game timer. */
+const SETTLE_MS = 50;
+const pagesWithClock = new WeakSet<Page>();
+
+export interface OpenOptions {
+  /**
+   * Pause a fake clock, so time moves only when the test calls `page.clock.runFor`.
+   * A whole round then takes seconds, and a slow browser can't skip ahead.
+   */
+  readonly clock?: boolean;
+}
+
+export async function openHome(page: Page, { clock = false }: OpenOptions = {}): Promise<void> {
+  if (clock) {
+    await page.clock.install({ time: START });
+    pagesWithClock.add(page);
+  }
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Remember every card played.' })).toBeVisible();
+  if (clock) {
+    await page.clock.pauseAt(START + 60_000);
+  }
 }
 
 export async function chooseRound(page: Page, decks: 1 | 2 | 3, speed: Speed): Promise<void> {
@@ -17,6 +35,10 @@ export async function chooseRound(page: Page, decks: 1 | 2 | 3, speed: Speed): P
 export async function startRound(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Start round' }).click();
   await expect(page.getByRole('button', { name: 'End round' })).toBeVisible();
+  if (pagesWithClock.has(page)) {
+    // Let the screen's effects (key handlers, the leave guard) attach.
+    await page.clock.runFor(SETTLE_MS);
+  }
 }
 
 function playedLabel(count: number): string {

@@ -4,7 +4,7 @@ import { chooseRound, openHome, playRound, startRound } from './support/game.ts'
 
 test.describe('A round', () => {
   test('deals cards one at a time', async ({ page }) => {
-    await openHome(page);
+    await openHome(page, { clock: true });
     await startRound(page);
     await expect(page.getByRole('banner')).toContainText('Card 1 of 52');
     await expect(page.locator('.card-slot [role="img"]')).toHaveCount(1);
@@ -17,7 +17,7 @@ test.describe('A round', () => {
   test('asks the first question after eight cards and times out after five seconds', async ({
     page,
   }) => {
-    await openHome(page);
+    await openHome(page, { clock: true });
     await startRound(page);
     await page.clock.runFor(8 * 1500 + 7 * 250);
     await expect(
@@ -29,7 +29,9 @@ test.describe('A round', () => {
   });
 
   test('scores a perfect round and saves the best score', async ({ page }) => {
-    await openHome(page);
+    // A whole round is a few hundred clock steps; slower engines need the extra time.
+    test.slow();
+    await openHome(page, { clock: true });
     await chooseRound(page, 1, 'Fast');
     await startRound(page);
     const questions = await playRound(page);
@@ -46,7 +48,9 @@ test.describe('A round', () => {
   });
 
   test('lists mistakes with what was said', async ({ page }) => {
-    await openHome(page);
+    // A whole round is a few hundred clock steps; slower engines need the extra time.
+    test.slow();
+    await openHome(page, { clock: true });
     await chooseRound(page, 2, 'Fast');
     await startRound(page);
     const questions = await playRound(page, { decks: 2, answerRight: (number) => number !== 1 });
@@ -57,7 +61,9 @@ test.describe('A round', () => {
   });
 
   test('plays again from the results', async ({ page }) => {
-    await openHome(page);
+    // A whole round is a few hundred clock steps; slower engines need the extra time.
+    test.slow();
+    await openHome(page, { clock: true });
     await chooseRound(page, 1, 'Fast');
     await startRound(page);
     await playRound(page);

@@ -19,14 +19,11 @@ open a pull request.
 - Add a browser test in `e2e/` for anything a player would notice.
 - Record structural decisions in [docs/decisions](docs/decisions/).
 
-Before pushing, the same checks CI runs:
+Before pushing, run the same checks CI runs:
 
 ```sh
-bun run lint && bun run lint:css && bun run lint:md && bun run lint:spelling
-bun run typecheck
-bun run test:coverage
-bun run build && bun run size
-bun run test:e2e
+bun run check      # lint, spelling, formatting, types, unit tests, build and size budgets
+bun run test:e2e   # browser tests
 ```
 
 ## Commits and pull requests

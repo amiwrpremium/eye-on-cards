@@ -30,7 +30,8 @@ export function useKeyDown(handler: (event: KeyboardEvent) => void, isActive = t
   useLayoutEffect(() => {
     latest.current = handler;
   });
-  useEffect(() => {
+  // A layout effect, so keys work from the first frame the screen is shown.
+  useLayoutEffect(() => {
     if (!isActive) {
       return;
     }
@@ -47,7 +48,8 @@ export function useKeyDown(handler: (event: KeyboardEvent) => void, isActive = t
 /** Re-renders every `intervalMs` while active and returns the scheduler's current time. */
 export function useNow(scheduler: Scheduler, intervalMs: number, isActive: boolean): number {
   const [now, setNow] = useState(() => scheduler.now());
-  useEffect(() => {
+  // A layout effect: the first tick lands before paint, so a stale time never shows.
+  useLayoutEffect(() => {
     if (!isActive) {
       return;
     }

@@ -28,7 +28,8 @@
     "lint": "eslint --cache --max-warnings 0 .",
     "lint:fix": "eslint --cache --fix .",
     "lint:css": "stylelint --cache \"src/**/*.css\" --allow-empty-input",
-    "lint:md": "markdownlint-cli2 \"**/*.md\""
+    "lint:md": "markdownlint-cli2 \"**/*.md\"",
+    "lint:spelling": "cspell --no-progress --cache --gitignore \"**\""
   },
   "engines": {
     "bun": ">=1.4.5"
@@ -38,6 +39,7 @@
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@eslint/js": "10.0.1",
     "@types/bun": "1.5.0",
+    "cspell": "10.7.0",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-import-resolver-typescript": "4.4.6",

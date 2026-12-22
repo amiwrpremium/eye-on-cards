@@ -1,0 +1,128 @@
+/* Design tokens. Every color, size and timing used in the UI comes from here. */
+
+:root {
+  /* Surfaces and text */
+  --color-bg: #f5f6fa;
+  --color-surface: #fff;
+  --color-surface-variant: #eceef4;
+  --color-outline: #757b8a;
+  --color-outline-variant: #e3e6ed;
+  --color-outline-muted: #c5cad6;
+  --color-track: #dde0e8;
+  --color-text: #1b1d24;
+  --color-text-muted: #585e6c;
+  --color-text-disabled: #8a8f9c;
+  --color-icon: #454a57;
+
+  /* Brand */
+  --color-primary: #4355b9;
+  --color-primary-hover: #2f3e94;
+  --color-on-primary: #fff;
+  --color-primary-container: #dee1ff;
+  --color-on-primary-container: #0e1a5e;
+  --color-display-timer: #9aa3d9;
+
+  /* Right and wrong */
+  --color-correct: #1e7d3a;
+  --color-correct-container: #d4f1da;
+  --color-on-correct-container: #0b3d1b;
+  --color-wrong: #b3261e;
+  --color-wrong-container: #f9dedc;
+  --color-on-wrong-container: #410e0b;
+  --color-timer-low: #b3261e;
+
+  /* Messages */
+  --color-snackbar: #2f3036;
+  --color-on-snackbar: #f1f0f4;
+  --color-snackbar-action: #b9c3ff;
+  --color-scrim: rgb(23 27 45 / 40%);
+
+  /* Cards */
+  --card-face: #fff;
+  --card-border: #dcdfe8;
+  --card-ink: #1b1d24;
+  --card-red: #c62828;
+  --card-diamond: var(--card-red);
+  --card-club: var(--card-ink);
+  --card-shadow: 0 1px 2px rgb(23 27 45 / 12%), 0 8px 20px rgb(23 27 45 / 10%);
+  --card-shadow-small: 0 1px 2px rgb(23 27 45 / 14%);
+  --card-back: #4355b9;
+  --card-question-bg: #eef0ff;
+  --card-question-border: #4355b9;
+  --card-question-ink: #1b1d24;
+  --card-question-red: #c62828;
+  --card-badge-bg: #4355b9;
+  --card-badge-fg: #fff;
+
+  /* Type */
+  --font-sans: 'Roboto Variable', roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', menlo, consolas, monospace;
+
+  /* Shape */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --radius-full: 999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Layout */
+  --touch-target: 48px;
+  --content-width: 440px;
+}
+
+:root[data-four-color] {
+  --card-diamond: #1565c0;
+  --card-club: #2e7d32;
+}
+
+:root[data-theme='dark'] {
+  --color-bg: #111318;
+  --color-surface: #1b1e25;
+  --color-surface-variant: #262a33;
+  --color-outline: #8e93a1;
+  --color-outline-variant: #2e323c;
+  --color-outline-muted: #454a57;
+  --color-track: #2e323c;
+  --color-text: #e3e5ec;
+  --color-text-muted: #a9aebc;
+  --color-text-disabled: #6f7482;
+  --color-icon: #c4c8d4;
+  --color-primary: #b9c3ff;
+  --color-primary-hover: #dee1ff;
+  --color-on-primary: #12207a;
+  --color-primary-container: #3b4279;
+  --color-on-primary-container: #dee1ff;
+  --color-display-timer: #6b76b8;
+  --color-correct: #8fd49a;
+  --color-correct-container: #0f5223;
+  --color-on-correct-container: #b6f2c0;
+  --color-wrong: #ffb4ab;
+  --color-wrong-container: #8c1d18;
+  --color-on-wrong-container: #ffdad6;
+  --color-timer-low: #ffb4ab;
+  --color-snackbar: #e3e5ec;
+  --color-on-snackbar: #2f3036;
+  --color-snackbar-action: #4355b9;
+  --color-scrim: rgb(0 0 0 / 60%);
+  --card-face: #ecebe6;
+  --card-border: #ecebe6;
+  --card-red: #b3261e;
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 50%), 0 8px 24px rgb(0 0 0 / 40%);
+  --card-shadow-small: 0 1px 2px rgb(0 0 0 / 50%);
+  --card-back: #3a4ba8;
+  --card-question-bg: #20253a;
+  --card-question-border: #b9c3ff;
+  --card-question-ink: #e3e5ec;
+  --card-question-red: #ffb4ab;
+  --card-badge-bg: #b9c3ff;
+  --card-badge-fg: #102178;
+}

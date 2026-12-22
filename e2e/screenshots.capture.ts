@@ -1,0 +1,158 @@
+/**
+ * Draws the screenshots in docs/screenshots from the real production build.
+ * The shuffle is fixed, so running it again only changes images whose
+ * screens changed. Run with `make screenshots`.
+ */
+import path from 'node:path';
+
+import { expect, test, type Page } from '@playwright/test';
+
+import { TIMING, chooseRound, openHome, playRound, startRound } from './support/game.ts';
+
+const DIRECTORY = path.join(import.meta.dirname, '..', 'docs', 'screenshots');
+const PHONE = {
+  viewport: { width: 390, height: 844 },
+  deviceScaleFactor: 2,
+  isMobile: true,
+  hasTouch: true,
+} as const;
+
+async function capture(page: Page, name: string, { isFullPage = false } = {}): Promise<void> {
+  await page.screenshot({
+    path: path.join(DIRECTORY, `${name}.png`),
+    fullPage: isFullPage,
+    // Reduced motion already stops decorative animation; "disabled" would empty the timer bars.
+    animations: 'allow',
+    caret: 'hide',
+  });
+}
+
+/** Replaces the secure generator with a seeded one, for this page only. */
+async function useFixedShuffle(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    let state = 2026;
+    const next = (): number => {
+      state = (state + 0x6d_2b_79_f5) >>> 0;
+      let value = Math.imul(state ^ (state >>> 15), state | 1);
+      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+      return (value ^ (value >>> 14)) >>> 0;
+    };
+    Object.defineProperty(crypto, 'getRandomValues', {
+      value: <T extends ArrayBufferView | null>(array: T): T => {
+        if (array instanceof Uint32Array) {
+          for (let index = 0; index < array.length; index += 1) {
+            array[index] = next();
+          }
+        }
+        return array;
+      },
+    });
+  });
+}
+
+/** Deals to the first question, remembering the cards; returns the right answer. */
+async function dealToFirstQuestion(page: Page): Promise<number> {
+  const seen: string[] = [];
+  const prompt = page.getByRole('heading', { name: 'How many times has this card been played?' });
+  while (!(await prompt.isVisible())) {
+    const card = page.locator('.card-slot [role="img"]');
+    if ((await card.count()) > 0) {
+      seen.push((await card.getAttribute('aria-label')) ?? '');
+    }
+    await page.clock.runFor(TIMING.display + TIMING.gap);
+  }
+  const asked = await page.locator('.play__question-card [role="img"]').getAttribute('aria-label');
+  return seen.filter((name) => name === asked).length;
+}
+
+function playedLabel(count: number): string {
+  return count === 1 ? 'Played 1 time' : `Played ${count} times`;
+}
+
+test.describe('Phone', () => {
+  test.use({ ...PHONE, reducedMotion: 'reduce' });
+
+  test.beforeEach(async ({ page }) => {
+    await useFixedShuffle(page);
+  });
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test.describe(`${colorScheme} theme`, () => {
+      test.use({ colorScheme });
+
+      test('home', async ({ page }) => {
+        await openHome(page);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
+        await capture(page, `${colorScheme}-home`);
+      });
+
+      test('question and feedback', async ({ page }) => {
+        await openHome(page, { clock: true });
+        await startRound(page);
+        const truth = await dealToFirstQuestion(page);
+        await expect(page.getByText('5 s', { exact: true })).toBeVisible();
+        await capture(page, `${colorScheme}-question`);
+        // Light shows a right answer, dark a wrong one.
+        const answers = { light: truth, dark: 1 - truth };
+        await page.getByRole('button', { name: playedLabel(answers[colorScheme]) }).click();
+        await expect(page.locator('.banner')).toBeVisible();
+        await capture(page, `${colorScheme}-feedback`);
+      });
+    });
+  }
+
+  test('dealing', async ({ page }) => {
+    await openHome(page, { clock: true });
+    await startRound(page);
+    await page.clock.runFor(3 * (TIMING.display + TIMING.gap));
+    await expect(page.locator('.card-slot [role="img"]')).toBeVisible();
+    await capture(page, 'light-dealing');
+  });
+
+  test('results', async ({ page }) => {
+    await openHome(page, { clock: true });
+    await chooseRound(page, 1, 'Fast');
+    await startRound(page);
+    await playRound(page, { answerRight: (question) => question % 5 !== 3, thinkMs: 1700 });
+    await expect(page.getByRole('heading', { name: 'Results' })).toBeVisible();
+    await capture(page, 'light-results', { isFullPage: true });
+  });
+
+  test('round stopped', async ({ page }) => {
+    await openHome(page, { clock: true });
+    await startRound(page);
+    await page.clock.runFor(2 * (TIMING.display + TIMING.gap));
+    await page.evaluate(() => dispatchEvent(new Event('blur')));
+    await expect(page.getByRole('dialog', { name: 'Round stopped' })).toBeVisible();
+    await capture(page, 'light-round-stopped');
+  });
+
+  test('how to play', async ({ page }) => {
+    await openHome(page);
+    await page.getByRole('button', { name: 'How to play' }).click();
+    await expect(page.getByRole('heading', { name: 'How to play' })).toBeVisible();
+    await capture(page, 'light-how-to-play');
+  });
+
+  test('settings', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await openHome(page);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('switch', { name: 'Four-color suits' }).check();
+    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+    await capture(page, 'dark-settings');
+  });
+});
+
+test.describe('Desktop', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+
+  test('question', async ({ page }) => {
+    await useFixedShuffle(page);
+    await openHome(page, { clock: true });
+    await startRound(page);
+    await dealToFirstQuestion(page);
+    await expect(page.getByText(/Press 0–1 to answer/)).toBeVisible();
+    await capture(page, 'desktop-question');
+  });
+});

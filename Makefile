@@ -37,6 +37,10 @@ preview: build ## Build, then serve dist/ under /eye-on-cards/ like GitHub Pages
 icons: ## Redraw the app icons in public/icons
 	$(BUN) run icons
 
+.PHONY: screenshots
+screenshots: ## Redraw the screenshots in docs/screenshots
+	$(BUN) run screenshots
+
 ## Test
 
 .PHONY: test

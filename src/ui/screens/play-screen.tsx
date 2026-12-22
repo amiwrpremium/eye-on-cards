@@ -84,14 +84,16 @@ function AnswerButtons({ state, onAnswer }: AnswerButtonsProps): JSX.Element {
             key={value}
             type="button"
             class={answerClass(value, record)}
-            aria-label={`Played ${timesLabel(value)}`}
             disabled={record !== null}
             ref={isChosenWrong ? wrongButton : null}
             onClick={() => {
               onAnswer(value);
             }}
           >
+            {/* The name comes from the content, so it always includes the visible text. */}
+            <span class="visually-hidden">Played </span>
             <span class="answer__value">{value}</span>
+            <span class="visually-hidden"> {value === 1 ? 'time' : 'times'}</span>
             {value === record?.correct && <span class="answer__tag">Correct</span>}
             {isChosenWrong && <span class="answer__tag">Your answer</span>}
           </button>

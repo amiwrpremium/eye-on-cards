@@ -1,0 +1,52 @@
+name: Lint
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FORCE_COLOR: '1'
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: ESLint
+        run: bun run lint
+      - name: Stylelint
+        run: bun run lint:css
+      - name: Markdown
+        run: bun run lint:md
+      - name: Spelling
+        run: bun run lint:spelling
+      - name: EditorConfig
+        run: bun run lint:editorconfig
+        env:
+          # The checker downloads its binary from GitHub; pin it and authenticate.
+          EC_VERSION: v4.1.0
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Unused files, exports and dependencies
+        run: bun run lint:unused
+      - name: Formatting
+        run: bun run format:check

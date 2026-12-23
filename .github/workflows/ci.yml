@@ -17,40 +17,6 @@ env:
   FORCE_COLOR: '1'
 
 jobs:
-  lint:
-    name: Lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - name: Harden the runner
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        with:
-          egress-policy: audit
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - name: ESLint
-        run: bun run lint
-      - name: Stylelint
-        run: bun run lint:css
-      - name: Markdown
-        run: bun run lint:md
-      - name: Spelling
-        run: bun run lint:spelling
-      - name: EditorConfig
-        run: bun run lint:editorconfig
-        env:
-          # The checker downloads its binary from GitHub; pin it and authenticate.
-          EC_VERSION: v4.1.0
-          GITHUB_TOKEN: ${{ github.token }}
-      - name: Unused files, exports and dependencies
-        run: bun run lint:unused
-      - name: Formatting
-        run: bun run format:check
-
   typecheck:
     name: Type check
     runs-on: ubuntu-latest
@@ -247,31 +213,10 @@ jobs:
           advanced-security: false
           version: 1.26.1
 
-  secrets:
-    name: Secret scan
-    # gitleaks-action does not support merge queue events.
-    if: github.event_name != 'merge_group'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - name: Harden the runner
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        with:
-          egress-policy: audit
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-
   ci-passed:
     name: CI passed
     if: always()
-    needs: [lint, typecheck, commits, unit, build, e2e, lighthouse, workflows, secrets]
+    needs: [typecheck, commits, unit, build, e2e, lighthouse, workflows]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions: {}

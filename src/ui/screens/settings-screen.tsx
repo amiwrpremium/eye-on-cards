@@ -3,11 +3,15 @@ import { useState } from 'preact/hooks';
 
 import type { Card } from '../../domain/cards.ts';
 import {
+  CARD_DISPLAY_MS,
   DECK_OPTIONS,
   FIRST_QUESTION_OPTIONS,
   FREQUENCY_OPTIONS,
+  QUESTION_GAPS,
   QUESTION_MIX_OPTIONS,
   SPEED_OPTIONS,
+  frequencyFor,
+  speedFor,
   type RoundConfig,
 } from '../../domain/rules.ts';
 import { THEME_OPTIONS, type Settings, type Theme } from '../../domain/settings.ts';
@@ -19,12 +23,13 @@ import { SegmentedControl } from '../components/segmented-control.tsx';
 import { ToggleRow } from '../components/toggle-row.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
 import {
-  frequencyHint,
   frequencyLabel,
+  gapHint,
   questionMixHint,
   questionMixLabel,
   speedHint,
   speedLabel,
+  speedName,
   speedSeconds,
 } from '../format.ts';
 import { DISCLAIMER } from '../disclaimer.ts';
@@ -58,8 +63,8 @@ const DECK_SEGMENTS = DECK_OPTIONS.map((decks) => ({ value: decks, label: String
 // Five word labels don't fit a phone, so segments show the seconds and screen readers hear both.
 const SPEED_SEGMENTS = SPEED_OPTIONS.map((speed) => ({
   value: speed,
-  label: speedSeconds(speed),
-  accessibleName: `${speedLabel(speed)}, ${speedHint(speed)}`,
+  label: speedSeconds(CARD_DISPLAY_MS[speed]),
+  accessibleName: `${speedName(speed)}, ${speedHint(CARD_DISPLAY_MS[speed])}`,
 }));
 const FIRST_QUESTION_SEGMENTS = FIRST_QUESTION_OPTIONS.map((cards) => ({
   value: cards,
@@ -187,13 +192,13 @@ export function SettingsScreen({
               />
               <SegmentedControl
                 legend="Speed"
-                hint={speedLabel(round.speed)}
+                hint={speedLabel(round.cardMs)}
                 help={HELP.speed}
                 name="speed"
                 options={SPEED_SEGMENTS}
-                value={round.speed}
+                value={speedFor(round.cardMs)}
                 onChange={(speed) => {
-                  updateRound({ speed });
+                  updateRound({ cardMs: CARD_DISPLAY_MS[speed] });
                 }}
               />
               <SegmentedControl
@@ -202,20 +207,24 @@ export function SettingsScreen({
                 help={HELP.firstQuestion}
                 name="first-question"
                 options={FIRST_QUESTION_SEGMENTS}
-                value={round.firstQuestion}
+                value={
+                  FIRST_QUESTION_SEGMENTS.find((option) => option.value === round.firstQuestion)
+                    ?.value ?? null
+                }
                 onChange={(firstQuestion) => {
                   updateRound({ firstQuestion });
                 }}
               />
               <SegmentedControl
                 legend="Questions"
-                hint={frequencyHint(round.frequency)}
+                hint={gapHint(round)}
                 help={HELP.frequency}
                 name="frequency"
                 options={FREQUENCY_SEGMENTS}
-                value={round.frequency}
+                value={frequencyFor(round.minGap, round.maxGap)}
                 onChange={(frequency) => {
-                  updateRound({ frequency });
+                  const { min, max } = QUESTION_GAPS[frequency];
+                  updateRound({ minGap: min, maxGap: max });
                 }}
               />
               <SegmentedControl

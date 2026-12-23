@@ -7,9 +7,10 @@ import { percentOf, summarize } from './summary.ts';
 // Four decks: a count offers 0 to 4, so a blind tap is right 1 time in 5.
 const config: RoundConfig = {
   decks: 4,
-  speed: 'fast',
+  cardMs: 800,
   firstQuestion: 8,
-  frequency: 'normal',
+  minGap: 3,
+  maxGap: 5,
   questionMix: 'counts',
 };
 

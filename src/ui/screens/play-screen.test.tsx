@@ -20,9 +20,10 @@ import { PlayScreen, type PlayScreenProps } from './play-screen.tsx';
 const SEED = 7;
 const ONE_DECK: RoundConfig = {
   decks: 1,
-  speed: 'normal',
+  cardMs: 1500,
   firstQuestion: 8,
-  frequency: 'normal',
+  minGap: 3,
+  maxGap: 5,
   questionMix: 'counts',
 };
 const DISPLAY = CARD_DISPLAY_MS.normal;
@@ -296,9 +297,10 @@ describe('PlayScreen', () => {
     async (decks) => {
       const { advance } = setup({
         decks,
-        speed: 'normal',
+        cardMs: 1500,
         firstQuestion: 8,
-        frequency: 'normal',
+        minGap: 3,
+        maxGap: 5,
         questionMix: 'counts',
       });
       await advance(FIRST_QUESTION_AT);
@@ -312,9 +314,10 @@ describe('PlayScreen', () => {
   test('plays a whole round and reports the result', async () => {
     const { advance, expected, props } = setup({
       decks: 1,
-      speed: 'fast',
+      cardMs: 800,
       firstQuestion: 8,
-      frequency: 'normal',
+      minGap: 3,
+      maxGap: 5,
       questionMix: 'counts',
     });
     for (
@@ -397,7 +400,7 @@ describe('PlayScreen', () => {
   });
 
   test('plays a whole mixed round and reports the result', async () => {
-    const { advance, expected, props } = setup({ ...MIXED, speed: 'fast' });
+    const { advance, expected, props } = setup({ ...MIXED, cardMs: 800 });
     const onFinish = props.onFinish as ReturnType<typeof mock>;
     for (let step = 0; step < 3000 && onFinish.mock.calls.length === 0; step += 1) {
       if (screen.queryByRole('heading', { name: /How many times/ }) !== null) {

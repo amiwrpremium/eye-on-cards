@@ -7,7 +7,7 @@ import { AppLogo, Icon } from '../components/icon.tsx';
 import { ManualInstallSteps } from '../components/install-steps.tsx';
 import { CardBack, PlayingCard } from '../components/playing-card.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
-import { configLabel, percentLabel, questionsSummary, speedHint } from '../format.ts';
+import { percentLabel, questionsSummary, roundRulesLabel } from '../format.ts';
 import { APP_NAME, useDocumentTitle, useFocusOnMount } from '../hooks.ts';
 
 /** What Home can offer to help install the app. */
@@ -86,9 +86,7 @@ export function HomeScreen({
             <h2 class="rules-tile__title" id="rules-title">
               Round rules
             </h2>
-            <p class="rules-tile__main">
-              {configLabel(round)} · {speedHint(round.speed)}
-            </p>
+            <p class="rules-tile__main">{roundRulesLabel(round)}</p>
             <p class="rules-tile__detail">{questionsSummary(round)}</p>
           </div>
           <button

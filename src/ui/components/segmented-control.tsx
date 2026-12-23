@@ -18,7 +18,8 @@ interface SegmentedControlProps<T extends string | number> {
   readonly help?: ComponentChildren;
   readonly name: string;
   readonly options: readonly SegmentOption<T>[];
-  readonly value: T;
+  /** The chosen option, or null when the setting has a value none of the options give. */
+  readonly value: T | null;
   readonly onChange: (value: T) => void;
 }
 

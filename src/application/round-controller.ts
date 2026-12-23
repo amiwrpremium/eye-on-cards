@@ -19,7 +19,6 @@ import {
 } from '../domain/round.ts';
 import {
   ANSWER_TIME_MS,
-  CARD_DISPLAY_MS,
   CARD_GAP_MS,
   FEEDBACK_MS,
   SHUFFLE_MS,
@@ -106,7 +105,7 @@ export class RoundController {
         return this.#after(SHUFFLE_MS, () => dealNext(this.#snapshot.state));
       }
       case 'showing': {
-        return this.#after(CARD_DISPLAY_MS[state.config.speed], () =>
+        return this.#after(state.config.cardMs, () =>
           endCard(this.#snapshot.state, this.#options.random),
         );
       }

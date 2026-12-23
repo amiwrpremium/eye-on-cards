@@ -5,6 +5,8 @@ import {
   DEFAULT_ROUND_CONFIG,
   FIRST_QUESTION_OPTIONS,
   FREQUENCY_OPTIONS,
+  QUESTION_GAPS,
+  QUESTION_GAP_RANGE,
   questionSchedule,
   type Frequency,
 } from './rules.ts';
@@ -12,8 +14,9 @@ import { planQuestions } from './schedule.ts';
 
 const NORMAL = questionSchedule(DEFAULT_ROUND_CONFIG);
 
-function scheduleFor(frequency: Frequency, firstQuestion: 4 | 8 | 12 | 16 = 8) {
-  return questionSchedule({ ...DEFAULT_ROUND_CONFIG, firstQuestion, frequency });
+function scheduleFor(frequency: Frequency, firstQuestion = 8) {
+  const { min, max } = QUESTION_GAPS[frequency];
+  return questionSchedule({ ...DEFAULT_ROUND_CONFIG, firstQuestion, minGap: min, maxGap: max });
 }
 
 describe('planQuestions', () => {
@@ -63,6 +66,12 @@ describe('planQuestions', () => {
 
   test('has no questions when the shoe is shorter than the first question', () => {
     expect(planQuestions(7, mulberry32(1), NORMAL)).toEqual([]);
+  });
+
+  test('asks after every card with the smallest gap', () => {
+    const every = QUESTION_GAP_RANGE.min;
+    const schedule = { firstAfter: 3, minGap: every, maxGap: every };
+    expect(planQuestions(8, mulberry32(1), schedule)).toEqual([3, 4, 5, 6, 7, 8]);
   });
 
   test('uses a custom schedule', () => {

@@ -21,9 +21,10 @@ import {
 
 const CONFIG: RoundConfig = {
   decks: 1,
-  speed: 'normal',
+  cardMs: 1500,
   firstQuestion: 8,
-  frequency: 'normal',
+  minGap: 3,
+  maxGap: 5,
   questionMix: 'counts',
 };
 const DISPLAY = CARD_DISPLAY_MS.normal;
@@ -123,8 +124,9 @@ describe('RoundController', () => {
   test.each([
     ['slow', CARD_DISPLAY_MS.slow],
     ['fast', CARD_DISPLAY_MS.fast],
-  ] as const)('uses the %s speed', (speed, display) => {
-    const { controller, scheduler } = setup({ config: { ...CONFIG, speed } });
+    ['custom', 1300],
+  ] as const)('shows each card for the %s card time', (_name, display) => {
+    const { controller, scheduler } = setup({ config: { ...CONFIG, cardMs: display } });
     controller.start();
     scheduler.advance(SHUFFLE_MS);
     expect(controller.snapshot.timing.durationMs).toBe(display);
@@ -262,7 +264,7 @@ describe('RoundController', () => {
 
   test.each(['counts', 'mixed'] as const)('plays a whole round to the end, %s', (questionMix) => {
     const { controller, scheduler } = setup({
-      config: { decks: 2, speed: 'fast', firstQuestion: 8, frequency: 'normal', questionMix },
+      config: { decks: 2, cardMs: 800, firstQuestion: 8, minGap: 3, maxGap: 5, questionMix },
     });
     controller.subscribe(({ state }) => {
       if (state.phase === 'asking') {

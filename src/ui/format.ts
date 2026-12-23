@@ -1,5 +1,5 @@
 import type { DeckCount, Frequency, QuestionMix, RoundConfig, Speed } from '../domain/rules.ts';
-import { CARD_DISPLAY_MS, QUESTION_GAPS } from '../domain/rules.ts';
+import { speedFor } from '../domain/rules.ts';
 
 const SPEED_LABELS: Readonly<Record<Speed, string>> = {
   verySlow: 'Very slow',
@@ -13,18 +13,25 @@ export function deckLabel(decks: DeckCount): string {
   return decks === 1 ? '1 deck' : `${decks} decks`;
 }
 
-export function speedLabel(speed: Speed): string {
+/** "Normal", the name of a speed button. */
+export function speedName(speed: Speed): string {
   return SPEED_LABELS[speed];
 }
 
+/** "Normal", or "Custom" for a card time set with the slider. */
+export function speedLabel(cardMs: number): string {
+  const speed = speedFor(cardMs);
+  return speed === null ? 'Custom' : speedName(speed);
+}
+
 /** "1.5 s" */
-export function speedSeconds(speed: Speed): string {
-  return formatSeconds(CARD_DISPLAY_MS[speed]);
+export function speedSeconds(cardMs: number): string {
+  return formatSeconds(cardMs);
 }
 
 /** "1.5 s per card" */
-export function speedHint(speed: Speed): string {
-  return `${speedSeconds(speed)} per card`;
+export function speedHint(cardMs: number): string {
+  return `${speedSeconds(cardMs)} per card`;
 }
 
 const FREQUENCY_LABELS: Readonly<Record<Frequency, string>> = {
@@ -37,10 +44,12 @@ export function frequencyLabel(frequency: Frequency): string {
   return FREQUENCY_LABELS[frequency];
 }
 
-/** "every 3–5 cards" */
-export function frequencyHint(frequency: Frequency): string {
-  const { min, max } = QUESTION_GAPS[frequency];
-  return `every ${min}–${max} cards`;
+/** "every 3–5 cards", "every 4 cards", "after every card" */
+export function gapHint({ minGap, maxGap }: Pick<RoundConfig, 'minGap' | 'maxGap'>): string {
+  if (minGap !== maxGap) {
+    return `every ${minGap}–${maxGap} cards`;
+  }
+  return minGap === 1 ? 'after every card' : `every ${minGap} cards`;
 }
 
 const QUESTION_MIX_LABELS: Readonly<Record<QuestionMix, string>> = {
@@ -64,15 +73,22 @@ export function questionMixHint(mix: QuestionMix): string {
 
 /** "First question after 8 cards, then every 3–5 cards", saying so when questions are mixed. */
 export function questionsSummary(config: RoundConfig): string {
-  const timing = `after ${config.firstQuestion} cards, then ${frequencyHint(config.frequency)}`;
+  const timing = `after ${config.firstQuestion} cards, then ${gapHint(config)}`;
   return config.questionMix === 'mixed'
     ? `Mixed questions, the first ${timing}`
     : `First question ${timing}`;
 }
 
-/** "2 decks · Fast" */
-export function configLabel(config: RoundConfig): string {
-  return `${deckLabel(config.decks)} · ${speedLabel(config.speed)}`;
+/** "2 decks · Fast", or "2 decks · 1.3 s per card" for a card time set with the slider. */
+export function configLabel({ decks, cardMs }: RoundConfig): string {
+  const speed = speedFor(cardMs) === null ? speedHint(cardMs) : speedLabel(cardMs);
+  return `${deckLabel(decks)} · ${speed}`;
+}
+
+/** "2 decks · Fast · 0.8 s per card", or "2 decks · 1.3 s per card" for a custom card time. */
+export function roundRulesLabel(config: RoundConfig): string {
+  const label = configLabel(config);
+  return speedFor(config.cardMs) === null ? label : `${label} · ${speedHint(config.cardMs)}`;
 }
 
 /** "2.1 s", "5 s" */

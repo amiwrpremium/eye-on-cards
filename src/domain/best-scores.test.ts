@@ -1,47 +1,53 @@
 import { describe, expect, test } from 'bun:test';
 
-import { SCORE_KEYS, bestFor, parseBestScores, recordScore, scoreKey } from './best-scores.ts';
+import { bestFor, parseBestScores, recordScore, scoreKey } from './best-scores.ts';
 import { DEFAULT_ROUND_CONFIG, type RoundConfig } from './rules.ts';
 
 const STANDARD: RoundConfig = DEFAULT_ROUND_CONFIG;
 const HARD: RoundConfig = {
   decks: 4,
-  speed: 'fast',
+  cardMs: 800,
   firstQuestion: 16,
-  frequency: 'often',
+  minGap: 2,
+  maxGap: 3,
   questionMix: 'mixed',
+};
+/** Slider values that match none of the buttons. */
+const CUSTOM: RoundConfig = {
+  decks: 2,
+  cardMs: 1300,
+  firstQuestion: 21,
+  minGap: 1,
+  maxGap: 10,
+  questionMix: 'counts',
 };
 
 describe('scoreKey', () => {
-  test('combines every round rule', () => {
-    expect(scoreKey(HARD)).toBe('4-fast-16-often-mixed');
-    expect(scoreKey(STANDARD)).toBe('1-normal-8-normal-counts');
-  });
-
-  test('has a key for every combination', () => {
-    expect(SCORE_KEYS).toHaveLength(4 * 5 * 4 * 3 * 2);
-    expect(new Set(SCORE_KEYS).size).toBe(SCORE_KEYS.length);
+  test('combines every round setting, exact values included', () => {
+    expect(scoreKey(STANDARD)).toBe('1-1500-8-3-5-counts');
+    expect(scoreKey(HARD)).toBe('4-800-16-2-3-mixed');
+    expect(scoreKey(CUSTOM)).toBe('2-1300-21-1-10-counts');
   });
 });
 
 describe('recordScore', () => {
   test('saves the first score for a combination', () => {
     expect(recordScore({}, STANDARD, 70)).toEqual({
-      scores: { '1-normal-8-normal-counts': 70 },
+      scores: { '1-1500-8-3-5-counts': 70 },
       isNewBest: true,
       previousBest: null,
     });
   });
 
   test('replaces a lower best', () => {
-    const update = recordScore({ '1-normal-8-normal-counts': 70 }, STANDARD, 82);
-    expect(update.scores).toEqual({ '1-normal-8-normal-counts': 82 });
+    const update = recordScore({ '1-1500-8-3-5-counts': 70 }, STANDARD, 82);
+    expect(update.scores).toEqual({ '1-1500-8-3-5-counts': 82 });
     expect(update.isNewBest).toBe(true);
     expect(update.previousBest).toBe(70);
   });
 
   test('keeps a higher or equal best', () => {
-    const scores = { '1-normal-8-normal-counts': 90 } as const;
+    const scores = { '1-1500-8-3-5-counts': 90 } as const;
     expect(recordScore(scores, STANDARD, 90)).toEqual({
       scores,
       isNewBest: false,
@@ -49,60 +55,58 @@ describe('recordScore', () => {
     });
   });
 
-  test('keeps other combinations apart', () => {
-    const update = recordScore({ '1-normal-8-normal-counts': 90 }, HARD, 40);
-    expect(update.scores).toEqual({
-      '1-normal-8-normal-counts': 90,
-      '4-fast-16-often-mixed': 40,
-    });
-    expect(bestFor(update.scores, { ...STANDARD, frequency: 'rarely' })).toBeNull();
+  test('keeps every exact combination apart', () => {
+    const update = recordScore({ '1-1500-8-3-5-counts': 90 }, HARD, 40);
+    expect(update.scores).toEqual({ '1-1500-8-3-5-counts': 90, '4-800-16-2-3-mixed': 40 });
+    expect(bestFor(update.scores, { ...STANDARD, cardMs: 1400 })).toBeNull();
+    expect(bestFor(update.scores, { ...STANDARD, firstQuestion: 9 })).toBeNull();
+    expect(bestFor(update.scores, { ...STANDARD, maxGap: 6 })).toBeNull();
     expect(bestFor(update.scores, { ...STANDARD, questionMix: 'mixed' })).toBeNull();
   });
 });
 
 describe('parseBestScores', () => {
-  test('keeps valid entries', () => {
-    expect(parseBestScores({ '1-normal-8-normal-counts': 84, '4-fast-16-often-mixed': 0 })).toEqual(
-      {
-        '1-normal-8-normal-counts': 84,
-        '4-fast-16-often-mixed': 0,
-      },
-    );
-  });
-
-  test('keeps scores for the very slow and very fast speeds', () => {
-    const scores = { '1-verySlow-8-normal-counts': 92, '3-veryFast-4-rarely-mixed': 41 };
+  test('keeps valid entries, custom values included', () => {
+    const scores = {
+      '1-1500-8-3-5-counts': 84,
+      '4-800-16-2-3-mixed': 0,
+      '2-1300-21-1-10-counts': 100,
+    };
     expect(parseBestScores(scores)).toEqual(scores);
   });
 
-  test('carries version 1 scores over to the default question timing and counts only', () => {
-    expect(parseBestScores({ '2-fast': 75, '1-normal': 90 })).toEqual({
-      '2-fast-8-normal-counts': 75,
-      '1-normal-8-normal-counts': 90,
-    });
+  test('drops the named keys of older versions, measured against other answers', () => {
+    expect(
+      parseBestScores({ '1-normal-8-normal-counts': 90, '2-fast-16-often': 75, '1-normal': 80 }),
+    ).toEqual({});
   });
 
-  test('carries version 2 scores over to counts only', () => {
-    expect(parseBestScores({ '2-fast-16-often': 75, '1-normal-8-normal': 90 })).toEqual({
-      '2-fast-16-often-counts': 75,
-      '1-normal-8-normal-counts': 90,
-    });
-  });
-
-  test('drops unknown keys and bad values', () => {
+  test('drops keys outside the settings and bad values', () => {
     expect(
       parseBestScores({
-        '5-normal-8-normal-counts': 50,
-        '1-turbo-8-normal-counts': 50,
-        '1-slow-6-normal-counts': 50,
-        '1-slow-8-never-counts': 50,
-        '1-slow-8-normal-which': 50,
-        '1-slow-8-normal-counts': 101,
-        '1-fast-8-normal-counts': -1,
-        '2-normal-8-normal-counts': '9',
-        '3-fast-8-normal-counts': 2.5,
+        '5-1500-8-3-5-counts': 50,
+        '1-200-8-3-5-counts': 50,
+        '1-1350-8-3-5-counts': 50,
+        '1-1500-2-3-5-counts': 50,
+        '1-1500-31-3-5-counts': 50,
+        '1-1500-8-0-5-counts': 50,
+        '1-1500-8-3-11-counts': 50,
+        '1-1500-8-6-4-counts': 50,
+        '1-1500-8-3-5-which': 50,
+        '1-1500-8-3-5': 50,
+        '1-1500-8-3-5-counts-extra': 50,
+        '1-1500-9-3-5-counts': 101,
+        '1-1500-10-3-5-counts': -1,
+        '1-1500-11-3-5-counts': '9',
+        '1-1500-12-3-5-counts': 2.5,
       }),
     ).toEqual({});
+  });
+
+  test('writes every key it keeps the way scoreKey does', () => {
+    expect(Object.keys(parseBestScores({ '01-1500-08-3-5-counts': 60 }))).toEqual([
+      '1-1500-8-3-5-counts',
+    ]);
   });
 
   test.each([[null], [undefined], [42], ['scores'], [[]]])('returns nothing for %p', (value) => {

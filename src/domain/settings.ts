@@ -1,8 +1,13 @@
 import {
+  CARD_DISPLAY_MS,
+  CARD_MS_RANGE,
   DEFAULT_ROUND_CONFIG,
+  FIRST_QUESTION_RANGE,
+  QUESTION_GAPS,
+  QUESTION_GAP_RANGE,
   isDeckCount,
-  isFirstQuestion,
   isFrequency,
+  isInRange,
   isQuestionMix,
   isSpeed,
   type RoundConfig,
@@ -51,18 +56,44 @@ function isFlagOn(record: Readonly<Record<string, unknown>>, name: FlagName): bo
   return typeof value === 'boolean' ? value : DEFAULT_SETTINGS[name];
 }
 
+/** The card time, or the named speed that settings saved before the speed slider kept. */
+function cardMsFrom({ cardMs, speed }: Readonly<Record<string, unknown>>): number {
+  if (isInRange(cardMs, CARD_MS_RANGE)) {
+    return cardMs;
+  }
+  return isSpeed(speed) ? CARD_DISPLAY_MS[speed] : DEFAULT_ROUND_CONFIG.cardMs;
+}
+
+type Gaps = Pick<RoundConfig, 'minGap' | 'maxGap'>;
+
+/** The gaps between questions, or the named frequency that settings saved before the slider kept. */
+function gapsFrom({ minGap, maxGap, frequency }: Readonly<Record<string, unknown>>): Gaps {
+  if (
+    isInRange(minGap, QUESTION_GAP_RANGE) &&
+    isInRange(maxGap, QUESTION_GAP_RANGE) &&
+    minGap <= maxGap
+  ) {
+    return { minGap, maxGap };
+  }
+  if (isFrequency(frequency)) {
+    return { minGap: QUESTION_GAPS[frequency].min, maxGap: QUESTION_GAPS[frequency].max };
+  }
+  return { minGap: DEFAULT_ROUND_CONFIG.minGap, maxGap: DEFAULT_ROUND_CONFIG.maxGap };
+}
+
 function parseRoundConfig(value: unknown): RoundConfig {
   if (typeof value !== 'object' || value === null) {
     return DEFAULT_ROUND_CONFIG;
   }
-  const { decks, speed, firstQuestion, frequency, questionMix } = value as Record<string, unknown>;
+  const record = value as Record<string, unknown>;
+  const { decks, firstQuestion, questionMix } = record;
   return {
     decks: isDeckCount(decks) ? decks : DEFAULT_ROUND_CONFIG.decks,
-    speed: isSpeed(speed) ? speed : DEFAULT_ROUND_CONFIG.speed,
-    firstQuestion: isFirstQuestion(firstQuestion)
+    cardMs: cardMsFrom(record),
+    firstQuestion: isInRange(firstQuestion, FIRST_QUESTION_RANGE)
       ? firstQuestion
       : DEFAULT_ROUND_CONFIG.firstQuestion,
-    frequency: isFrequency(frequency) ? frequency : DEFAULT_ROUND_CONFIG.frequency,
+    ...gapsFrom(record),
     questionMix: isQuestionMix(questionMix) ? questionMix : DEFAULT_ROUND_CONFIG.questionMix,
   };
 }

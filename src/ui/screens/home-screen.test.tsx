@@ -7,12 +7,13 @@ function renderHome(overrides: Partial<HomeScreenProps> = {}): HomeScreenProps {
   const props: HomeScreenProps = {
     round: {
       decks: 1,
-      speed: 'normal',
+      cardMs: 1500,
       firstQuestion: 8,
-      frequency: 'normal',
+      minGap: 3,
+      maxGap: 5,
       questionMix: 'counts',
     },
-    bestScores: { '1-normal-8-normal-counts': 84 },
+    bestScores: { '1-1500-8-3-5-counts': 84 },
     theme: 'light',
     onEditRules: mock(),
     onToggleTheme: mock(),
@@ -45,9 +46,10 @@ describe('HomeScreen', () => {
     renderHome({
       round: {
         decks: 4,
-        speed: 'fast',
+        cardMs: 800,
         firstQuestion: 16,
-        frequency: 'often',
+        minGap: 2,
+        maxGap: 3,
         questionMix: 'mixed',
       },
     });

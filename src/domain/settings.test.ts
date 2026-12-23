@@ -40,9 +40,10 @@ describe('parseSettings', () => {
       vibrate: true,
       round: {
         decks: 1,
-        speed: 'normal',
+        cardMs: 1500,
         firstQuestion: 8,
-        frequency: 'normal',
+        minGap: 3,
+        maxGap: 5,
         questionMix: 'counts',
       },
     });
@@ -56,13 +57,43 @@ describe('parseSettings', () => {
       vibrate: false,
       round: {
         decks: 3,
-        speed: 'fast',
-        firstQuestion: 8,
-        frequency: 'normal',
+        cardMs: 1300,
+        firstQuestion: 21,
+        minGap: 1,
+        maxGap: 10,
         questionMix: 'mixed',
       },
     };
     expect(parseSettings(saved)).toEqual(saved);
+  });
+
+  test('turns the named speed and frequency of older settings into their numbers', () => {
+    expect(
+      parseSettings({
+        round: {
+          decks: 2,
+          speed: 'fast',
+          firstQuestion: 12,
+          frequency: 'rarely',
+          questionMix: 'counts',
+        },
+      }).round,
+    ).toEqual({
+      decks: 2,
+      cardMs: 800,
+      firstQuestion: 12,
+      minGap: 5,
+      maxGap: 8,
+      questionMix: 'counts',
+    });
+  });
+
+  test('prefers the numbers to an old name when both are saved', () => {
+    expect(
+      parseSettings({
+        round: { cardMs: 1300, speed: 'fast', minGap: 2, maxGap: 9, frequency: 'often' },
+      }).round,
+    ).toMatchObject({ cardMs: 1300, minGap: 2, maxGap: 9 });
   });
 
   test('replaces each invalid field with its default', () => {
@@ -74,13 +105,28 @@ describe('parseSettings', () => {
         vibrate: null,
         round: {
           decks: 9,
+          cardMs: 1350,
           speed: 'warp',
-          firstQuestion: 7,
+          firstQuestion: 2,
+          minGap: 0,
+          maxGap: 11,
           frequency: 'never',
           questionMix: 'all',
         },
       }),
     ).toEqual(DEFAULT_SETTINGS);
+  });
+
+  test.each([
+    [{ cardMs: 200 }],
+    [{ cardMs: 5100 }],
+    [{ cardMs: '1500' }],
+    [{ firstQuestion: 31 }],
+    [{ firstQuestion: 8.5 }],
+    [{ minGap: 6, maxGap: 4 }],
+    [{ minGap: 3 }],
+  ])('falls back to the defaults for %p', (round) => {
+    expect(parseSettings({ round }).round).toEqual(DEFAULT_SETTINGS.round);
   });
 
   test('keeps the valid half of a round config', () => {
@@ -96,9 +142,10 @@ describe('parseSettings', () => {
       }).round,
     ).toEqual({
       decks: 4,
-      speed: 'normal',
+      cardMs: 1500,
       firstQuestion: 12,
-      frequency: 'normal',
+      minGap: 3,
+      maxGap: 5,
       questionMix: 'mixed',
     });
   });

@@ -2,29 +2,38 @@ import { describe, expect, test } from 'bun:test';
 
 import {
   CARD_DISPLAY_MS,
+  CARD_MS_RANGE,
   DECK_OPTIONS,
   DEFAULT_ROUND_CONFIG,
+  FIRST_QUESTION_OPTIONS,
+  FIRST_QUESTION_RANGE,
   FREQUENCY_OPTIONS,
   QUESTION_GAPS,
-  isFirstQuestion,
-  isFrequency,
-  isQuestionMix,
-  questionSchedule,
+  QUESTION_GAP_RANGE,
   SPEED_OPTIONS,
+  frequencyFor,
   isAnswerChoice,
   isDeckCount,
+  isFrequency,
+  isInRange,
+  isQuestionMix,
   isSpeed,
+  questionSchedule,
+  speedFor,
 } from './rules.ts';
 
 describe('rules', () => {
   test('defaults to one deck at normal speed, asking counts only', () => {
     expect(DEFAULT_ROUND_CONFIG).toEqual({
       decks: 1,
-      speed: 'normal',
+      cardMs: 1500,
       firstQuestion: 8,
-      frequency: 'normal',
+      minGap: 3,
+      maxGap: 5,
       questionMix: 'counts',
     });
+    expect(speedFor(DEFAULT_ROUND_CONFIG.cardMs)).toBe('normal');
+    expect(frequencyFor(DEFAULT_ROUND_CONFIG.minGap, DEFAULT_ROUND_CONFIG.maxGap)).toBe('normal');
   });
 
   test('faster speeds show cards for less time', () => {
@@ -32,15 +41,33 @@ describe('rules', () => {
     expect(times).toEqual(times.toSorted((a, b) => b - a));
   });
 
-  test.each(FREQUENCY_OPTIONS)('%s questions have a valid gap range', (frequency) => {
+  test.each(FREQUENCY_OPTIONS)('%s questions have a gap range the slider can set', (frequency) => {
     const { min, max } = QUESTION_GAPS[frequency];
-    expect(min).toBeGreaterThan(0);
+    expect(isInRange(min, QUESTION_GAP_RANGE)).toBe(true);
+    expect(isInRange(max, QUESTION_GAP_RANGE)).toBe(true);
     expect(max).toBeGreaterThanOrEqual(min);
+  });
+
+  test('every speed button is a card time the slider can set', () => {
+    expect(SPEED_OPTIONS.every((speed) => isInRange(CARD_DISPLAY_MS[speed], CARD_MS_RANGE))).toBe(
+      true,
+    );
+  });
+
+  test('every first-question button is a count the slider can set', () => {
+    expect(FIRST_QUESTION_OPTIONS.every((count) => isInRange(count, FIRST_QUESTION_RANGE))).toBe(
+      true,
+    );
+  });
+
+  test('never asks before there is a played card to ask about', () => {
+    // The last 2 cards are never asked about, so 3 is the first count that leaves one.
+    expect(FIRST_QUESTION_RANGE.min).toBe(3);
   });
 
   test('builds the schedule from the round rules', () => {
     expect(
-      questionSchedule({ ...DEFAULT_ROUND_CONFIG, firstQuestion: 12, frequency: 'rarely' }),
+      questionSchedule({ ...DEFAULT_ROUND_CONFIG, firstQuestion: 12, minGap: 5, maxGap: 8 }),
     ).toEqual({
       firstAfter: 12,
       minGap: 5,
@@ -73,10 +100,43 @@ describe('isAnswerChoice', () => {
   });
 });
 
-describe('isFirstQuestion and isFrequency', () => {
-  test('accept only the offered choices', () => {
-    expect([4, 8, 12, 16].every((value) => isFirstQuestion(value))).toBe(true);
-    expect([0, 6, '8', null].some((value) => isFirstQuestion(value))).toBe(false);
+describe('isInRange', () => {
+  test('accepts the ends and every step between them', () => {
+    expect([300, 400, 1300, 5000].every((value) => isInRange(value, CARD_MS_RANGE))).toBe(true);
+  });
+
+  test.each([200, 5100, 1350, 1.5, NaN, '1500', null, undefined])('rejects %p', (value) => {
+    expect(isInRange(value, CARD_MS_RANGE)).toBe(false);
+  });
+
+  test('takes every whole number in a range with steps of 1', () => {
+    expect([1, 5, 10].every((value) => isInRange(value, QUESTION_GAP_RANGE))).toBe(true);
+    expect([0, 11, 2.5].some((value) => isInRange(value, QUESTION_GAP_RANGE))).toBe(false);
+  });
+});
+
+describe('speedFor and frequencyFor', () => {
+  test.each(SPEED_OPTIONS)('name the %s card time', (speed) => {
+    expect(speedFor(CARD_DISPLAY_MS[speed])).toBe(speed);
+  });
+
+  test('have no name for a custom card time', () => {
+    expect(speedFor(1300)).toBeNull();
+  });
+
+  test.each(FREQUENCY_OPTIONS)('name the %s gaps', (frequency) => {
+    const { min, max } = QUESTION_GAPS[frequency];
+    expect(frequencyFor(min, max)).toBe(frequency);
+  });
+
+  test('have no name for custom gaps, even when one end matches', () => {
+    expect(frequencyFor(3, 6)).toBeNull();
+    expect(frequencyFor(4, 5)).toBeNull();
+  });
+});
+
+describe('isFrequency', () => {
+  test('accepts only the named frequencies', () => {
     expect(['often', 'normal', 'rarely'].every((value) => isFrequency(value))).toBe(true);
     expect(['never', 1, null].some((value) => isFrequency(value))).toBe(false);
   });

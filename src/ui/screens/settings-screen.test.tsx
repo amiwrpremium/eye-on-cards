@@ -34,10 +34,10 @@ describe('SettingsScreen', () => {
 
   test.each([
     ['Decks', '4', { decks: 4 }],
-    [/^Speed/, 'Very slow, 4 s per card', { speed: 'verySlow' }],
-    [/^Speed/, 'Very fast, 0.5 s per card', { speed: 'veryFast' }],
+    [/^Speed/, 'Very slow, 4 s per card', { cardMs: 4000 }],
+    [/^Speed/, 'Very fast, 0.5 s per card', { cardMs: 500 }],
     [/^First question/, '12', { firstQuestion: 12 }],
-    [/^Questions/, 'Rarely', { frequency: 'rarely' }],
+    [/^Questions/, 'Rarely', { minGap: 5, maxGap: 8 }],
     [/^Question types/, 'Mixed', { questionMix: 'mixed' }],
   ] as const)('changes the round rules in %s to %s', (group, name, patch) => {
     const props = renderSettings();

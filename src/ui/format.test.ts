@@ -1,20 +1,28 @@
 import { describe, expect, test } from 'bun:test';
 
-import { SPEED_OPTIONS } from '../domain/rules.ts';
+import {
+  CARD_DISPLAY_MS,
+  FREQUENCY_OPTIONS,
+  QUESTION_GAPS,
+  SPEED_OPTIONS,
+  type RoundConfig,
+} from '../domain/rules.ts';
 import {
   configLabel,
   deckLabel,
   formatDuration,
-  frequencyHint,
+  formatSeconds,
   frequencyLabel,
+  gapHint,
+  percentLabel,
   questionMixHint,
   questionMixLabel,
   questionsSummary,
-  formatSeconds,
-  percentLabel,
+  roundRulesLabel,
   skillLabel,
   speedHint,
   speedLabel,
+  speedName,
   speedSeconds,
   timesLabel,
 } from './format.ts';
@@ -25,21 +33,30 @@ describe('format', () => {
   });
 
   test('speed', () => {
-    expect(SPEED_OPTIONS.map((speed) => speedLabel(speed))).toEqual([
+    const times = SPEED_OPTIONS.map((speed) => CARD_DISPLAY_MS[speed]);
+    expect(SPEED_OPTIONS.map((speed) => speedName(speed))).toEqual([
       'Very slow',
       'Slow',
       'Normal',
       'Fast',
       'Very fast',
     ]);
-    expect(SPEED_OPTIONS.map((speed) => speedSeconds(speed))).toEqual([
+    expect(times.map((cardMs) => speedLabel(cardMs))).toEqual(
+      SPEED_OPTIONS.map((speed) => speedName(speed)),
+    );
+    expect(times.map((cardMs) => speedSeconds(cardMs))).toEqual([
       '4 s',
       '2.5 s',
       '1.5 s',
       '0.8 s',
       '0.5 s',
     ]);
-    expect(speedHint('normal')).toBe('1.5 s per card');
+    expect(speedHint(1500)).toBe('1.5 s per card');
+  });
+
+  test('a card time set with the slider', () => {
+    expect(speedLabel(1300)).toBe('Custom');
+    expect(speedHint(1300)).toBe('1.3 s per card');
   });
 
   test('question frequency', () => {
@@ -48,20 +65,29 @@ describe('format', () => {
       'Normal',
       'Rarely',
     ]);
-    expect([frequencyHint('often'), frequencyHint('normal'), frequencyHint('rarely')]).toEqual([
-      'every 2–3 cards',
-      'every 3–5 cards',
-      'every 5–8 cards',
-    ]);
+    expect(
+      FREQUENCY_OPTIONS.map((frequency) =>
+        gapHint({ minGap: QUESTION_GAPS[frequency].min, maxGap: QUESTION_GAPS[frequency].max }),
+      ),
+    ).toEqual(['every 2–3 cards', 'every 3–5 cards', 'every 5–8 cards']);
     expect(
       questionsSummary({
         decks: 1,
-        speed: 'normal',
+        cardMs: 1500,
         firstQuestion: 12,
-        frequency: 'rarely',
+        minGap: 5,
+        maxGap: 8,
         questionMix: 'counts',
       }),
     ).toBe('First question after 12 cards, then every 5–8 cards');
+  });
+
+  test.each([
+    [4, 4, 'every 4 cards'],
+    [1, 1, 'after every card'],
+    [1, 10, 'every 1–10 cards'],
+  ])('a gap of %p to %p cards is "%s"', (minGap, maxGap, hint) => {
+    expect(gapHint({ minGap, maxGap })).toBe(hint);
   });
 
   test('question types', () => {
@@ -73,24 +99,29 @@ describe('format', () => {
     expect(
       questionsSummary({
         decks: 1,
-        speed: 'normal',
+        cardMs: 1500,
         firstQuestion: 8,
-        frequency: 'often',
+        minGap: 2,
+        maxGap: 3,
         questionMix: 'mixed',
       }),
     ).toBe('Mixed questions, the first after 8 cards, then every 2–3 cards');
   });
 
   test('round config', () => {
-    expect(
-      configLabel({
-        decks: 2,
-        speed: 'fast',
-        firstQuestion: 8,
-        frequency: 'normal',
-        questionMix: 'counts',
-      }),
-    ).toBe('2 decks · Fast');
+    const fast: RoundConfig = {
+      decks: 2,
+      cardMs: 800,
+      firstQuestion: 8,
+      minGap: 3,
+      maxGap: 5,
+      questionMix: 'counts',
+    };
+    expect(configLabel(fast)).toBe('2 decks · Fast');
+    expect(roundRulesLabel(fast)).toBe('2 decks · Fast · 0.8 s per card');
+    const custom = { ...fast, cardMs: 1300 };
+    expect(configLabel(custom)).toBe('2 decks · 1.3 s per card');
+    expect(roundRulesLabel(custom)).toBe('2 decks · 1.3 s per card');
   });
 
   test.each([

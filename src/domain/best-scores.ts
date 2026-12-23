@@ -1,50 +1,48 @@
 import {
-  DECK_OPTIONS,
-  DEFAULT_ROUND_CONFIG,
-  FIRST_QUESTION_OPTIONS,
-  FREQUENCY_OPTIONS,
-  QUESTION_MIX_OPTIONS,
-  SPEED_OPTIONS,
+  CARD_MS_RANGE,
+  FIRST_QUESTION_RANGE,
+  QUESTION_GAP_RANGE,
+  isDeckCount,
+  isInRange,
+  isQuestionMix,
   type DeckCount,
-  type FirstQuestion,
-  type Frequency,
   type QuestionMix,
   type RoundConfig,
-  type Speed,
 } from './rules.ts';
 
-/** Best scores are kept separately for every combination of round rules. */
-export type ScoreKey = `${DeckCount}-${Speed}-${FirstQuestion}-${Frequency}-${QuestionMix}`;
+/**
+ * Best scores are kept for every exact combination of round settings, slider
+ * values included: decks, card time, first question, fewest and most cards
+ * between questions, and question types.
+ */
+export type ScoreKey = `${DeckCount}-${number}-${number}-${number}-${number}-${QuestionMix}`;
 export type BestScores = Readonly<Partial<Record<ScoreKey, number>>>;
 
-export const SCORE_KEYS: readonly ScoreKey[] = DECK_OPTIONS.flatMap((decks) =>
-  SPEED_OPTIONS.flatMap((speed) =>
-    FIRST_QUESTION_OPTIONS.flatMap((first) =>
-      FREQUENCY_OPTIONS.flatMap((frequency) =>
-        QUESTION_MIX_OPTIONS.map(
-          (mix): ScoreKey => `${decks}-${speed}-${first}-${frequency}-${mix}`,
-        ),
-      ),
-    ),
-  ),
-);
-
 export function scoreKey(config: RoundConfig): ScoreKey {
-  return `${config.decks}-${config.speed}-${config.firstQuestion}-${config.frequency}-${config.questionMix}`;
+  const { decks, cardMs, firstQuestion, minGap, maxGap, questionMix } = config;
+  return `${decks}-${cardMs}-${firstQuestion}-${minGap}-${maxGap}-${questionMix}`;
 }
 
-/** Before the question types rule, every round asked counts only. */
-const LEGACY_QUESTION_MIX: QuestionMix = 'counts';
-
-/**
- * Brings a saved key up to date. Version 1 kept scores per decks and speed
- * only; those rounds used today's default question timing. Version 2 added
- * the question timing; those rounds asked counts only.
- */
-function migratedKey(key: string): string {
-  const { firstQuestion, frequency } = DEFAULT_ROUND_CONFIG;
-  const version2 = /^\d-[a-z]+$/.test(key) ? `${key}-${firstQuestion}-${frequency}` : key;
-  return /^\d-[a-z]+-\d+-[a-z]+$/.test(version2) ? `${version2}-${LEGACY_QUESTION_MIX}` : version2;
+/** The round settings a saved key stands for, or null if it isn't one `scoreKey` makes. */
+function configFromKey(key: string): RoundConfig | null {
+  const parts = /^(\d+)-(\d+)-(\d+)-(\d+)-(\d+)-([a-z]+)$/.exec(key);
+  if (parts === null) {
+    return null;
+  }
+  const [decks, cardMs, firstQuestion, minGap, maxGap] = parts.slice(1, 6).map(Number);
+  const questionMix = parts[6];
+  if (
+    !isDeckCount(decks) ||
+    !isInRange(cardMs, CARD_MS_RANGE) ||
+    !isInRange(firstQuestion, FIRST_QUESTION_RANGE) ||
+    !isInRange(minGap, QUESTION_GAP_RANGE) ||
+    !isInRange(maxGap, QUESTION_GAP_RANGE) ||
+    minGap > maxGap ||
+    !isQuestionMix(questionMix)
+  ) {
+    return null;
+  }
+  return { decks, cardMs, firstQuestion, minGap, maxGap, questionMix };
 }
 
 export function bestFor(scores: BestScores, config: RoundConfig): number | null {
@@ -72,22 +70,16 @@ function isPercent(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 100;
 }
 
-/** Reads saved scores, dropping anything that isn't a known key with a 0–100 value. */
+/** Reads saved scores, dropping anything that isn't a valid key with a 0–100 value. */
 export function parseBestScores(value: unknown): BestScores {
   if (typeof value !== 'object' || value === null) {
     return {};
   }
-  const record = Object.fromEntries(
-    Object.entries(value as Record<string, unknown>).map(([key, score]) => [
-      migratedKey(key),
-      score,
-    ]),
-  );
   const scores: Partial<Record<ScoreKey, number>> = {};
-  for (const key of SCORE_KEYS) {
-    const score = record[key];
-    if (isPercent(score)) {
-      scores[key] = score;
+  for (const [key, score] of Object.entries(value as Record<string, unknown>)) {
+    const config = configFromKey(key);
+    if (config !== null && isPercent(score)) {
+      scores[scoreKey(config)] = score;
     }
   }
   return scores;

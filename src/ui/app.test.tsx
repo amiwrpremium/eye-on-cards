@@ -72,9 +72,10 @@ describe('App', () => {
       fourColorSuits: true,
       round: {
         decks: 2,
-        speed: 'slow',
+        cardMs: 2500,
         firstQuestion: 8,
-        frequency: 'normal',
+        minGap: 3,
+        maxGap: 5,
         questionMix: 'counts',
       },
     });
@@ -117,9 +118,10 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Mixed' }));
     expect(services.preferences.loadSettings().round).toEqual({
       decks: 3,
-      speed: 'slow',
+      cardMs: 2500,
       firstQuestion: 16,
-      frequency: 'often',
+      minGap: 2,
+      maxGap: 3,
       questionMix: 'mixed',
     });
   });
@@ -167,7 +169,7 @@ describe('App', () => {
     await playPerfectRound(services);
     expect(location.hash).toBe('#/results');
     expect(screen.getByText('New best!')).toBeDefined();
-    expect(services.preferences.loadBestScores()).toEqual({ '1-normal-8-normal-counts': 100 });
+    expect(services.preferences.loadBestScores()).toEqual({ '1-1500-8-3-5-counts': 100 });
 
     const back = spyOn(history, 'back').mockImplementation(() => {
       history.replaceState({ depth: 0 }, '', '#/');
@@ -193,10 +195,7 @@ describe('App', () => {
 
   test('keeps an earlier best that this round only equals', async () => {
     const services = createTestServices(SEED);
-    services.store.set(
-      STORAGE_KEYS.bestScores,
-      JSON.stringify({ '1-normal-8-normal-counts': 100 }),
-    );
+    services.store.set(STORAGE_KEYS.bestScores, JSON.stringify({ '1-1500-8-3-5-counts': 100 }));
     renderApp(services);
     fireEvent.click(screen.getByRole('button', { name: 'Start round' }));
     await playPerfectRound(services);
@@ -357,7 +356,7 @@ describe('App', () => {
 
   test('resets best scores from Settings', () => {
     const services = createTestServices(SEED);
-    services.preferences.saveBestScores({ '1-normal-8-normal-counts': 80 });
+    services.preferences.saveBestScores({ '1-1500-8-3-5-counts': 80 });
     renderApp(services);
     expect(screen.getByText('80%')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));

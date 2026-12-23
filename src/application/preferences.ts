@@ -5,12 +5,17 @@ import type { KeyValueStore } from './ports.ts';
 /** Storage keys carry a version so a future format can migrate old data. */
 export const STORAGE_KEYS = {
   settings: 'eye-on-cards:settings:v1',
-  bestScores: 'eye-on-cards:best-scores:v3',
+  bestScores: 'eye-on-cards:best-scores:v4',
   /**
-   * Older scores, newest first, read until new ones are saved: version 2 kept
-   * no question types, version 1 only decks and speed.
+   * Older best scores, never read: they were measured against answers of 0 to
+   * 4 whatever the decks, so they can't be compared with today's. Removed the
+   * next time scores are saved or cleared.
    */
-  legacyBestScores: ['eye-on-cards:best-scores:v2', 'eye-on-cards:best-scores:v1'],
+  retiredBestScores: [
+    'eye-on-cards:best-scores:v3',
+    'eye-on-cards:best-scores:v2',
+    'eye-on-cards:best-scores:v1',
+  ],
 } as const;
 
 /** Saved settings and best scores. Everything stays on the device. */
@@ -34,24 +39,26 @@ function readJson(store: KeyValueStore, key: string): unknown {
   }
 }
 
+function removeRetiredScores(store: KeyValueStore): void {
+  for (const key of STORAGE_KEYS.retiredBestScores) {
+    store.remove(key);
+  }
+}
+
 export function createPreferencesRepository(store: KeyValueStore): PreferencesRepository {
   return {
     loadSettings: () => parseSettings(readJson(store, STORAGE_KEYS.settings)),
     saveSettings: (settings) => {
       store.set(STORAGE_KEYS.settings, JSON.stringify(settings));
     },
-    loadBestScores: () => {
-      const keys = [STORAGE_KEYS.bestScores, ...STORAGE_KEYS.legacyBestScores];
-      const saved = keys.map((key) => readJson(store, key)).find((value) => value !== null);
-      return parseBestScores(saved);
-    },
+    loadBestScores: () => parseBestScores(readJson(store, STORAGE_KEYS.bestScores)),
     saveBestScores: (scores) => {
       store.set(STORAGE_KEYS.bestScores, JSON.stringify(scores));
+      removeRetiredScores(store);
     },
     clearBestScores: () => {
-      for (const key of [STORAGE_KEYS.bestScores, ...STORAGE_KEYS.legacyBestScores]) {
-        store.remove(key);
-      }
+      store.remove(STORAGE_KEYS.bestScores);
+      removeRetiredScores(store);
     },
   };
 }

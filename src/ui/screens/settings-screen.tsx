@@ -74,14 +74,6 @@ const SPEED_SEGMENTS = SPEED_OPTIONS.map((speed) => ({
   label: speedSeconds(CARD_DISPLAY_MS[speed]),
   accessibleName: `${speedName(speed)}, ${speedHint(CARD_DISPLAY_MS[speed])}`,
 }));
-/**
- * The speed slider runs like the buttons, slow on the left and fast on the
- * right, so its value is the card time turned around.
- */
-function speedSliderValue(cardMs: number): number {
-  return CARD_MS_RANGE.min + CARD_MS_RANGE.max - cardMs;
-}
-
 /** "Normal" for a speed button's time, or the exact time when the slider set it. */
 function speedHintFor(cardMs: number): string {
   return speedFor(cardMs) === null ? speedHint(cardMs) : speedLabel(cardMs);
@@ -105,7 +97,7 @@ const HELP = {
   decks:
     'How many 52-card decks are shuffled together. A card can be played once per deck, so the answers go from 0 up to the number of decks. Pick one, or slide up to 8, a full casino shoe.',
   speed:
-    'How long each card stays on screen before the next one replaces it. The shorter, the harder. Pick a speed, or slide to any time from 10 seconds down to 0.3.',
+    'How long each card stays on screen before the next one replaces it. The shorter, the harder. Pick a speed, or slide to any time from 0.3 seconds to 10.',
   firstQuestion:
     'How many cards are dealt before the first question. Much earlier, almost every answer would be 0. Pick one, or slide to any number from 3 to 30.',
   frequency:
@@ -241,11 +233,11 @@ export function SettingsScreen({
                   min={CARD_MS_RANGE.min}
                   max={CARD_MS_RANGE.max}
                   step={CARD_MS_RANGE.step}
-                  value={speedSliderValue(round.cardMs)}
-                  valueText={(value) => speedHint(speedSliderValue(value))}
-                  ends={[speedSeconds(CARD_MS_RANGE.max), speedSeconds(CARD_MS_RANGE.min)]}
-                  onChange={(value) => {
-                    updateRound({ cardMs: speedSliderValue(value) });
+                  value={round.cardMs}
+                  valueText={speedHint}
+                  ends={[speedSeconds(CARD_MS_RANGE.min), speedSeconds(CARD_MS_RANGE.max)]}
+                  onChange={(cardMs) => {
+                    updateRound({ cardMs });
                   }}
                 />
               </SegmentedControl>

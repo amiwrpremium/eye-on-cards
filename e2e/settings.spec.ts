@@ -40,22 +40,22 @@ test.describe('Settings', () => {
 
   test('sets any card time with the speed slider and keeps it', async ({ page }) => {
     const speed = page.getByRole('group', { name: /^Speed/ });
-    // Right is faster, like the buttons: one step right of 1.5 s is 1.4 s.
+    // Times go up to the right, like every other slider: one step right of 1.5 s is 1.6 s.
     await speed.getByRole('slider', { name: 'Seconds per card' }).press('ArrowRight');
-    await expect(speed).toHaveAccessibleName('Speed · 1.4 s per card');
+    await expect(speed).toHaveAccessibleName('Speed · 1.6 s per card');
     await expect(speed.getByRole('radio', { checked: true })).toHaveCount(0);
     await page.reload();
-    await expect(speed).toHaveAccessibleName('Speed · 1.4 s per card');
+    await expect(speed).toHaveAccessibleName('Speed · 1.6 s per card');
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByRole('region', { name: 'Round rules' })).toContainText(
-      '1 deck · 1.4 s per card',
+      '1 deck · 1.6 s per card',
     );
     await expect(page.locator('.best-tile')).toContainText('—');
   });
 
-  test('slows a card down to 10 s at the left end of the speed slider', async ({ page }) => {
+  test('slows a card down to 10 s at the right end of the speed slider', async ({ page }) => {
     const speed = page.getByRole('group', { name: /^Speed/ });
-    await speed.getByRole('slider', { name: 'Seconds per card' }).press('Home');
+    await speed.getByRole('slider', { name: 'Seconds per card' }).press('End');
     await expect(speed).toHaveAccessibleName('Speed · 10 s per card');
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByRole('region', { name: 'Round rules' })).toContainText(

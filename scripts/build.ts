@@ -111,10 +111,8 @@ async function writeHead(themeScript: string): Promise<void> {
     '<link rel="preload" href="./assets/fonts/roboto-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>',
     `<script>${themeScript}</script>`,
   ].join('\n    ');
-  await Bun.write(
-    page,
-    html.replace(HEAD_MARKER, () => head),
-  );
+  // The bundler leaves indented blank lines where it took the script tag out.
+  await Bun.write(page, html.replace(HEAD_MARKER, () => head).replaceAll(/^[ \t]+$/gmu, ''));
 }
 
 async function listFiles(directory: string): Promise<string[]> {
@@ -148,9 +146,9 @@ async function writeHostFiles(): Promise<void> {
   await Bun.write(path.join(DIST, '.nojekyll'), '');
   await Bun.write(
     path.join(DIST, '404.html'),
-    `<!doctype html><html lang="en"><meta charset="utf-8"><title>Not found · Eye on Cards</title>` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1">` +
-      `<p>This page doesn't exist. <a href="${packageJson.homepage}">Open Eye on Cards</a>.</p></html>\n`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Not found · Eye on Cards</title>` +
+      `<meta name="viewport" content="width=device-width, initial-scale=1"></head>` +
+      `<body><p>This page doesn't exist. <a href="${packageJson.homepage}">Open Eye on Cards</a>.</p></body></html>\n`,
   );
 }
 

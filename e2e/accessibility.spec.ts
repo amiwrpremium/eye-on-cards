@@ -125,6 +125,8 @@ for (const scheme of ['light', 'dark'] as const) {
     });
 
     test('Question and feedback', async ({ page }) => {
+      // Two scans that tick the paused clock a millisecond at a time: slow on a busy machine.
+      test.slow();
       await openHome(page, { clock: true });
       await startRound(page);
       await page.clock.runFor(TIMING.firstQuestion);
@@ -137,6 +139,8 @@ for (const scheme of ['light', 'dark'] as const) {
     });
 
     test('Which-card question and feedback', async ({ page }) => {
+      // Two scans that tick the paused clock a millisecond at a time: slow on a busy machine.
+      test.slow();
       await openHome(page, { clock: true });
       await chooseRound(page, 2, 'Normal', 'Mixed');
       await startRound(page);

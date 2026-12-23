@@ -14,6 +14,9 @@ import packageJson from '../package.json' with { type: 'json' };
 import { copyFonts } from './copy-fonts.ts';
 import { DEV_FONTS, DIST, PUBLIC, SRC } from './paths.ts';
 
+/** Where the 404 page sends people: the GitHub Pages site, or the site root in the Docker image. */
+const SITE_URL = process.env['SITE_URL'] ?? packageJson.homepage;
+
 const HEAD_MARKER =
   '<!-- build:head (the production build adds the manifest, icons, theme script and CSP here) -->';
 
@@ -148,7 +151,7 @@ async function writeHostFiles(): Promise<void> {
     path.join(DIST, '404.html'),
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Not found · Eye on Cards</title>` +
       `<meta name="viewport" content="width=device-width, initial-scale=1"></head>` +
-      `<body><p>This page doesn't exist. <a href="${packageJson.homepage}">Open Eye on Cards</a>.</p></body></html>\n`,
+      `<body><p>This page doesn't exist. <a href="${SITE_URL}">Open Eye on Cards</a>.</p></body></html>\n`,
   );
 }
 

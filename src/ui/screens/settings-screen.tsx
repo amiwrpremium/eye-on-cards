@@ -102,7 +102,7 @@ const HELP = {
   decks:
     'How many 52-card decks are shuffled together. A card can be played once per deck, so the answers go from 0 up to the number of decks.',
   speed:
-    'How long each card stays on screen before the next one replaces it. The shorter, the harder. Pick a speed, or slide to any time from 5 seconds down to 0.3.',
+    'How long each card stays on screen before the next one replaces it. The shorter, the harder. Pick a speed, or slide to any time from 10 seconds down to 0.3.',
   firstQuestion:
     'How many cards are dealt before the first question. Much earlier, almost every answer would be 0. Pick one, or slide to any number from 3 to 30.',
   frequency:

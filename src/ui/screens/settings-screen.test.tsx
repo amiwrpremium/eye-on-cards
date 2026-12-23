@@ -74,10 +74,12 @@ describe('SettingsScreen', () => {
 
   test('sets any card time with the speed slider, slow on the left', () => {
     const props = renderSettings();
-    const slider = within(
-      screen.getByRole('group', { name: /^Speed/ }),
-    ).getByRole<HTMLInputElement>('slider', { name: 'Seconds per card' });
+    const group = screen.getByRole('group', { name: /^Speed/ });
+    const slider = within(group).getByRole<HTMLInputElement>('slider', {
+      name: 'Seconds per card',
+    });
     expect(slider.getAttribute('aria-valuetext')).toBe('1.5 s per card');
+    expect(group.querySelector('.slider__ends')?.textContent).toBe('10 s0.3 s');
     // The far right is the fastest time, the far left the slowest.
     fireEvent.input(slider, { target: { value: slider.max } });
     expect(props.onChange).toHaveBeenLastCalledWith({
@@ -87,7 +89,7 @@ describe('SettingsScreen', () => {
     fireEvent.input(slider, { target: { value: slider.min } });
     expect(props.onChange).toHaveBeenLastCalledWith({
       ...DEFAULT_SETTINGS,
-      round: { ...DEFAULT_SETTINGS.round, cardMs: 5000 },
+      round: { ...DEFAULT_SETTINGS.round, cardMs: 10_000 },
     });
   });
 

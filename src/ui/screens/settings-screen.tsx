@@ -17,6 +17,7 @@ import { SegmentedControl } from '../components/segmented-control.tsx';
 import { ToggleRow } from '../components/toggle-row.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
 import { frequencyHint, frequencyLabel, speedHint, speedLabel } from '../format.ts';
+import { DISCLAIMER } from '../disclaimer.ts';
 import { useDocumentTitle, useFocusOnMount } from '../hooks.ts';
 
 /** What the App section can offer on this device. */
@@ -284,6 +285,13 @@ export function SettingsScreen({
               <span class="muted">Version {version} · Works offline</span>
             </div>
           </div>
+        </section>
+
+        <section class="settings__section" aria-labelledby="about-title">
+          <h2 class="settings__title" id="about-title">
+            About
+          </h2>
+          <p class="tile settings__about">{DISCLAIMER}</p>
         </section>
       </main>
 

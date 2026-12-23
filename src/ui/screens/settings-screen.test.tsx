@@ -119,6 +119,13 @@ describe('SettingsScreen', () => {
     expect(screen.queryByText(/Install/)).toBeNull();
   });
 
+  test('shows the disclaimer', () => {
+    renderSettings();
+    expect(screen.getByRole('region', { name: 'About' }).textContent).toContain(
+      'not gambling advice',
+    );
+  });
+
   test('goes back', () => {
     const props = renderSettings();
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));

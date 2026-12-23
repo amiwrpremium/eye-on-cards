@@ -17,6 +17,7 @@ describe('HowToScreen', () => {
       'Stay in the app',
     ]);
     expect(screen.getByText(/You have 5 seconds/)).toBeDefined();
+    expect(screen.getByText(/not gambling advice/)).toBeDefined();
   });
 
   test('goes back with the back button or Got it', () => {

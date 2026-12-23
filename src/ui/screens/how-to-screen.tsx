@@ -5,6 +5,7 @@ import { ANSWER_TIME_MS } from '../../domain/rules.ts';
 import { PlayingCard } from '../components/playing-card.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
 import { formatDuration } from '../format.ts';
+import { DISCLAIMER } from '../disclaimer.ts';
 import { useDocumentTitle, useFocusOnMount } from '../hooks.ts';
 
 interface HowToScreenProps {
@@ -93,6 +94,8 @@ export function HowToScreen({ onBack }: HowToScreenProps): JSX.Element {
             count how many of each card you have seen.
           </p>
         </aside>
+
+        <p class="how-to__disclaimer">{DISCLAIMER}</p>
 
         <button
           type="button"

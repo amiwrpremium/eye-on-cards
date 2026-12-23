@@ -21,21 +21,21 @@
   },
   "packageRules": [
     {
-      "description": "Let small updates of tools merge themselves once CI passes.",
-      "matchDepTypes": ["devDependencies"],
-      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "description": "Merge minor, patch, pin and digest updates by themselves once checks pass.",
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
       "automerge": true
     },
     {
-      "description": "Keep GitHub Actions pinned to commits and update them together; review majors by hand.",
+      "description": "Major updates wait for a person.",
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "addLabels": ["major"]
+    },
+    {
+      "description": "Keep GitHub Actions pinned to commits and update them together.",
       "matchManagers": ["github-actions"],
       "groupName": "GitHub Actions",
       "automerge": true
-    },
-    {
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["major"],
-      "automerge": false
     },
     {
       "description": "Update the linting stack in one pull request.",
@@ -58,5 +58,12 @@
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
     }
-  ]
+  ],
+  "platformAutomerge": true,
+  "automergeType": "pr",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true,
+    "schedule": ["before 6am on monday"]
+  }
 }

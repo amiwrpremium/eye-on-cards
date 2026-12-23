@@ -1,0 +1,15 @@
+# Settings for typos (https://github.com/crate-ci/typos), the second spelling check
+# beside cspell: it catches common misspellings in code, names and docs.
+
+[files]
+extend-exclude = [
+  # Generated or third-party text.
+  "bun.lock",
+  "CHANGELOG.md",
+  # cspell's own word list.
+  "project-words.txt",
+]
+
+[default.extend-identifiers]
+# "PNGs" is plural, not "PN" + "Gs".
+PNGs = "PNGs"

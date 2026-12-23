@@ -16,6 +16,8 @@ interface SegmentedControlProps<T extends string | number> {
   readonly hint?: string;
   /** What the setting does, behind an info button at the end of the legend's line. */
   readonly help?: ComponentChildren;
+  /** More controls for the same setting under the choices, such as a slider. */
+  readonly children?: ComponentChildren;
   readonly name: string;
   readonly options: readonly SegmentOption<T>[];
   /** The chosen option, or null when the setting has a value none of the options give. */
@@ -32,6 +34,7 @@ export function SegmentedControl<T extends string | number>({
   options,
   value,
   onChange,
+  children,
 }: SegmentedControlProps<T>): JSX.Element {
   const group = (
     <fieldset class="segmented">
@@ -63,6 +66,7 @@ export function SegmentedControl<T extends string | number>({
           );
         })}
       </div>
+      {children}
     </fieldset>
   );
   if (help === undefined) {

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/preact';
+import { fireEvent, render, screen, within } from '@testing-library/preact';
 import { describe, expect, mock, test } from 'bun:test';
 
 import { SegmentedControl } from './segmented-control.tsx';
@@ -82,6 +82,27 @@ describe('SegmentedControl', () => {
     expect(screen.getByRole('group', { name: 'Decks' })).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'About Decks' }));
     expect(screen.getByText('How many decks are shuffled together.')).toBeDefined();
+  });
+
+  test('shows more controls for the setting inside its group, and selects nothing for a value no option gives', () => {
+    render(
+      <SegmentedControl
+        legend="Decks"
+        name="decks"
+        options={options}
+        value={null}
+        onChange={mock()}
+      >
+        <button type="button">More</button>
+      </SegmentedControl>,
+    );
+    const group = screen.getByRole('group', { name: 'Decks' });
+    expect(within(group).getByRole('button', { name: 'More' })).toBeDefined();
+    expect(
+      within(group)
+        .getAllByRole<HTMLInputElement>('radio')
+        .some((radio) => radio.checked),
+    ).toBe(false);
   });
 
   test('has no info button without help', () => {

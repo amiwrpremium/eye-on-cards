@@ -59,6 +59,19 @@ describe('SettingsScreen', () => {
     expect(screen.getByRole('group', { name: 'Question types · how many times' })).toBeDefined();
   });
 
+  test.each([
+    ['Decks', /decks are shuffled together/],
+    ['Speed', /each card stays on screen/],
+    ['First question after', /before the first question/],
+    ['Questions', /between one question and the next/],
+    ['Question types', /played the most/],
+    ['Theme', /follows your device/],
+  ])('explains %s behind an info button', (topic, text) => {
+    renderSettings();
+    fireEvent.click(screen.getByRole('button', { name: `About ${topic}` }));
+    expect(screen.getByText(text)).toBeDefined();
+  });
+
   test('changes the theme', () => {
     const props = renderSettings();
     fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
@@ -89,7 +102,7 @@ describe('SettingsScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
     expect(props.onResetScores).toHaveBeenCalledTimes(1);
     expect(dialog.open).toBe(false);
-    expect(screen.getByRole('status').textContent).toBe('Best scores cleared');
+    expect(screen.getByText('Best scores cleared').getAttribute('role')).toBe('status');
   });
 
   test('closes the reset dialog with Escape', () => {

@@ -74,6 +74,21 @@ const QUESTION_MIX_SEGMENTS = QUESTION_MIX_OPTIONS.map((mix) => ({
   label: questionMixLabel(mix),
 }));
 
+/** What each setting does, behind its info button. */
+const HELP = {
+  decks:
+    'How many 52-card decks are shuffled together. With more decks, each card can be played more than once, so there is more to keep track of.',
+  speed:
+    'How long each card stays on screen before the next one replaces it. The shorter, the harder.',
+  firstQuestion:
+    'How many cards are dealt before the first question. Much earlier, almost every answer would be 0.',
+  frequency:
+    "How many cards are dealt between one question and the next. Each gap is picked at random in this range, so you can't tell when the next question is coming.",
+  questionMix:
+    "Counts asks how many times a card has been played. Mixed also shows four cards and asks which was played the most, or which hasn't been played yet.",
+  theme: 'Light or dark. System follows your device, and changes when it does.',
+} as const;
+
 const PREVIEW_CARDS: readonly Card[] = [
   { rank: 'A', suit: 'spades' },
   { rank: 'A', suit: 'hearts' },
@@ -162,6 +177,7 @@ export function SettingsScreen({
             <div class="settings__padded settings__stack">
               <SegmentedControl
                 legend="Decks"
+                help={HELP.decks}
                 name="decks"
                 options={DECK_SEGMENTS}
                 value={round.decks}
@@ -172,6 +188,7 @@ export function SettingsScreen({
               <SegmentedControl
                 legend="Speed"
                 hint={speedLabel(round.speed)}
+                help={HELP.speed}
                 name="speed"
                 options={SPEED_SEGMENTS}
                 value={round.speed}
@@ -182,6 +199,7 @@ export function SettingsScreen({
               <SegmentedControl
                 legend="First question after"
                 hint={`${round.firstQuestion} cards`}
+                help={HELP.firstQuestion}
                 name="first-question"
                 options={FIRST_QUESTION_SEGMENTS}
                 value={round.firstQuestion}
@@ -192,6 +210,7 @@ export function SettingsScreen({
               <SegmentedControl
                 legend="Questions"
                 hint={frequencyHint(round.frequency)}
+                help={HELP.frequency}
                 name="frequency"
                 options={FREQUENCY_SEGMENTS}
                 value={round.frequency}
@@ -202,6 +221,7 @@ export function SettingsScreen({
               <SegmentedControl
                 legend="Question types"
                 hint={questionMixHint(round.questionMix)}
+                help={HELP.questionMix}
                 name="question-mix"
                 options={QUESTION_MIX_SEGMENTS}
                 value={round.questionMix}
@@ -224,6 +244,7 @@ export function SettingsScreen({
             <div class="settings__padded">
               <SegmentedControl
                 legend="Theme"
+                help={HELP.theme}
                 name="theme"
                 options={THEME_SEGMENTS}
                 value={settings.theme}

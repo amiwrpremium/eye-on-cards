@@ -1,6 +1,7 @@
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 
 import { Icon } from './icon.tsx';
+import { Toggletip } from './toggletip.tsx';
 
 export interface SegmentOption<T extends string | number> {
   readonly value: T;
@@ -13,6 +14,8 @@ interface SegmentedControlProps<T extends string | number> {
   readonly legend: string;
   /** Extra text after the legend, such as "1.5 s per card". */
   readonly hint?: string;
+  /** What the setting does, behind an info button at the end of the legend's line. */
+  readonly help?: ComponentChildren;
   readonly name: string;
   readonly options: readonly SegmentOption<T>[];
   readonly value: T;
@@ -23,12 +26,13 @@ interface SegmentedControlProps<T extends string | number> {
 export function SegmentedControl<T extends string | number>({
   legend,
   hint,
+  help,
   name,
   options,
   value,
   onChange,
 }: SegmentedControlProps<T>): JSX.Element {
-  return (
+  const group = (
     <fieldset class="segmented">
       <legend class="segmented__legend">
         {legend}
@@ -59,5 +63,19 @@ export function SegmentedControl<T extends string | number>({
         })}
       </div>
     </fieldset>
+  );
+  if (help === undefined) {
+    return group;
+  }
+  // Outside the fieldset, so the button isn't part of the group's name, and
+  // placed against the wrapper, since a fieldset's box starts below its
+  // legend. First, so it comes before the choices with the keyboard too.
+  return (
+    <div class="segmented-setting">
+      <Toggletip topic={legend} class="segmented-setting__help">
+        {help}
+      </Toggletip>
+      {group}
+    </div>
   );
 }

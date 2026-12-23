@@ -146,6 +146,18 @@
 
 /* Segmented control */
 
+.segmented-setting {
+  position: relative;
+}
+
+/* The info button sits at the end of the legend's line. */
+.segmented-setting__help {
+  position: absolute;
+  z-index: 1;
+  top: -10px;
+  right: -8px;
+}
+
 .segmented__legend {
   margin-bottom: var(--space-2);
   color: var(--color-text-muted);

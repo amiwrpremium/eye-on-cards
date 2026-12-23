@@ -67,4 +67,33 @@ describe('SegmentedControl', () => {
     expect(screen.getByRole('radio', { name: 'Normal, 1.5 s per card' })).toBeDefined();
     expect(screen.getByText('1.5 s')).toBeDefined();
   });
+
+  test('explains the setting behind an info button, outside the group name', () => {
+    render(
+      <SegmentedControl
+        legend="Decks"
+        help="How many decks are shuffled together."
+        name="decks"
+        options={options}
+        value={1}
+        onChange={mock()}
+      />,
+    );
+    expect(screen.getByRole('group', { name: 'Decks' })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'About Decks' }));
+    expect(screen.getByText('How many decks are shuffled together.')).toBeDefined();
+  });
+
+  test('has no info button without help', () => {
+    render(
+      <SegmentedControl
+        legend="Decks"
+        name="decks"
+        options={options}
+        value={1}
+        onChange={mock()}
+      />,
+    );
+    expect(screen.queryByRole('button')).toBeNull();
+  });
 });

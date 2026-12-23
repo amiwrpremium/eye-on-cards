@@ -2,11 +2,19 @@
 # Each target runs a script from package.json, so `bun run <script>` works too.
 
 BUN ?= bun
-OUTPUT := dist coverage playwright-report test-results blob-report .lighthouseci
+OUTPUT := dist coverage junit.xml reports .stryker-tmp playwright-report test-results blob-report .lighthouseci
 
 .DEFAULT_GOAL := help
 
 ## Setup
+
+.PHONY: bootstrap
+bootstrap: ## Install the latest bun, lefthook, gh and security tools for this OS, then everything else
+	bash scripts/bootstrap.sh
+
+.PHONY: bootstrap-dry-run
+bootstrap-dry-run: ## Show what bootstrap would install, without changing anything
+	DRY_RUN=1 bash scripts/bootstrap.sh
 
 .PHONY: install
 install: ## Install dependencies and the git hooks
@@ -18,6 +26,16 @@ browsers: ## Download the browsers the browser tests use
 
 .PHONY: setup
 setup: install browsers ## First-time setup: dependencies, git hooks and test browsers
+
+## GitHub
+
+.PHONY: github
+github: ## Apply repository settings, branch and tag rules, Pages and labels with gh api
+	$(BUN) run github
+
+.PHONY: github-dry-run
+github-dry-run: ## Show the gh api calls make github would make
+	DRY_RUN=1 $(BUN) run github
 
 ## Develop
 
@@ -59,6 +77,10 @@ e2e: ## Run the browser tests in all five browser setups
 e2e-ui: ## Open the browser tests in Playwright's interactive UI
 	$(BUN) run test:e2e:ui
 
+.PHONY: mutation
+mutation: ## Mutation-test the game rules and round logic with Stryker
+	$(BUN) run test:mutation
+
 .PHONY: lighthouse
 lighthouse: build ## Audit the production build with Lighthouse (needs Chrome)
 	$(BUN)x @lhci/cli@0.18.0 autorun --config=./lighthouserc.json
@@ -66,7 +88,7 @@ lighthouse: build ## Audit the production build with Lighthouse (needs Chrome)
 ## Check
 
 .PHONY: lint
-lint: lint-js lint-css lint-md spelling editorconfig unused ## Run every linter
+lint: lint-js lint-css lint-md lint-shell spelling editorconfig unused types licenses ## Run every linter
 
 .PHONY: lint-js
 lint-js: ## Lint TypeScript and JavaScript with ESLint
@@ -84,6 +106,10 @@ lint-css: ## Lint CSS with Stylelint
 lint-md: ## Lint Markdown
 	$(BUN) run lint:md
 
+.PHONY: lint-shell
+lint-shell: ## Lint shell scripts with ShellCheck
+	$(BUN) run lint:shell
+
 .PHONY: spelling
 spelling: ## Check spelling
 	$(BUN) run lint:spelling
@@ -95,6 +121,14 @@ editorconfig: ## Check every file against .editorconfig
 .PHONY: unused
 unused: ## Find unused files, exports and dependencies
 	$(BUN) run lint:unused
+
+.PHONY: types
+types: ## Require every value outside tests to have a real type (no any)
+	$(BUN) run lint:types
+
+.PHONY: licenses
+licenses: ## Allow only permissive licenses in shipped dependencies, and no GPL anywhere
+	$(BUN) run lint:licenses
 
 .PHONY: format
 format: ## Format every file with Prettier
@@ -131,5 +165,5 @@ clean: ## Delete build and test output
 help: ## List every command
 	@awk 'BEGIN { FS = ":.*## " } \
 		/^## / { printf "\n%s\n", substr($$0, 4) } \
-		/^[a-z0-9-]+:.*## / { printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+		/^[a-z0-9-]+:.*## / { printf "  \033[36m%-19s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 	@echo

@@ -2,7 +2,7 @@
 
 Drawn from the production build at phone size (390 × 844) and desktop size (1280 × 800) by
 `make screenshots`. The shuffle is fixed, so running it again only changes images whose screens
-changed. The [README](../../README.md#screenshots) shows them as a gallery.
+changed. The [README](../../README.md#screenshots) links here.
 
 ## Phone, light theme
 

@@ -62,35 +62,9 @@ Every few cards the app shows a card and asks how many times it has been played 
 
 ## Screenshots
 
-Each screen links to the part of the docs that explains it. All screenshots, with notes, are
-listed in [docs/screenshots](docs/screenshots/README.md).
-
-<table>
-  <tr>
-    <td align="center"><a href="docs/game-rules.md#round-rules"><img src="docs/screenshots/phone/light/home.png" width="200" alt="Home: the round rules, best score and Start round"></a><br><a href="docs/game-rules.md#round-rules">Home and round rules</a></td>
-    <td align="center"><a href="docs/game-rules.md#how-a-round-works"><img src="docs/screenshots/phone/light/shuffle.png" width="200" alt="The decks being shuffled before the first card"></a><br><a href="docs/game-rules.md#how-a-round-works">Shuffle</a></td>
-    <td align="center"><a href="docs/game-rules.md#how-a-round-works"><img src="docs/screenshots/phone/light/dealing.png" width="200" alt="A card being dealt"></a><br><a href="docs/game-rules.md#how-a-round-works">Dealing</a></td>
-    <td align="center"><a href="docs/game-rules.md#choosing-the-question"><img src="docs/screenshots/phone/light/question.png" width="200" alt="A question with answers 0 to 4 and a 5 second timer"></a><br><a href="docs/game-rules.md#choosing-the-question">Question</a></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="docs/game-rules.md#answering-and-scoring"><img src="docs/screenshots/phone/light/feedback.png" width="200" alt="A right answer"></a><br><a href="docs/game-rules.md#answering-and-scoring">Right answer</a></td>
-    <td align="center"><a href="docs/game-rules.md#answering-and-scoring"><img src="docs/screenshots/phone/dark/feedback.png" width="200" alt="A wrong answer in the dark theme"></a><br><a href="docs/game-rules.md#answering-and-scoring">Wrong answer (dark)</a></td>
-    <td align="center"><a href="docs/game-rules.md#answering-and-scoring"><img src="docs/screenshots/phone/light/results.png" width="200" alt="Results: score, mistakes and every card in order"></a><br><a href="docs/game-rules.md#answering-and-scoring">Results</a></td>
-    <td align="center"><a href="docs/game-rules.md#fair-play"><img src="docs/screenshots/phone/light/round-stopped.png" width="200" alt="Round stopped after leaving the app"></a><br><a href="docs/game-rules.md#fair-play">Round stopped</a></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="docs/game-rules.md#round-rules"><img src="docs/screenshots/phone/light/settings.png" width="200" alt="Settings: round rules, appearance, feedback and data"></a><br><a href="docs/game-rules.md#round-rules">Settings</a></td>
-    <td align="center"><a href="docs/architecture.md#layers"><img src="docs/screenshots/phone/dark/settings.png" width="200" alt="Settings in the dark theme with four-color suits"></a><br><a href="docs/architecture.md#layers">Settings (dark)</a></td>
-    <td align="center"><a href="docs/game-rules.md#how-a-round-works"><img src="docs/screenshots/phone/light/how-to-play.png" width="200" alt="How to play, in three steps"></a><br><a href="docs/game-rules.md#how-a-round-works">How to play</a></td>
-    <td align="center"><img src="docs/screenshots/phone/dark/home.png" width="200" alt="Home in the dark theme"><br>Home (dark)</td>
-  </tr>
-</table>
-
-<p align="center">
-  <a href="docs/game-rules.md#choosing-the-question"><img src="docs/screenshots/desktop/question.png" width="820" alt="A question on a wide screen, with keyboard shortcuts"></a>
-</p>
-
-Screenshots come from the production build with a fixed shuffle: `make screenshots`.
+Screenshots of every screen, at phone and desktop size in both themes, are in
+[docs/screenshots](docs/screenshots/README.md), each with a note and a link to the rules it shows.
+`make screenshots` redraws them from the production build.
 
 ## How a round works
 

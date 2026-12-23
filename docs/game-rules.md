@@ -27,16 +27,18 @@ numbers live in [`src/domain/rules.ts`](../src/domain/rules.ts).
 All five are in **Settings → Round**; Home shows a summary with a Change button. Each has an info
 button that explains it. Best scores are kept separately for every exact combination.
 
-| Rule                 | Buttons                                                              | Slider                               | Default |
-| -------------------- | -------------------------------------------------------------------- | ------------------------------------ | ------- |
-| Decks                | 1, 2, 3, 4                                                           |                                      | 1       |
-| Speed                | Very slow 4 s, Slow 2.5 s, Normal 1.5 s, Fast 0.8 s, Very fast 0.5 s | 5 s down to 0.3 s, in steps of 0.1 s | Normal  |
-| First question after | 4, 8, 12 or 16 cards                                                 | 3 to 30 cards                        | 8       |
-| Questions            | Often (every 2–3 cards), Normal (3–5), Rarely (5–8)                  | Two handles, anywhere from 1 to 10   | Normal  |
-| Question types       | Counts (how many times), Mixed (counts and which of four cards)      |                                      | Counts  |
+| Rule                 | Buttons                                                              | Slider                                | Default |
+| -------------------- | -------------------------------------------------------------------- | ------------------------------------- | ------- |
+| Decks                | 1, 2, 3, 4                                                           | 1 to 8 decks                          | 1       |
+| Speed                | Very slow 4 s, Slow 2.5 s, Normal 1.5 s, Fast 0.8 s, Very fast 0.5 s | 10 s down to 0.3 s, in steps of 0.1 s | Normal  |
+| First question after | 4, 8, 12 or 16 cards                                                 | 3 to 30 cards                         | 8       |
+| Questions            | Often (every 2–3 cards), Normal (3–5), Rarely (5–8)                  | Two handles, anywhere from 1 to 10    | Normal  |
+| Question types       | Counts (how many times), Mixed (counts and which of four cards)      |                                       | Counts  |
 
 The buttons are shortcuts; the sliders under them set any value, and then no button is chosen.
 
+- **Decks** go up to 8, a full casino shoe of 416 cards. Settings shows the round's number of
+  cards beside "Decks". Eight decks at Normal speed deal for about 12 minutes, before questions.
 - **Speed** is how long each card stays on screen. Settings shows the seconds on each button and
   the chosen speed's name beside "Speed", or the exact time for a custom one. The slider runs like
   the buttons: slow on the left, fast on the right. Every card is followed by a 0.25 s blank.
@@ -54,6 +56,10 @@ Roughly how many questions a round asks, with the first question after 8 cards:
 | 2     | 104   | 39    | 25     | 15     |
 | 3     | 156   | 60    | 38     | 23     |
 | 4     | 208   | 81    | 51     | 31     |
+| 5     | 260   | 101   | 64     | 39     |
+| 6     | 312   | 122   | 77     | 47     |
+| 7     | 364   | 143   | 90     | 55     |
+| 8     | 416   | 164   | 103    | 63     |
 
 <br clear="right">
 
@@ -66,9 +72,10 @@ Roughly how many questions a round asks, with the first question after 8 cards:
 - Then one every few cards, picked at random within the chosen range, so players can't tell when
   to pay attention.
 - Never about the last 2 cards dealt. Remembering those tests nothing.
-- A count question offers 0 up to the number of decks: 0 and 1 with one deck, 0 to 4 with four.
+- A count question offers 0 up to the number of decks: 0 and 1 with one deck, 0 to 8 with eight.
   A card can't be played more times than there are decks, so more buttons would only be noise. A
-  blind tap is right one time in decks + 1, and the skill score takes that out.
+  blind tap is right one time in decks + 1, and the skill score takes that out. Past five
+  answers, the buttons go on two rows, so they stay big enough to tap on a phone.
 - Right answers are spread evenly. At the start of a round, once the shoe is shuffled, the app
   plans every question's answer: questions with the fewest possible answers first, each taking
   the answer used least so far. One deck comes out within one of half and half; more decks come
@@ -96,6 +103,8 @@ With **Question types: Mixed**, about half the questions show four cards instead
 - Only planned where the cards dealt by then allow one. Early on, "not yet" needs three cards
   already played; late in a one-deck round, "most" needs three cards still unplayed. Where
   neither fits, the question asks for a count.
+- With many decks, every card has usually been dealt by the middle of the round, so "not yet"
+  runs out and "most" takes its place: with eight decks, about 4 in 10 ask "not yet".
 - None of the four is one of the last 2 cards dealt, the same as for counts.
 - After the answer, each card shows how many times it had been played.
 
@@ -109,8 +118,8 @@ With **Question types: Mixed**, about half the questions show four cards instead
 - Only the exact count, or the one right card, is right.
 - The score is right answers out of all questions, as a whole percentage.
 - Beside it, **skill** takes out luck: (score − chance) / (1 − chance), where chance is what
-  tapping at random would score on the same questions: for a count, 1 in 2 with one deck, 1 in 3
-  with two, 1 in 4 with three and 1 in 5 with four; 1 in 4 for a which-card question. A results line says what chance was for the round. 0% skill is no better
+  tapping at random would score on the same questions: for a count, 1 in decks + 1, so 1 in 2
+  with one deck, 1 in 5 with four and 1 in 9 with eight; 1 in 4 for a which-card question. A results line says what chance was for the round. 0% skill is no better
   than tapping at random, 100% is every answer right, and below 0 is worse than random.
 - Mistakes are split into "said too few", "said too many", "wrong card" (in mixed rounds) and "no
   answer".

@@ -62,7 +62,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/amiwrpremium/eye-on-cards/master)](https://github.com/amiwrpremium/eye-on-cards/commits/master)
 [![GitHub stars](https://img.shields.io/github/stars/amiwrpremium/eye-on-cards?style=social)](https://github.com/amiwrpremium/eye-on-cards/stargazers)
 
-Train your card memory. One to four decks are shuffled together and dealt one card at a time.
+Train your card memory. One to eight decks are shuffled together and dealt one card at a time.
 Every few cards the app shows a card and asks how many times it has been played so far, or shows
 four and asks which has been played the most, or not yet.
 
@@ -95,7 +95,7 @@ Screenshots of every screen, at phone and desktop size in both themes, are in
 ## How a round works
 
 1. All decks are shuffled into one pile, with a riffle on screen.
-2. Cards are dealt one by one, from 5 s down to 0.3 s each, with a short blank in between.
+2. Cards are dealt one by one, from 10 s down to 0.3 s each, with a short blank in between.
 3. After the first few cards, and then every few cards at random, a card appears with a dashed
    border.
 4. Say how many times it has been played, from 0 up to the number of decks, since a card can't

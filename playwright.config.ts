@@ -2,8 +2,13 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
 const isCi = process.env['CI'] !== undefined;
+/** A site that is already running, such as the Docker image: `E2E_BASE_URL=http://localhost:8080/`. */
+const runningSite = process.env['E2E_BASE_URL'];
 
-/** Browser tests run against the production build, served under the GitHub Pages path. */
+/**
+ * Browser tests run against the production build, served under the GitHub Pages
+ * path, or against E2E_BASE_URL when it is set.
+ */
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -14,7 +19,7 @@ export default defineConfig({
     ? [['github'], ['list'], ['html', { open: 'never' }]]
     : [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: `http://localhost:${PORT}/eye-on-cards/`,
+    baseURL: runningSite ?? `http://localhost:${PORT}/eye-on-cards/`,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -26,11 +31,13 @@ export default defineConfig({
     { name: 'mobile-chrome', use: { ...devices['Pixel 7'] } },
     { name: 'mobile-safari', use: { ...devices['iPhone 15'] } },
   ],
-  webServer: {
-    command: 'bun run build && bun scripts/preview.ts',
-    url: `http://localhost:${PORT}/eye-on-cards/`,
-    reuseExistingServer: !isCi,
-    timeout: 120_000,
-    env: { PORT: String(PORT) },
-  },
+  ...(runningSite === undefined && {
+    webServer: {
+      command: 'bun run build && bun scripts/preview.ts',
+      url: `http://localhost:${PORT}/eye-on-cards/`,
+      reuseExistingServer: !isCi,
+      timeout: 120_000,
+      env: { PORT: String(PORT) },
+    },
+  }),
 });

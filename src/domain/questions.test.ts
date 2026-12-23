@@ -51,6 +51,15 @@ function plannedRound(
   return { shoe, schedule, plan: planAnswers({ shoe, schedule, decks, questionMix }, random) };
 }
 
+/**
+ * How many seeded rounds a test plays for this many decks. A round asks about
+ * as many more questions as it has decks, so fewer rounds check the same
+ * number of questions, and the 8-deck tests stay as quick as the 1-deck ones.
+ */
+function seedsFor(decks: number, oneDeck: number): number {
+  return Math.ceil(oneDeck / decks);
+}
+
 function tally<T>(values: readonly T[]): Map<T, number> {
   const counts = new Map<T, number>();
   for (const value of values) {
@@ -162,7 +171,7 @@ describe('possibleWhichKinds', () => {
 
 describe('planAnswers', () => {
   test.each(DECK_COUNTS)('with %p decks plans one possible answer per question', (decks) => {
-    for (let seed = 0; seed < 40; seed += 1) {
+    for (let seed = 0; seed < seedsFor(decks, 40); seed += 1) {
       const { shoe, schedule, plan } = plannedRound(decks, seed);
       expect(plan).toHaveLength(schedule.length);
       for (const [index, position] of schedule.entries()) {
@@ -175,7 +184,7 @@ describe('planAnswers', () => {
   test.each(DECK_COUNTS)('with %p decks spreads right answers evenly', (decks) => {
     const totals = answerOptions(decks).map(() => 0);
     let questions = 0;
-    for (let seed = 0; seed < 400; seed += 1) {
+    for (let seed = 0; seed < seedsFor(decks, 400); seed += 1) {
       for (const { answer } of plannedRound(decks, seed).plan) {
         totals[answer] = totals[answer]! + 1;
         questions += 1;
@@ -210,7 +219,7 @@ describe('planAnswers', () => {
 
 describe('planAnswers in a mixed round', () => {
   test.each(DECK_COUNTS)('with %p decks plans only questions the cards allow', (decks) => {
-    for (let seed = 0; seed < 40; seed += 1) {
+    for (let seed = 0; seed < seedsFor(decks, 40); seed += 1) {
       const { shoe, schedule, plan } = plannedRound(decks, seed, 'mixed');
       for (const [index, position] of schedule.entries()) {
         const { kind, answer } = plan[index]!;
@@ -228,7 +237,7 @@ describe('planAnswers in a mixed round', () => {
   });
 
   test.each(DECK_COUNTS)('with %p decks asks counts and which-card questions evenly', (decks) => {
-    for (let seed = 0; seed < 100; seed += 1) {
+    for (let seed = 0; seed < seedsFor(decks, 100); seed += 1) {
       const { shoe, schedule, plan } = plannedRound(decks, seed, 'mixed');
       const counts = plan.filter(({ kind }) => kind === 'count').length;
       expect(Math.abs(counts * 2 - plan.length)).toBeLessThanOrEqual(1);
@@ -253,7 +262,7 @@ describe('planAnswers in a mixed round', () => {
 
   test('with 8 decks asks "unplayed" less, as every card gets played by mid-round', () => {
     const kinds: string[] = [];
-    for (let seed = 0; seed < 100; seed += 1) {
+    for (let seed = 0; seed < seedsFor(8, 100); seed += 1) {
       kinds.push(...plannedRound(8, seed, 'mixed').plan.map(({ kind }) => kind));
     }
     const totals = tally(kinds);
@@ -262,7 +271,7 @@ describe('planAnswers in a mixed round', () => {
   });
 
   test.each(DECK_COUNTS)('with %p decks puts the right card in every place evenly', (decks) => {
-    for (let seed = 0; seed < 100; seed += 1) {
+    for (let seed = 0; seed < seedsFor(decks, 100); seed += 1) {
       const places = plannedRound(decks, seed, 'mixed')
         .plan.filter(({ kind }) => kind !== 'count')
         .map(({ answer }) => answer);

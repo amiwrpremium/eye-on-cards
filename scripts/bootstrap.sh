@@ -39,6 +39,10 @@ BREW_TOOLS=(
   semgrep
   shellcheck
   trivy
+  typos-cli
+  lychee
+  oxipng
+  uv
 )
 
 install_with_brew() {
@@ -49,6 +53,12 @@ install_with_brew() {
     if [[ "${formula}" == */bun ]] && has bun && ! brew list --formula bun > /dev/null 2>&1; then
       log "Upgrading bun"
       run bun upgrade
+      continue
+    fi
+    # The same for uv, which its own installer may have put in ~/.local/bin.
+    if [[ "${formula}" == uv ]] && has uv && ! brew list --formula uv > /dev/null 2>&1; then
+      log "Upgrading uv"
+      run uv self update
       continue
     fi
     if brew list --formula "${formula##*/}" > /dev/null 2>&1; then
@@ -85,10 +95,14 @@ install_release_binary() {
   run curl -fsSL -o "${temporary}/download" "${url}"
   case "${url}" in
     *.tar.gz | *.tgz) run tar -xzf "${temporary}/download" -C "${temporary}" ;;
+    *.tar.xz) run tar -xJf "${temporary}/download" -C "${temporary}" ;;
     *.zip) run unzip -q "${temporary}/download" -d "${temporary}" ;;
     *) run mv "${temporary}/download" "${temporary}/${name}" ;;
   esac
-  run install -m 0755 "${temporary}/${name}" "${BIN_DIR}/${name}"
+  # Some archives keep the program in a folder of their own.
+  local program
+  program="$(find "${temporary}" -type f -name "${name}" | head -n 1)"
+  run install -m 0755 "${program:-${temporary}/${name}}" "${BIN_DIR}/${name}"
   rm -rf "${temporary}"
 }
 
@@ -115,7 +129,10 @@ install_on_linux() {
   install_release_binary osv-scanner google/osv-scanner "osv-scanner_linux_${arch}$"
   install_release_binary trufflehog trufflesecurity/trufflehog "trufflehog_.*_linux_${arch}\\.tar\\.gz$"
   install_release_binary trivy aquasecurity/trivy "trivy_.*_Linux-(64bit|ARM64)\\.tar\\.gz$"
-  install_release_binary shellcheck koalaman/shellcheck "shellcheck-v.*\\.linux\\.$(uname -m)\\.tar\\.xz$"
+  install_release_binary shellcheck koalaman/shellcheck "shellcheck-v.*\\.linux\\.$(uname -m)\\.tar\\.gz$"
+  install_release_binary typos crate-ci/typos "typos-v.*-${arch}-unknown-linux-musl\\.tar\\.gz$"
+  install_release_binary lychee lycheeverse/lychee "lychee-${arch}-unknown-linux-musl\\.tar\\.gz$"
+  install_release_binary oxipng oxipng/oxipng "oxipng-.*-${arch}-unknown-linux-musl\\.tar\\.gz$"
 
   # Python tools: uv keeps them isolated and up to date.
   if ! has uv; then
@@ -138,7 +155,7 @@ install_on_windows() {
   fi
   run scoop update
   local tool
-  for tool in bun lefthook gh gitleaks actionlint shellcheck trivy; do
+  for tool in bun lefthook gh gitleaks actionlint shellcheck trivy typos lychee oxipng; do
     log "Installing or upgrading ${tool}"
     run scoop install "${tool}" || run scoop update "${tool}"
   done

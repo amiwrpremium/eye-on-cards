@@ -12,7 +12,7 @@ changed. The [README](../../README.md#screenshots) links here.
 | [install-iphone.png](phone/light/install-iphone.png)           | Home on iPhone, with the Share menu steps to install       | [README](../../README.md#eye-on-cards)                          |
 | [shuffle.png](phone/light/shuffle.png)                         | The decks riffling together before the first card          | [How a round works](../game-rules.md#how-a-round-works)         |
 | [dealing.png](phone/light/dealing.png)                         | A card on screen, with its display timer                   | [How a round works](../game-rules.md#how-a-round-works)         |
-| [question.png](phone/light/question.png)                       | A question with answers 0 to 4 and the 5 second countdown  | [Choosing the question](../game-rules.md#choosing-the-question) |
+| [question.png](phone/light/question.png)                       | A question with answers 0 and 1 and the 5 second countdown | [Choosing the question](../game-rules.md#choosing-the-question) |
 | [feedback.png](phone/light/feedback.png)                       | A right answer                                             | [Answering and scoring](../game-rules.md#answering-and-scoring) |
 | [which-card.png](phone/light/which-card.png)                   | Four cards: which has been played the most?                | [Which-card questions](../game-rules.md#which-card-questions)   |
 | [which-card-feedback.png](phone/light/which-card-feedback.png) | The right card marked, with how many times each was played | [Which-card questions](../game-rules.md#which-card-questions)   |
@@ -34,4 +34,4 @@ changed. The [README](../../README.md#screenshots) links here.
 
 | Screenshot                           | What it shows                                                   | Explained in                                                    |
 | ------------------------------------ | --------------------------------------------------------------- | --------------------------------------------------------------- |
-| [question.png](desktop/question.png) | A question beside the card, with keyboard shortcuts 0–4 and Esc | [Choosing the question](../game-rules.md#choosing-the-question) |
+| [question.png](desktop/question.png) | A question beside the card, with keyboard shortcuts 0–1 and Esc | [Choosing the question](../game-rules.md#choosing-the-question) |

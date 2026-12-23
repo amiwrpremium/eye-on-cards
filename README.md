@@ -95,8 +95,8 @@ Screenshots of every screen, at phone and desktop size in both themes, are in
 2. Cards are dealt one by one: 2.5 s, 1.5 s or 0.8 s each, with a short blank in between.
 3. After the first few cards, and then every few cards at random, a card appears with a dashed
    border.
-4. Say how many times it has been played. Every question offers 0 to 4, whatever the decks, so
-   the buttons give nothing away. You have 5 seconds.
+4. Say how many times it has been played, from 0 up to the number of decks, since a card can't
+   come up more often than that. You have 5 seconds.
 5. With mixed questions, about half show four cards instead: pick the one played the most, or
    the one not played yet.
 6. At the end you see your score, a skill score with luck taken out, your mistakes and every card

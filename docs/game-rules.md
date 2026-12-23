@@ -50,15 +50,16 @@ a round asks, with the first question after 8 cards:
 
 ## Choosing the question
 
-<img src="screenshots/phone/light/question.png" width="180" align="right" alt="A question with answers 0 to 4">
+<img src="screenshots/phone/light/question.png" width="180" align="right" alt="A question with answers 0 and 1">
 
 - The first question comes after the chosen number of cards. Earlier, almost every answer would
   be 0.
 - Then one every few cards, picked at random within the chosen range, so players can't tell when
   to pay attention.
 - Never about the last 2 cards dealt. Remembering those tests nothing.
-- Every question offers the same answers, 0 to 4, whatever the decks. The buttons don't give the
-  deck count away, and a blind tap is right only one time in five.
+- A count question offers 0 up to the number of decks: 0 and 1 with one deck, 0 to 4 with four.
+  A card can't be played more times than there are decks, so more buttons would only be noise. A
+  blind tap is right one time in decks + 1, and the skill score takes that out.
 - Right answers are spread evenly. At the start of a round, once the shoe is shuffled, the app
   plans every question's answer: questions with the fewest possible answers first, each taking
   the answer used least so far. One deck comes out within one of half and half; more decks come
@@ -99,8 +100,8 @@ With **Question types: Mixed**, about half the questions show four cards instead
 - Only the exact count, or the one right card, is right.
 - The score is right answers out of all questions, as a whole percentage.
 - Beside it, **skill** takes out luck: (score − chance) / (1 − chance), where chance is what
-  tapping at random would score on the same questions, 1 in 5 for a count and 1 in 4 for a
-  which-card question. A results line says what chance was for the round. 0% skill is no better
+  tapping at random would score on the same questions: for a count, 1 in 2 with one deck, 1 in 3
+  with two, 1 in 4 with three and 1 in 5 with four; 1 in 4 for a which-card question. A results line says what chance was for the round. 0% skill is no better
   than tapping at random, 100% is every answer right, and below 0 is worse than random.
 - Mistakes are split into "said too few", "said too many", "wrong card" (in mixed rounds) and "no
   answer".
@@ -108,13 +109,14 @@ With **Question types: Mixed**, about half the questions show four cards instead
   scores saved before question types existed carry over as Counts.
 - Rounds that are stopped don't count.
 
-| Right answers | Questions              | Chance | Score | Skill |
-| ------------- | ---------------------- | ------ | ----- | ----- |
-| 12 of 12      | 12 counts              | 20%    | 100%  | 100%  |
-| 7 of 12       | 12 counts              | 20%    | 58%   | 48%   |
-| 3 of 12       | 12 counts              | 20%    | 25%   | 6%    |
-| 0 of 12       | 12 counts              | 20%    | 0%    | −25%  |
-| 7 of 12       | 6 counts, 6 which-card | 23%    | 58%   | 46%   |
+| Decks | Right answers | Questions              | Chance | Score | Skill |
+| ----- | ------------- | ---------------------- | ------ | ----- | ----- |
+| 1     | 12 of 12      | 12 counts              | 50%    | 100%  | 100%  |
+| 1     | 9 of 12       | 12 counts              | 50%    | 75%   | 50%   |
+| 1     | 6 of 12       | 12 counts              | 50%    | 50%   | 0%    |
+| 4     | 7 of 12       | 12 counts              | 20%    | 58%   | 48%   |
+| 4     | 0 of 12       | 12 counts              | 20%    | 0%    | −25%  |
+| 4     | 7 of 12       | 6 counts, 6 which-card | 23%    | 58%   | 46%   |
 
 <br clear="right">
 
@@ -130,7 +132,6 @@ With **Question types: Mixed**, about half the questions show four cards instead
 | Leaving the app or tab stops the round | Looking things up in another app mid-round           |
 | Reloading starts a new shuffle         | Restarting to get a better position mid-round        |
 | Every random draw is secure            | Predicting the rest of the shoe from the first cards |
-| Answers 0 to 4 whatever the decks      | Narrowing the answer down from the number of buttons |
 | Right answers spread evenly            | Scoring well by always tapping the same number       |
 | The right card's place spread evenly   | Scoring well by always tapping the same card place   |
 | Skill beside the score                 | Mistaking lucky taps for memory                      |

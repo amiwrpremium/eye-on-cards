@@ -81,17 +81,53 @@ function createNoise(context: AudioContextLike): AudioBuffer {
   return buffer;
 }
 
-function playFlick(context: AudioContextLike, noise: AudioBuffer): void {
+interface Burst {
+  /** Seconds from now. */
+  readonly delay: number;
+  /** Seconds of noise to play; the whole buffer when left out. */
+  readonly length?: number;
+  readonly frequency: number;
+  readonly volume: number;
+}
+
+function playBurst(context: AudioContextLike, noise: AudioBuffer, burst: Burst): void {
   const source = context.createBufferSource();
   source.buffer = noise;
   const filter = context.createBiquadFilter();
   filter.type = 'bandpass';
-  filter.frequency.value = 2400;
+  filter.frequency.value = burst.frequency;
   filter.Q.value = 0.9;
   const gain = context.createGain();
-  gain.gain.value = 0.35;
+  gain.gain.value = burst.volume;
   source.connect(filter).connect(gain).connect(context.destination);
-  source.start(context.currentTime);
+  const when = context.currentTime + burst.delay;
+  if (burst.length === undefined) {
+    source.start(when);
+  } else {
+    source.start(when, 0, burst.length);
+  }
+}
+
+/** One card sliding across felt. */
+const DEAL_BURST: Burst = { delay: 0, frequency: 2400, volume: 0.35 };
+
+export const RIFFLE_CLICKS = 28;
+
+/**
+ * Cards riffling together: quick clicks that speed up as the halves meet,
+ * then a softer, lower sweep as the deck is squared.
+ */
+export function riffleBursts(): readonly Burst[] {
+  const bursts: Burst[] = [];
+  let delay = 0;
+  for (let click = 0; click < RIFFLE_CLICKS; click += 1) {
+    // A little variation in loudness so it doesn't sound like a machine.
+    const accent = ((click * 7) % 5) / 4;
+    bursts.push({ delay, length: 0.012, frequency: 3200, volume: 0.12 + 0.08 * accent });
+    delay += 0.045 - (0.025 * click) / RIFFLE_CLICKS;
+  }
+  bursts.push({ delay: delay + 0.15, frequency: 1200, volume: 0.25 });
+  return bursts;
 }
 
 const CORRECT_TONES: readonly Tone[] = [
@@ -150,9 +186,16 @@ export class WebAudioSoundPlayer implements SoundPlayer {
     }
     try {
       switch (sound) {
+        case 'shuffle': {
+          this.#noise ??= createNoise(context);
+          for (const burst of riffleBursts()) {
+            playBurst(context, this.#noise, burst);
+          }
+          break;
+        }
         case 'deal': {
           this.#noise ??= createNoise(context);
-          playFlick(context, this.#noise);
+          playBurst(context, this.#noise, DEAL_BURST);
           break;
         }
         case 'correct': {

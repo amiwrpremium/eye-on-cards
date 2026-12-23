@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+  RIFFLE_CLICKS,
   WebAudioSoundPlayer,
   createAudioContextFactory,
+  riffleBursts,
   type AudioContextConstructor,
   type AudioContextLike,
 } from './web-audio-sound.ts';
@@ -59,9 +61,11 @@ class FakeFilter extends FakeNode {
 class FakeBufferSource extends FakeNode {
   buffer: unknown = null;
   startedAt: number | null = null;
+  playedFor: number | null = null;
 
-  start(time: number): void {
+  start(time: number, _offset?: number, duration?: number): void {
     this.startedAt = time;
+    this.playedFor = duration ?? null;
   }
 }
 
@@ -156,6 +160,29 @@ describe('WebAudioSoundPlayer', () => {
     const filter = context.nodes.find((node) => node instanceof FakeFilter);
     expect(filter?.type).toBe('bandpass');
     expect(filter?.frequency.value).toBe(2400);
+  });
+
+  test('riffles for a shuffle: quick clicks speeding up, then a sweep', async () => {
+    const { player, context } = setup();
+    player.unlock();
+    await Promise.resolve();
+    player.play('shuffle');
+    const sources = context.nodes.filter((node) => node instanceof FakeBufferSource);
+    expect(sources).toHaveLength(RIFFLE_CLICKS + 1);
+    for (const click of sources.slice(0, RIFFLE_CLICKS)) {
+      expect(click.playedFor).toBeCloseTo(0.012);
+    }
+    expect(sources.at(-1)?.playedFor).toBeNull();
+    const starts = sources.map((source) => source.startedAt ?? 0);
+    expect(starts).toEqual(starts.toSorted((a, b) => a - b));
+    expect(context.buffersCreated).toBe(1);
+  });
+
+  test('riffle clicks get closer together', () => {
+    const delays = riffleBursts().map((burst) => burst.delay);
+    const firstGap = delays[1]! - delays[0]!;
+    const lastClickGap = delays[RIFFLE_CLICKS - 1]! - delays[RIFFLE_CLICKS - 2]!;
+    expect(lastClickGap).toBeLessThan(firstGap);
   });
 
   test('plays two rising notes for a right answer', async () => {

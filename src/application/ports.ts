@@ -21,7 +21,7 @@ export interface KeyValueStore {
   remove(key: string): void;
 }
 
-export type SoundName = 'deal' | 'correct' | 'wrong';
+export type SoundName = 'shuffle' | 'deal' | 'correct' | 'wrong';
 
 export interface SoundPlayer {
   play(sound: SoundName): void;

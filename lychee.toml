@@ -1,0 +1,18 @@
+# Settings for lychee, the link checker. `make links` checks links within the
+# repository, anchors included; `make links-web` also follows links to other sites.
+
+include_fragments = "full"
+no_progress = true
+max_retries = 3
+# Too many requests means the page exists.
+accept = ["200..=299", "429"]
+# Links to the dev server in the docs.
+exclude_loopback = true
+exclude = [
+  # Badges are images drawn by services that throttle automated checks.
+  '^https://img\.shields\.io/',
+  '^https://app\.codacy\.com/project/badge/',
+  '^https://codecov\.io/.+/graph/badge\.svg',
+  '^https://github\.com/.+/actions/workflows/.+/badge\.svg',
+  '^https://api\.securityscorecards\.dev/',
+]

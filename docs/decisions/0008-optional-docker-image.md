@@ -1,6 +1,6 @@
 # 8. An optional Docker image for self-hosting
 
-- Status: accepted
+- Status: accepted; the monitoring part is replaced by [9](0009-opt-in-monitoring.md)
 - Date: 2026-12-23
 
 ## Context

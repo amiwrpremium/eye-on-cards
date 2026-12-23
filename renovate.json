@@ -58,6 +58,11 @@
       "semanticCommitType": "fix"
     },
     {
+      "description": "Update the optional monitoring services in one pull request.",
+      "matchFileNames": ["compose.monitoring.yaml"],
+      "groupName": "Monitoring stack"
+    },
+    {
       "description": "Playwright and its accessibility checker move together.",
       "matchPackageNames": ["@playwright/test", "@axe-core/playwright"],
       "groupName": "Playwright"

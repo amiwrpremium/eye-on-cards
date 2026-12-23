@@ -18,7 +18,7 @@
     "test-results/**",
     "bun.lock",
     "CHANGELOG.md",
-    "*.png",
+    "*.{png,webp}",
     "*.woff2",
     "project-words.txt",
     ".stryker-tmp/**",

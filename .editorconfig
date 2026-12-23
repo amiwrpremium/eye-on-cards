@@ -20,7 +20,7 @@ indent_size = unset
 # Make requires tabs before recipe lines.
 indent_style = tab
 
-[*.{png,ico,woff2}]
+[*.{png,webp,ico,woff2}]
 charset = unset
 end_of_line = unset
 indent_style = unset

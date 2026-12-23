@@ -5,7 +5,7 @@
     "^playwright-report/",
     "^test-results/",
     "bun\\.lock$",
-    "\\.png$",
+    "\\.(png|webp)$",
     "\\.woff2$",
     "^CHANGELOG\\.md$",
     "^src/styles/fonts/",

@@ -5,10 +5,11 @@ open a pull request.
 
 ## Setup
 
-1. Install [Bun](https://bun.sh) 1.4.5 or newer.
-2. `make setup` installs the dependencies, the git hooks and the test browsers.
-3. `make dev` starts the app at <http://localhost:3000>.
-4. `make` lists every other command.
+1. `make bootstrap` installs or upgrades Bun, lefthook, the GitHub CLI and the security tools
+   for your system, then the dependencies, git hooks and test browsers. If you already have Bun
+   1.4.5 or newer, `make setup` does only the project part.
+2. `make dev` starts the app at <http://localhost:3000>.
+3. `make` lists every other command.
 
 ## Making a change
 

@@ -85,14 +85,7 @@ async function repositoryName(): Promise<string> {
       .replace(/^\//, '')
       .replace(/\.git$/, '');
   }
-  const output = await gh([
-    'repository',
-    'view',
-    '--json',
-    'nameWithOwner',
-    '--jq',
-    '.nameWithOwner',
-  ]);
+  const output = await gh(['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner']);
   return output.trim();
 }
 

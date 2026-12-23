@@ -1,5 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { devices, expect, test, type Page } from '@playwright/test';
 
 import {
   TIMING,
@@ -56,6 +56,16 @@ for (const scheme of ['light', 'dark'] as const) {
     test('Home', async ({ page }) => {
       await openHome(page);
       await expectNoViolations(page);
+    });
+
+    test.describe('on iPhone', () => {
+      test.use({ userAgent: devices['iPhone 15'].userAgent });
+
+      test('Home with the install steps', async ({ page }) => {
+        await openHome(page);
+        await expect(page.getByRole('region', { name: 'Install Eye on Cards' })).toBeVisible();
+        await expectNoViolations(page);
+      });
     });
 
     test('How to play', async ({ page }) => {

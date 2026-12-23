@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { devices, expect, test } from '@playwright/test';
 
 test.describe('Installable, offline web app', () => {
   test('links a complete manifest with working icons', async ({ page, request }) => {
@@ -63,5 +63,22 @@ test.describe('Installable, offline web app', () => {
     await page.getByRole('button', { name: 'Settings' }).click();
     await expect(page.getByText(/Works offline/)).toBeVisible();
     await context.setOffline(false);
+  });
+});
+
+test.describe('Installing on iPhone and iPad', () => {
+  // Safari there has no install prompt, so Home shows the Share menu steps instead.
+  test.use({ userAgent: devices['iPhone 15'].userAgent });
+
+  test('shows the Share menu steps on Home until dismissed', async ({ page }) => {
+    await page.goto('./');
+    const card = page.getByRole('region', { name: 'Install Eye on Cards' });
+    await expect(card).toContainText('Share, then Add to Home Screen.');
+    await expect(card.getByRole('button', { name: 'Install' })).toHaveCount(0);
+
+    await card.getByRole('button', { name: 'Not now' }).click();
+    await expect(card).toBeHidden();
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await expect(page.getByText('Share, then Add to Home Screen.')).toBeVisible();
   });
 });

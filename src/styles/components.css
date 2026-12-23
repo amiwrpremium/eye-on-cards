@@ -393,6 +393,30 @@
   margin-top: var(--space-6);
 }
 
+/* Scoring help: a term, then what it means */
+
+.scoring-help {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.scoring-help dt {
+  font-weight: 500;
+}
+
+.scoring-help dt:not(:first-child) {
+  margin-top: var(--space-3);
+}
+
+.scoring-help dd {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
 /* Snackbar */
 
 .snackbar {

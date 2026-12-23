@@ -1,6 +1,15 @@
 import { expect, test } from '@playwright/test';
 
-import { TIMING, chooseRound, openHome, playRound, startRound } from './support/game.ts';
+import {
+  PROMPTS,
+  TIMING,
+  chooseRound,
+  dealUntil,
+  offeredCards,
+  openHome,
+  playRound,
+  startRound,
+} from './support/game.ts';
 
 test.describe('A round', () => {
   test('deals cards one at a time', async ({ page }) => {
@@ -34,9 +43,11 @@ test.describe('A round', () => {
     await openHome(page, { clock: true });
     await chooseRound(page, 1, 'Fast');
     await startRound(page);
-    const questions = await playRound(page);
+    const { questions } = await playRound(page);
     await expect(page.getByRole('heading', { name: 'Results' })).toBeFocused();
     await expect(page.getByText(`${questions} of ${questions} correct`)).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Score' })).toContainText('Skill100%');
+    await expect(page.getByText(/^Skill takes out luck/)).toContainText('about 20% right');
     await expect(page.getByText('New best!')).toBeVisible();
     await expect(page.getByText('No mistakes. Every answer was right.')).toBeVisible();
     await expect(
@@ -53,11 +64,55 @@ test.describe('A round', () => {
     await openHome(page, { clock: true });
     await chooseRound(page, 2, 'Fast');
     await startRound(page);
-    const questions = await playRound(page, { decks: 2, answerRight: (number) => number !== 1 });
+    const { questions } = await playRound(page, {
+      decks: 2,
+      answerRight: (number) => number !== 1,
+    });
     await expect(page.getByText(`${questions - 1} of ${questions} correct`)).toBeVisible();
     const mistakes = page.getByRole('region', { name: 'Mistakes' }).getByRole('listitem');
     await expect(mistakes).toHaveCount(1);
     await expect(mistakes).toContainText(/You said \d/);
+  });
+
+  test('mixes in which-card questions and scores skill against their 1 in 4 chance', async ({
+    page,
+  }) => {
+    // A whole round is a few hundred clock steps; slower engines need the extra time.
+    test.slow();
+    await openHome(page, { clock: true });
+    await chooseRound(page, 2, 'Fast', 'Mixed');
+    await startRound(page);
+    const { questions, whichCard } = await playRound(page, { decks: 2 });
+    expect(whichCard).toBeGreaterThan(questions / 3);
+    expect(whichCard).toBeLessThan(questions);
+    await expect(page.getByText(`${questions} of ${questions} correct`)).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Score' })).toContainText('Skill100%');
+    // Half the questions at 1 in 5 and half at 1 in 4 is about 22.5%.
+    await expect(page.getByText(/^Skill takes out luck/)).toContainText(/about 2[23]% right/);
+    await expect(page.getByText('Wrong card')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Home' }).click();
+    await expect(page.locator('.best-tile')).toContainText('100%');
+    await chooseRound(page, 2, 'Fast', 'Counts');
+    await expect(page.locator('.best-tile')).toContainText('—');
+  });
+
+  test('shows four cards to pick from and how often each was played', async ({ page }) => {
+    await openHome(page, { clock: true });
+    await chooseRound(page, 1, 'Normal', 'Mixed');
+    await startRound(page);
+    await dealUntil(page, 'most');
+    await expect(page.getByRole('heading', { name: PROMPTS.most })).toBeVisible();
+    const cards = await offeredCards(page);
+    expect(cards).toHaveLength(4);
+    await expect(page.locator('.play__question-card')).toHaveCount(0);
+    const [first = ''] = cards;
+    await page.getByRole('button', { name: first, exact: true }).click();
+    await expect(page.locator('.banner')).toBeVisible();
+    await expect(page.locator('.answers--cards .answer__count')).toHaveText(
+      Array.from({ length: 4 }, () => /^Played \d times?$/),
+    );
+    await expect(page.locator('.answers--cards .answer--correct')).toHaveCount(1);
   });
 
   test('plays again from the results', async ({ page }) => {

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { TIMING, openHome, startRound } from './support/game.ts';
+import { TIMING, chooseRound, dealUntil, openHome, startRound } from './support/game.ts';
 
 test.describe('Keyboard', () => {
   test.skip(({ isMobile }) => isMobile, 'Phones have no keyboard shortcuts');
@@ -15,6 +15,22 @@ test.describe('Keyboard', () => {
     await expect(page.getByRole('button', { name: /Continue now/ })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.locator('.banner')).toHaveCount(0);
+  });
+
+  test('picks one of four cards with keys 1 to 4', async ({ page }) => {
+    await openHome(page, { clock: true });
+    await chooseRound(page, 1, 'Fast', 'Mixed');
+    await startRound(page);
+    await dealUntil(page, 'most');
+    await expect(page.getByText(/Press 1–4 to pick a card/)).toBeVisible();
+    await page.keyboard.press('0');
+    await page.keyboard.press('5');
+    await expect(page.locator('.banner')).toHaveCount(0);
+    await page.keyboard.press('2');
+    await expect(page.locator('.banner')).toBeVisible();
+    await expect(page.locator('.answers--cards .answer').nth(1)).toHaveClass(
+      /answer--(correct|wrong)/,
+    );
   });
 
   test('ends the round with Escape', async ({ page }) => {

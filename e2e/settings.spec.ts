@@ -18,6 +18,21 @@ test.describe('Settings', () => {
     );
   });
 
+  test('mixes in which-card questions and keeps the choice', async ({ page }) => {
+    const types = page.getByRole('group', { name: /^Question types/ });
+    await expect(types).toHaveAccessibleName('Question types · how many times');
+    await types.getByRole('radio', { name: 'Mixed' }).check();
+    await expect(types).toHaveAccessibleName(
+      'Question types · how many times, or which of 4 cards',
+    );
+    await page.reload();
+    await expect(types.getByRole('radio', { name: 'Mixed' })).toBeChecked();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(page.getByRole('region', { name: 'Round rules' })).toContainText(
+      'Mixed questions, the first after 8 cards, then every 3–5 cards',
+    );
+  });
+
   test('changes the theme', async ({ page }) => {
     await page.getByRole('radio', { name: 'Dark' }).check();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

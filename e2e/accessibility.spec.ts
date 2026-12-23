@@ -1,7 +1,15 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-import { TIMING, openHome, startRound } from './support/game.ts';
+import {
+  TIMING,
+  chooseRound,
+  dealUntil,
+  offeredCards,
+  openHome,
+  playRound,
+  startRound,
+} from './support/game.ts';
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -78,6 +86,28 @@ for (const scheme of ['light', 'dark'] as const) {
         .getByRole('button', { name: /^Played/ })
         .first()
         .click();
+      await expectNoViolationsWhileTicking(page);
+    });
+
+    test('Which-card question and feedback', async ({ page }) => {
+      await openHome(page, { clock: true });
+      await chooseRound(page, 2, 'Normal', 'Mixed');
+      await startRound(page);
+      await dealUntil(page, 'unplayed');
+      await expectNoViolationsWhileTicking(page);
+      const [first = ''] = await offeredCards(page);
+      await page.getByRole('button', { name: first, exact: true }).click();
+      await expectNoViolationsWhileTicking(page);
+    });
+
+    test('Results', async ({ page }) => {
+      // A whole round is a few hundred clock steps; slower engines need the extra time.
+      test.slow();
+      await openHome(page, { clock: true });
+      await chooseRound(page, 1, 'Fast', 'Mixed');
+      await startRound(page);
+      await playRound(page, { answerRight: (question) => question % 3 !== 0 });
+      await expect(page.getByRole('heading', { name: 'Results' })).toBeFocused();
       await expectNoViolationsWhileTicking(page);
     });
 

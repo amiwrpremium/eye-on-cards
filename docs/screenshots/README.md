@@ -9,6 +9,7 @@ changed. The [README](../../README.md#screenshots) links here.
 | Screenshot                                                     | What it shows                                              | Explained in                                                    |
 | -------------------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------- |
 | [home.png](phone/light/home.png)                               | The round rules summary, best score and Start round        | [Round rules](../game-rules.md#round-rules)                     |
+| [install-iphone.png](phone/light/install-iphone.png)           | Home on iPhone, with the Share menu steps to install       | [README](../../README.md#eye-on-cards)                          |
 | [shuffle.png](phone/light/shuffle.png)                         | The decks riffling together before the first card          | [How a round works](../game-rules.md#how-a-round-works)         |
 | [dealing.png](phone/light/dealing.png)                         | A card on screen, with its display timer                   | [How a round works](../game-rules.md#how-a-round-works)         |
 | [question.png](phone/light/question.png)                       | A question with answers 0 to 4 and the 5 second countdown  | [Choosing the question](../game-rules.md#choosing-the-question) |

@@ -70,7 +70,8 @@ four and asks which has been played the most, or not yet.
 - A shuffle with a riffle sound, then sounds for every card and every answer, all made in the
   browser.
 - Light and dark themes, plus an optional four-color deck.
-- Installs as an app and works offline.
+- Installs as an app and works offline. On iPhone and iPad, where Safari has no install button,
+  Home shows how to add it from the Share menu.
 - Fair play: leaving the app stops the round, and there is no way to scroll back.
 
 ## Screenshots

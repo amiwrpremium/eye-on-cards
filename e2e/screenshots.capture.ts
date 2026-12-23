@@ -5,7 +5,7 @@
  */
 import path from 'node:path';
 
-import { expect, test, type Page } from '@playwright/test';
+import { devices, expect, test, type Page } from '@playwright/test';
 
 import {
   TIMING,
@@ -147,6 +147,16 @@ test.describe('Phone', () => {
     await page.evaluate(() => dispatchEvent(new Event('blur')));
     await expect(page.getByRole('dialog', { name: 'Round stopped' })).toBeVisible();
     await capture(page, 'phone/light/round-stopped');
+  });
+
+  test.describe('on iPhone', () => {
+    test.use({ userAgent: devices['iPhone 15'].userAgent });
+
+    test('install steps', async ({ page }) => {
+      await openHome(page);
+      await expect(page.getByRole('region', { name: 'Install Eye on Cards' })).toBeVisible();
+      await capture(page, 'phone/light/install-iphone', { isFullPage: true });
+    });
   });
 
   test('how to play', async ({ page }) => {

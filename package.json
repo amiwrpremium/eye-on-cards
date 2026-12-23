@@ -1,6 +1,6 @@
 {
   "name": "eye-on-cards",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Train your card memory. Cards are dealt one at a time and you say how many times each one has been played.",
   "keywords": [

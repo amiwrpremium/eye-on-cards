@@ -46,9 +46,16 @@
       "groupName": "ESLint"
     },
     {
-      "description": "Bun and its types move together.",
-      "matchPackageNames": ["bun", "@types/bun"],
+      "description": "Bun, its types and the Bun image the Docker build uses move together.",
+      "matchPackageNames": ["bun", "@types/bun", "oven/bun"],
       "groupName": "Bun"
+    },
+    {
+      "description": "Stay on nginx's stable line (even minor versions). A new nginx image is released as a fix, so the published Docker image gets it.",
+      "matchManagers": ["dockerfile"],
+      "matchPackageNames": ["nginx"],
+      "allowedVersions": "/^1\\.\\d*[02468]\\./",
+      "semanticCommitType": "fix"
     },
     {
       "description": "Playwright and its accessibility checker move together.",

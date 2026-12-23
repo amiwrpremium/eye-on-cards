@@ -32,6 +32,15 @@ describe('Dialog', () => {
     expect(dialog?.getAttribute('aria-describedby')).toBe('d');
   });
 
+  test('takes an extra class', () => {
+    const { container } = render(
+      <Dialog open={false} labelledBy="t" class="dialog--wide" onCancel={mock()}>
+        <h2 id="t">Title</h2>
+      </Dialog>,
+    );
+    expect(container.querySelector('dialog')?.getAttribute('class')).toBe('dialog dialog--wide');
+  });
+
   test('turns Escape into onCancel instead of closing by itself', () => {
     const onCancel = mock();
     const { container } = render(

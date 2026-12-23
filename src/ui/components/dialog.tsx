@@ -8,6 +8,7 @@ interface DialogProps {
   /** Escape key or the browser's back gesture. */
   readonly onCancel: () => void;
   readonly children: ComponentChildren;
+  readonly class?: string | undefined;
 }
 
 /** A modal built on `<dialog>`, which traps focus and blocks the page behind it. */
@@ -17,6 +18,7 @@ export function Dialog({
   describedBy,
   onCancel,
   children,
+  class: className,
 }: DialogProps): JSX.Element {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
@@ -30,7 +32,7 @@ export function Dialog({
   return (
     <dialog
       ref={dialog}
-      class="dialog"
+      class={['dialog', className].filter(Boolean).join(' ')}
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
       onCancel={(event) => {

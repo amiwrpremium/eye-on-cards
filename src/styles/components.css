@@ -357,6 +357,11 @@
   box-shadow: 0 8px 32px rgb(0 0 0 / 24%);
 }
 
+/* Room for a longer explanation, such as how scores work. */
+.dialog--wide {
+  width: min(100% - 32px, 480px);
+}
+
 .dialog::backdrop {
   background: var(--color-scrim);
 }

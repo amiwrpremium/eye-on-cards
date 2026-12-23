@@ -1,0 +1,13 @@
+# Loads the dashboards in monitoring/grafana/dashboards. They are part of the
+# repository: edit the JSON there, not in Grafana.
+
+apiVersion: 1
+
+providers:
+  - name: eye-on-cards
+    folder: Eye on Cards
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards

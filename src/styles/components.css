@@ -302,8 +302,7 @@
   background: var(--color-primary);
 }
 
-/* Two handles: one track filled between them, under two see-through inputs
-   whose handles alone take presses, so each can be dragged. */
+/* Two handles: one filled track under two see-through inputs; only their handles take presses. */
 .range-slider {
   position: relative;
   height: 32px;

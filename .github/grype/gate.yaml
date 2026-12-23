@@ -1,0 +1,8 @@
+# Grype settings for the step that fails the build. Go programs that tools
+# bundle in node_modules (lefthook, editorconfig-checker) are built by their
+# maintainers and updated by Renovate; they never ship with the app. Their
+# findings still go to code scanning from the first, unfiltered scan.
+ignore:
+  - package:
+      type: go-module
+      location: '**/node_modules/**'

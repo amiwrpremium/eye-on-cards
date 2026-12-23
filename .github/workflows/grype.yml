@@ -1,0 +1,62 @@
+name: Grype
+
+# A second opinion on dependencies beside OSV-Scanner, Trivy and bun audit:
+# Grype reads every installed package and checks it against its own database.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    - cron: '53 4 * * 5'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  grype:
+    name: Vulnerable dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Scan everything for code scanning
+        id: scan
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          path: .
+          fail-build: false
+          output-format: sarif
+          # renovate: datasource=github-releases depName=anchore/grype
+          grype-version: v0.124.0
+      - name: Report to code scanning
+        # Pull requests from forks can't write to code scanning.
+        if: always() && steps.scan.outputs.sarif != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ${{ steps.scan.outputs.sarif }}
+          category: grype
+      - name: Fail on high or critical problems a newer version fixes
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          path: .
+          config: .github/grype/gate.yaml
+          only-fixed: true
+          severity-cutoff: high
+          output-format: table
+          # renovate: datasource=github-releases depName=anchore/grype
+          grype-version: v0.124.0

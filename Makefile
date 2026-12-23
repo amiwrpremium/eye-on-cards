@@ -228,6 +228,40 @@ docker-scan: docker-build ## Scan the image for vulnerabilities with Trivy and G
 	trivy image --quiet --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 $(IMAGE)
 	grype $(IMAGE) --only-fixed --fail-on high
 
+## Monitoring (optional: Prometheus, Loki, Tempo and Grafana; nothing about visitors is kept)
+
+MONITORING = docker compose -f compose.yaml -f compose.monitoring.yaml
+GRAFANA_URL = http://localhost:$(or $(GRAFANA_PORT),3001)
+
+monitoring/grafana/admin.env:
+	@umask 077 && printf 'GF_SECURITY_ADMIN_PASSWORD=%s\n' "$$(openssl rand -hex 24)" > $@
+	@echo "Created $@ with a random Grafana admin password."
+
+.PHONY: monitoring
+monitoring: monitoring/grafana/admin.env ## Start the app with monitoring; Grafana on http://localhost:3001
+	$(MONITORING) up --detach --build --wait
+	@echo "App: $(DOCKER_URL)  Grafana: $(GRAFANA_URL), user admin, password in monitoring/grafana/admin.env"
+
+.PHONY: monitoring-down
+monitoring-down: ## Stop the app and the monitoring services, keeping their data
+	$(MONITORING) down
+
+.PHONY: monitoring-reset
+monitoring-reset: ## Stop everything and delete the stored metrics, logs, traces and Grafana data
+	$(MONITORING) down --volumes
+
+.PHONY: monitoring-test
+monitoring-test: monitoring/grafana/admin.env ## Start everything, check data arrives and nothing personal is kept, then stop
+	$(MONITORING) up --detach --build --wait
+	bash scripts/monitoring-smoke.sh $(DOCKER_URL) $(GRAFANA_URL); status=$$?; $(MONITORING) down --volumes; exit $$status
+
+.PHONY: monitoring-lint
+monitoring-lint: monitoring/grafana/admin.env ## Check the Prometheus, Loki and Alloy configs with their own tools
+	$(MONITORING) run --rm --no-deps --entrypoint promtool prometheus check config /etc/prometheus/prometheus.yml
+	$(MONITORING) run --rm --no-deps loki -config.file=/etc/loki/loki.yaml -verify-config
+	$(MONITORING) run --rm --no-deps --entrypoint /bin/alloy alloy validate /etc/alloy/config.alloy
+	$(MONITORING) run --rm --no-deps --entrypoint /bin/alloy alloy fmt /etc/alloy/config.alloy | diff -u monitoring/alloy/config.alloy -
+
 ## Clean
 
 .PHONY: clean

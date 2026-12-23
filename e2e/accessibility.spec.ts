@@ -13,9 +13,21 @@ import {
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
+type Violation = Awaited<ReturnType<AxeBuilder['analyze']>>['violations'][number];
+
+/** Each rule broken, with every element that breaks it and why, such as the colors and ratio. */
+function describeViolations(violations: readonly Violation[]): string[] {
+  return violations.map((violation) => {
+    const nodes = violation.nodes.map(
+      (node) => `  ${node.target.join(' ')}: ${node.failureSummary ?? ''}`,
+    );
+    return [`${violation.id}: ${violation.help}`, ...nodes].join('\n');
+  });
+}
+
 async function expectNoViolations(page: Page): Promise<void> {
   const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
-  expect(results.violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([]);
+  expect(describeViolations(results.violations)).toEqual([]);
 }
 
 /**
@@ -43,7 +55,7 @@ async function expectNoViolationsWhileTicking(page: Page): Promise<void> {
     }
   }
   const results = await scanning;
-  expect(results.violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([]);
+  expect(describeViolations(results.violations)).toEqual([]);
 }
 
 for (const scheme of ['light', 'dark'] as const) {

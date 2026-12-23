@@ -19,6 +19,7 @@ eslintcache
 evilmartians
 fontsource
 gitleaks
+htmlvalidate
 inlined
 inlines
 katex
@@ -28,6 +29,7 @@ lefthook
 lhci
 lighthouseci
 lighthouserc
+lycheeverse
 markdownlint
 maskable
 misconfig
@@ -41,11 +43,14 @@ preact
 precache
 precached
 precaches
+pyjson
+pypi
 registrator
 resvg
 rhysd
 rseidelsohn
 sarif
+schemafile
 seedable
 shellcheck
 sonarjs

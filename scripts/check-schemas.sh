@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Checks every config file against its published JSON Schema, so a typo or a
+# renamed option fails here instead of being ignored by the tool that reads it.
+# Needs uv (`make bootstrap` installs it). Run with `make schemas`.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+# renovate: datasource=pypi depName=check-jsonschema
+CHECK_JSONSCHEMA_VERSION=0.40.0
+CHECK=(uvx --quiet --with pyjson5 "check-jsonschema@${CHECK_JSONSCHEMA_VERSION}")
+
+builtin() { "${CHECK[@]}" --builtin-schema "$@"; }
+remote() { "${CHECK[@]}" --schemafile "$@"; }
+
+builtin vendor.github-workflows .github/workflows/*.yml
+builtin vendor.github-actions .github/actions/*/action.yml
+remote https://docs.renovatebot.com/renovate-schema.json renovate.json
+remote https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json \
+  release-please-config.json
+remote https://raw.githubusercontent.com/evilmartians/lefthook/master/schema.json lefthook.yml
+remote https://json.schemastore.org/package.json package.json
+remote https://json.schemastore.org/tsconfig.json tsconfig.json
+remote https://json.schemastore.org/web-manifest-combined.json public/manifest.webmanifest
+remote https://json.schemastore.org/codecov.json codecov.yml
+remote https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json cspell.json
+remote https://unpkg.com/knip@6/schema.json knip.json
+remote https://html-validate.org/schemas/config.json .htmlvalidate.json
+remote ./node_modules/@stryker-mutator/core/schema/stryker-schema.json stryker.config.json
+"${CHECK[@]}" --default-filetype json5 --schemafile \
+  https://raw.githubusercontent.com/DavidAnson/markdownlint-cli2/main/schema/markdownlint-cli2-config-schema.json \
+  .markdownlint-cli2.jsonc

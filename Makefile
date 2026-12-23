@@ -52,7 +52,7 @@ preview: build ## Build, then serve dist/ under /eye-on-cards/ like GitHub Pages
 	$(BUN) run preview
 
 .PHONY: icons
-icons: ## Redraw the app icons in public/icons from assets/app-icon.png
+icons: ## Redraw the app icons and the top bar's logo from assets/app-icon.png
 	$(BUN) run icons
 
 .PHONY: screenshots

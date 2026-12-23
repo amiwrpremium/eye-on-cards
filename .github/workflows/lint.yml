@@ -39,13 +39,31 @@ jobs:
       - name: Markdown
         run: bun run lint:md
       - name: Shell scripts
+        # ShellCheck comes with the runner image.
         run: bun run lint:shell
       - name: Spelling
         run: bun run lint:spelling
+      - name: Typos
+        uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
+      - name: Links and anchors in the docs
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          # Only links within the repository: other sites are checked weekly in links.yml.
+          args: --offline --exclude-path node_modules './**/*.md'
+          # renovate: datasource=github-releases depName=lycheeverse/lychee extractVersion=^lychee-(?<version>.+)$
+          lycheeVersion: v0.24.2
+          jobSummary: true
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Config files against their JSON schemas
+        run: bash scripts/check-schemas.sh
       - name: EditorConfig
         run: bun run lint:editorconfig
         env:
           # The checker downloads its binary from GitHub; pin it and authenticate.
+          # renovate: datasource=github-releases depName=editorconfig-checker/editorconfig-checker
           EC_VERSION: v4.1.0
           GITHUB_TOKEN: ${{ github.token }}
       - name: Unused files, exports and dependencies
@@ -54,5 +72,7 @@ jobs:
         run: bun run lint:types
       - name: Licenses
         run: bun run lint:licenses
+      - name: Known vulnerabilities in dependencies
+        run: bun run lint:audit
       - name: Formatting
         run: bun run format:check

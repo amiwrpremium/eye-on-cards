@@ -83,7 +83,7 @@ test.describe('Phone', () => {
       test('home', async ({ page }) => {
         await openHome(page);
         await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
-        await capture(page, `${colorScheme}-home`);
+        await capture(page, `phone/${colorScheme}/home`);
       });
 
       test('question and feedback', async ({ page }) => {
@@ -91,12 +91,12 @@ test.describe('Phone', () => {
         await startRound(page);
         const truth = await dealToFirstQuestion(page);
         await expect(page.getByText('5 s', { exact: true })).toBeVisible();
-        await capture(page, `${colorScheme}-question`);
+        await capture(page, `phone/${colorScheme}/question`);
         // Light shows a right answer, dark a wrong one.
         const answers = { light: truth, dark: 1 - truth };
         await page.getByRole('button', { name: playedLabel(answers[colorScheme]) }).click();
         await expect(page.locator('.banner')).toBeVisible();
-        await capture(page, `${colorScheme}-feedback`);
+        await capture(page, `phone/${colorScheme}/feedback`);
       });
     });
   }
@@ -106,7 +106,7 @@ test.describe('Phone', () => {
     await startRound(page);
     await page.clock.runFor(3 * (TIMING.display + TIMING.gap));
     await expect(page.locator('.card-slot [role="img"]')).toBeVisible();
-    await capture(page, 'light-dealing');
+    await capture(page, 'phone/light/dealing');
   });
 
   test('results', async ({ page }) => {
@@ -115,7 +115,7 @@ test.describe('Phone', () => {
     await startRound(page);
     await playRound(page, { answerRight: (question) => question % 5 !== 3, thinkMs: 1700 });
     await expect(page.getByRole('heading', { name: 'Results' })).toBeVisible();
-    await capture(page, 'light-results', { isFullPage: true });
+    await capture(page, 'phone/light/results', { isFullPage: true });
   });
 
   test('round stopped', async ({ page }) => {
@@ -124,14 +124,21 @@ test.describe('Phone', () => {
     await page.clock.runFor(2 * (TIMING.display + TIMING.gap));
     await page.evaluate(() => dispatchEvent(new Event('blur')));
     await expect(page.getByRole('dialog', { name: 'Round stopped' })).toBeVisible();
-    await capture(page, 'light-round-stopped');
+    await capture(page, 'phone/light/round-stopped');
   });
 
   test('how to play', async ({ page }) => {
     await openHome(page);
     await page.getByRole('button', { name: 'How to play' }).click();
     await expect(page.getByRole('heading', { name: 'How to play' })).toBeVisible();
-    await capture(page, 'light-how-to-play');
+    await capture(page, 'phone/light/how-to-play', { isFullPage: true });
+  });
+
+  test('round settings', async ({ page }) => {
+    await openHome(page);
+    await page.getByRole('button', { name: 'Change round rules' }).click();
+    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+    await capture(page, 'phone/light/settings', { isFullPage: true });
   });
 
   test('settings', async ({ page }) => {
@@ -140,7 +147,26 @@ test.describe('Phone', () => {
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('switch', { name: 'Four-color suits' }).check();
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
-    await capture(page, 'dark-settings');
+    await capture(page, 'phone/dark/settings');
+  });
+});
+
+test.describe('Shuffle', () => {
+  test.use({ ...PHONE, reducedMotion: 'no-preference' });
+
+  test('mid-riffle', async ({ page }) => {
+    await useFixedShuffle(page);
+    await openHome(page, { clock: true });
+    await page.getByRole('button', { name: 'Start round' }).click();
+    await expect(page.getByText('Shuffling 1 deck…')).toBeVisible();
+    // Freeze every card at the same moment of the riffle.
+    await page.evaluate(() => {
+      for (const animation of document.getAnimations()) {
+        animation.pause();
+        animation.currentTime = 420;
+      }
+    });
+    await capture(page, 'phone/light/shuffle');
   });
 });
 
@@ -153,6 +179,6 @@ test.describe('Desktop', () => {
     await startRound(page);
     await dealToFirstQuestion(page);
     await expect(page.getByText(/Press 0–4 to answer/)).toBeVisible();
-    await capture(page, 'desktop-question');
+    await capture(page, 'desktop/question');
   });
 });

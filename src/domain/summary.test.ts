@@ -106,6 +106,10 @@ describe('summarize', () => {
     [2, 33],
     [3, 25],
     [4, 20],
+    [5, 17],
+    [6, 14],
+    [7, 13],
+    [8, 11],
   ] as const)('with %p decks, blind taps get %p% of counts right', (decks: number, chance) => {
     const answers = Array.from({ length: 6 }, () => entry(1, 1, 1000));
     expect(summarize({ config: { ...config, decks }, answers }).chancePercent).toBe(chance);
@@ -126,6 +130,16 @@ describe('summarize', () => {
     expect(summarize({ config: { ...config, decks: 3 }, answers })).toMatchObject({
       percent: 50,
       chancePercent: 25,
+      skill: 33,
+    });
+  });
+
+  test('adds up exactly with eight decks, where a blind tap is right 1 in 9', () => {
+    // 2 of 5 right is (2 − 5/9) ÷ (5 − 5/9), exactly 32.5%, so it rounds up.
+    const answers = Array.from({ length: 5 }, (_, index) => entry(1, index < 2 ? 1 : 0, 900));
+    expect(summarize({ config: { ...config, decks: 8 }, answers })).toMatchObject({
+      percent: 40,
+      chancePercent: 11,
       skill: 33,
     });
   });

@@ -292,9 +292,16 @@ describe('PlayScreen', () => {
     expect(props.onExit).toHaveBeenCalledTimes(2);
   });
 
-  test.each([1, 2, 3, 4] as const)(
-    'offers counts from 0 up to the number of decks: %p',
-    async (decks) => {
+  test.each([
+    [1, 2],
+    [2, 3],
+    [4, 5],
+    [5, 3],
+    [6, 4],
+    [8, 5],
+  ] as const)(
+    'offers counts from 0 up to the number of decks: %p, in rows of %p',
+    async (decks, columns) => {
       const { advance } = setup({
         decks,
         cardMs: 1500,
@@ -308,6 +315,8 @@ describe('PlayScreen', () => {
       expect(buttons).toHaveLength(decks + 1);
       expect(buttons.at(-1)?.textContent).toBe(`Played ${decks} ${decks === 1 ? 'time' : 'times'}`);
       expect(screen.getByText(String(decks), { selector: 'kbd' })).toBeDefined();
+      const answers = buttons[0]?.parentElement;
+      expect(answers?.style.getPropertyValue('--answer-columns')).toBe(String(columns));
     },
   );
 

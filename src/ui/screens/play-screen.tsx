@@ -176,6 +176,14 @@ function answerClass(value: number, record: AnswerRecord | null): string {
   return value === record.given ? 'answer answer--wrong' : 'answer answer--dim';
 }
 
+/** Answer buttons that fit across a phone. More go on two rows. */
+const ANSWERS_PER_ROW = 5;
+
+/** One row for up to five answers; two rows as even as they come for more. */
+function answerColumns(count: number): number {
+  return count <= ANSWERS_PER_ROW ? count : Math.ceil(count / 2);
+}
+
 interface AnswerButtonsProps {
   readonly question: Question;
   readonly decks: number;
@@ -195,7 +203,7 @@ function AnswerButtons({ question, decks, record, onAnswer }: AnswerButtonsProps
   return (
     <div
       class={`answers${question.kind === 'count' ? '' : ' answers--cards'}`}
-      style={{ '--answer-count': options.length }}
+      style={{ '--answer-columns': answerColumns(options.length) }}
     >
       {options.map(({ value, key, content }) => {
         const isChosenWrong = value === record?.given && !isCorrect(record);

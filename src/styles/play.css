@@ -109,7 +109,7 @@
 
 .answers {
   display: grid;
-  grid-template-columns: repeat(var(--answer-count, 3), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--answer-columns, 3), minmax(0, 1fr));
   gap: var(--space-3);
   width: 100%;
 }

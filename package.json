@@ -46,7 +46,7 @@
     "screenshots": "playwright test -c playwright.screenshots.config.ts",
     "test:ci": "bun test --coverage --reporter=junit --reporter-outfile=junit.xml",
     "lint:types": "type-coverage --at-least 100 --detail -p tsconfig.json --ignore-files \"**/*.test.ts\" --ignore-files \"**/*.test.tsx\" --ignore-files \"e2e/**\" --ignore-files \"test/**\"",
-    "lint:licenses": "license-checker-rseidelsohn --production --excludePrivatePackages --summary --onlyAllow \"MIT;ISC;Apache-2.0;BSD-2-Clause;BSD-3-Clause;0BSD;OFL-1.1;CC0-1.0\" && license-checker-rseidelsohn --excludePrivatePackages --failOn \"GPL-2.0;GPL-3.0;AGPL-3.0;GPL-2.0-only;GPL-3.0-only;AGPL-3.0-only;GPL-2.0-or-later;GPL-3.0-or-later\" > /dev/null",
+    "lint:licenses": "bun scripts/check-licenses.ts",
     "test:mutation": "stryker run",
     "lint:shell": "shellcheck scripts/*.sh",
     "bootstrap": "bash scripts/bootstrap.sh",
@@ -87,10 +87,8 @@
     "globals": "17.15.1",
     "knip": "6.57.0",
     "lefthook": "2.3.3",
-    "license-checker-rseidelsohn": "5.0.1",
     "markdownlint-cli2": "0.25.0",
     "prettier": "3.10.3",
-    "shellcheck": "4.1.0",
     "size-limit": "14.3.0",
     "stylelint": "18.2.0",
     "stylelint-config-standard": "41.1.0",
@@ -98,6 +96,11 @@
     "type-coverage": "2.31.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0"
+  },
+  "overrides": {
+    "katex": "0.18.11",
+    "minimatch": "11.0.22",
+    "qs": "6.17.2"
   },
   "trustedDependencies": [
     "lefthook"

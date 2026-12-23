@@ -23,9 +23,12 @@ open a pull request.
 Before pushing, run the same checks CI runs:
 
 ```sh
-make check   # lint, spelling, typos, links, schemas, formatting, types, audit, tests, build, size
+make check   # lint, spelling, typos, links, schemas, Dockerfile, formatting, types, audit, tests, build, size
 make e2e     # browser tests
 ```
+
+If you change the `Dockerfile`, `compose.yaml` or `docker/`, also run `make docker-test` and
+`make docker-e2e`; they need Docker.
 
 `make ci` runs both.
 

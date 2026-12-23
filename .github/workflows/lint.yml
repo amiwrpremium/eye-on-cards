@@ -38,6 +38,8 @@ jobs:
         run: bun run lint:css
       - name: Markdown
         run: bun run lint:md
+      - name: Shell scripts
+        run: bun run lint:shell
       - name: Spelling
         run: bun run lint:spelling
       - name: EditorConfig
@@ -48,5 +50,9 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Unused files, exports and dependencies
         run: bun run lint:unused
+      - name: Type coverage
+        run: bun run lint:types
+      - name: Licenses
+        run: bun run lint:licenses
       - name: Formatting
         run: bun run format:check

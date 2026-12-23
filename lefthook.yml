@@ -30,6 +30,12 @@ pre-commit:
       glob: '*.{ts,tsx}'
       run: bun run typecheck
 
+    - name: secrets
+      # Runs when gitleaks is installed (`make bootstrap` installs it).
+      skip:
+        - run: '! command -v gitleaks > /dev/null'
+      run: gitleaks git --pre-commit --staged --redact --no-banner
+
 commit-msg:
   jobs:
     - name: commitlint
@@ -43,3 +49,9 @@ pre-push:
 
     - name: unused code
       run: bun run lint:unused
+
+    - name: type coverage
+      run: bun run lint:types
+
+    - name: build and size budgets
+      run: bun run build && bun run size

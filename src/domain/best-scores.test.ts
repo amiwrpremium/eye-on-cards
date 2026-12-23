@@ -9,17 +9,17 @@ const HARD: RoundConfig = {
   speed: 'fast',
   firstQuestion: 16,
   frequency: 'often',
-  questionMix: 'counts',
+  questionMix: 'mixed',
 };
 
 describe('scoreKey', () => {
   test('combines every round rule', () => {
-    expect(scoreKey(HARD)).toBe('4-fast-16-often');
-    expect(scoreKey(STANDARD)).toBe('1-normal-8-normal');
+    expect(scoreKey(HARD)).toBe('4-fast-16-often-mixed');
+    expect(scoreKey(STANDARD)).toBe('1-normal-8-normal-counts');
   });
 
   test('has a key for every combination', () => {
-    expect(SCORE_KEYS).toHaveLength(4 * 3 * 4 * 3);
+    expect(SCORE_KEYS).toHaveLength(4 * 3 * 4 * 3 * 2);
     expect(new Set(SCORE_KEYS).size).toBe(SCORE_KEYS.length);
   });
 });
@@ -27,21 +27,21 @@ describe('scoreKey', () => {
 describe('recordScore', () => {
   test('saves the first score for a combination', () => {
     expect(recordScore({}, STANDARD, 70)).toEqual({
-      scores: { '1-normal-8-normal': 70 },
+      scores: { '1-normal-8-normal-counts': 70 },
       isNewBest: true,
       previousBest: null,
     });
   });
 
   test('replaces a lower best', () => {
-    const update = recordScore({ '1-normal-8-normal': 70 }, STANDARD, 82);
-    expect(update.scores).toEqual({ '1-normal-8-normal': 82 });
+    const update = recordScore({ '1-normal-8-normal-counts': 70 }, STANDARD, 82);
+    expect(update.scores).toEqual({ '1-normal-8-normal-counts': 82 });
     expect(update.isNewBest).toBe(true);
     expect(update.previousBest).toBe(70);
   });
 
   test('keeps a higher or equal best', () => {
-    const scores = { '1-normal-8-normal': 90 } as const;
+    const scores = { '1-normal-8-normal-counts': 90 } as const;
     expect(recordScore(scores, STANDARD, 90)).toEqual({
       scores,
       isNewBest: false,
@@ -50,38 +50,52 @@ describe('recordScore', () => {
   });
 
   test('keeps other combinations apart', () => {
-    const update = recordScore({ '1-normal-8-normal': 90 }, HARD, 40);
-    expect(update.scores).toEqual({ '1-normal-8-normal': 90, '4-fast-16-often': 40 });
+    const update = recordScore({ '1-normal-8-normal-counts': 90 }, HARD, 40);
+    expect(update.scores).toEqual({
+      '1-normal-8-normal-counts': 90,
+      '4-fast-16-often-mixed': 40,
+    });
     expect(bestFor(update.scores, { ...STANDARD, frequency: 'rarely' })).toBeNull();
+    expect(bestFor(update.scores, { ...STANDARD, questionMix: 'mixed' })).toBeNull();
   });
 });
 
 describe('parseBestScores', () => {
   test('keeps valid entries', () => {
-    expect(parseBestScores({ '1-normal-8-normal': 84, '4-fast-16-often': 0 })).toEqual({
-      '1-normal-8-normal': 84,
-      '4-fast-16-often': 0,
+    expect(parseBestScores({ '1-normal-8-normal-counts': 84, '4-fast-16-often-mixed': 0 })).toEqual(
+      {
+        '1-normal-8-normal-counts': 84,
+        '4-fast-16-often-mixed': 0,
+      },
+    );
+  });
+
+  test('carries version 1 scores over to the default question timing and counts only', () => {
+    expect(parseBestScores({ '2-fast': 75, '1-normal': 90 })).toEqual({
+      '2-fast-8-normal-counts': 75,
+      '1-normal-8-normal-counts': 90,
     });
   });
 
-  test('carries version 1 scores over to the default question rules', () => {
-    expect(parseBestScores({ '2-fast': 75, '1-normal': 90 })).toEqual({
-      '2-fast-8-normal': 75,
-      '1-normal-8-normal': 90,
+  test('carries version 2 scores over to counts only', () => {
+    expect(parseBestScores({ '2-fast-16-often': 75, '1-normal-8-normal': 90 })).toEqual({
+      '2-fast-16-often-counts': 75,
+      '1-normal-8-normal-counts': 90,
     });
   });
 
   test('drops unknown keys and bad values', () => {
     expect(
       parseBestScores({
-        '5-normal-8-normal': 50,
-        '1-turbo-8-normal': 50,
-        '1-slow-6-normal': 50,
-        '1-slow-8-never': 50,
-        '1-slow-8-normal': 101,
-        '1-fast-8-normal': -1,
-        '2-normal-8-normal': '9',
-        '3-fast-8-normal': 2.5,
+        '5-normal-8-normal-counts': 50,
+        '1-turbo-8-normal-counts': 50,
+        '1-slow-6-normal-counts': 50,
+        '1-slow-8-never-counts': 50,
+        '1-slow-8-normal-which': 50,
+        '1-slow-8-normal-counts': 101,
+        '1-fast-8-normal-counts': -1,
+        '2-normal-8-normal-counts': '9',
+        '3-fast-8-normal-counts': 2.5,
       }),
     ).toEqual({});
   });

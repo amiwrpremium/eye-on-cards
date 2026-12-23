@@ -12,7 +12,7 @@ function renderHome(overrides: Partial<HomeScreenProps> = {}): HomeScreenProps {
       frequency: 'normal',
       questionMix: 'counts',
     },
-    bestScores: { '1-normal-8-normal': 84 },
+    bestScores: { '1-normal-8-normal-counts': 84 },
     theme: 'light',
     onEditRules: mock(),
     onToggleTheme: mock(),

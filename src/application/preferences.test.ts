@@ -22,22 +22,33 @@ describe('preferences', () => {
   test('saves, loads and clears best scores', () => {
     const store = new MemoryStore();
     const preferences = createPreferencesRepository(store);
-    preferences.saveBestScores({ '2-fast-8-normal': 75 });
-    expect(preferences.loadBestScores()).toEqual({ '2-fast-8-normal': 75 });
+    preferences.saveBestScores({ '2-fast-8-normal-mixed': 75 });
+    expect(preferences.loadBestScores()).toEqual({ '2-fast-8-normal-mixed': 75 });
     preferences.clearBestScores();
     expect(store.get(STORAGE_KEYS.bestScores)).toBeNull();
     expect(preferences.loadBestScores()).toEqual({});
   });
 
-  test('carries version 1 best scores over until new ones are saved', () => {
+  test.each([
+    ['eye-on-cards:best-scores:v2', { '1-normal-8-normal': 84 }],
+    ['eye-on-cards:best-scores:v1', { '1-normal': 84 }],
+  ])('carries best scores saved as %s over until new ones are saved', (key, saved) => {
     const store = new MemoryStore();
-    store.set(STORAGE_KEYS.legacyBestScores, JSON.stringify({ '1-normal': 84 }));
+    store.set(key, JSON.stringify(saved));
     const preferences = createPreferencesRepository(store);
-    expect(preferences.loadBestScores()).toEqual({ '1-normal-8-normal': 84 });
-    preferences.saveBestScores({ '1-fast-8-normal': 50 });
-    expect(preferences.loadBestScores()).toEqual({ '1-fast-8-normal': 50 });
+    expect(preferences.loadBestScores()).toEqual({ '1-normal-8-normal-counts': 84 });
+    preferences.saveBestScores({ '1-fast-8-normal-counts': 50 });
+    expect(preferences.loadBestScores()).toEqual({ '1-fast-8-normal-counts': 50 });
     preferences.clearBestScores();
-    expect(store.get(STORAGE_KEYS.legacyBestScores)).toBeNull();
+    expect(store.get(key)).toBeNull();
+  });
+
+  test('prefers version 2 scores to version 1', () => {
+    const store = new MemoryStore();
+    store.set('eye-on-cards:best-scores:v2', JSON.stringify({ '1-normal-8-normal': 60 }));
+    store.set('eye-on-cards:best-scores:v1', JSON.stringify({ '1-normal': 84 }));
+    const preferences = createPreferencesRepository(store);
+    expect(preferences.loadBestScores()).toEqual({ '1-normal-8-normal-counts': 60 });
   });
 
   test('survives corrupt saved data', () => {

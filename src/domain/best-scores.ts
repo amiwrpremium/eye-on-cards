@@ -3,34 +3,48 @@ import {
   DEFAULT_ROUND_CONFIG,
   FIRST_QUESTION_OPTIONS,
   FREQUENCY_OPTIONS,
+  QUESTION_MIX_OPTIONS,
   SPEED_OPTIONS,
   type DeckCount,
   type FirstQuestion,
   type Frequency,
+  type QuestionMix,
   type RoundConfig,
   type Speed,
 } from './rules.ts';
 
 /** Best scores are kept separately for every combination of round rules. */
-export type ScoreKey = `${DeckCount}-${Speed}-${FirstQuestion}-${Frequency}`;
+export type ScoreKey = `${DeckCount}-${Speed}-${FirstQuestion}-${Frequency}-${QuestionMix}`;
 export type BestScores = Readonly<Partial<Record<ScoreKey, number>>>;
 
 export const SCORE_KEYS: readonly ScoreKey[] = DECK_OPTIONS.flatMap((decks) =>
   SPEED_OPTIONS.flatMap((speed) =>
     FIRST_QUESTION_OPTIONS.flatMap((first) =>
-      FREQUENCY_OPTIONS.map((frequency): ScoreKey => `${decks}-${speed}-${first}-${frequency}`),
+      FREQUENCY_OPTIONS.flatMap((frequency) =>
+        QUESTION_MIX_OPTIONS.map(
+          (mix): ScoreKey => `${decks}-${speed}-${first}-${frequency}-${mix}`,
+        ),
+      ),
     ),
   ),
 );
 
 export function scoreKey(config: RoundConfig): ScoreKey {
-  return `${config.decks}-${config.speed}-${config.firstQuestion}-${config.frequency}`;
+  return `${config.decks}-${config.speed}-${config.firstQuestion}-${config.frequency}-${config.questionMix}`;
 }
 
-/** Version 1 kept scores per decks and speed only; those rounds used today's default rules. */
+/** Before the question types rule, every round asked counts only. */
+const LEGACY_QUESTION_MIX: QuestionMix = 'counts';
+
+/**
+ * Brings a saved key up to date. Version 1 kept scores per decks and speed
+ * only; those rounds used today's default question timing. Version 2 added
+ * the question timing; those rounds asked counts only.
+ */
 function migratedKey(key: string): string {
   const { firstQuestion, frequency } = DEFAULT_ROUND_CONFIG;
-  return /^\d-[a-z]+$/.test(key) ? `${key}-${firstQuestion}-${frequency}` : key;
+  const version2 = /^\d-[a-z]+$/.test(key) ? `${key}-${firstQuestion}-${frequency}` : key;
+  return /^\d-[a-z]+-\d+-[a-z]+$/.test(version2) ? `${version2}-${LEGACY_QUESTION_MIX}` : version2;
 }
 
 export function bestFor(scores: BestScores, config: RoundConfig): number | null {

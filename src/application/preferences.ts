@@ -5,9 +5,12 @@ import type { KeyValueStore } from './ports.ts';
 /** Storage keys carry a version so a future format can migrate old data. */
 export const STORAGE_KEYS = {
   settings: 'eye-on-cards:settings:v1',
-  bestScores: 'eye-on-cards:best-scores:v2',
-  /** Scores per decks and speed only; read once and carried over to version 2. */
-  legacyBestScores: 'eye-on-cards:best-scores:v1',
+  bestScores: 'eye-on-cards:best-scores:v3',
+  /**
+   * Older scores, newest first, read until new ones are saved: version 2 kept
+   * no question types, version 1 only decks and speed.
+   */
+  legacyBestScores: ['eye-on-cards:best-scores:v2', 'eye-on-cards:best-scores:v1'],
 } as const;
 
 /** Saved settings and best scores. Everything stays on the device. */
@@ -37,16 +40,18 @@ export function createPreferencesRepository(store: KeyValueStore): PreferencesRe
     saveSettings: (settings) => {
       store.set(STORAGE_KEYS.settings, JSON.stringify(settings));
     },
-    loadBestScores: () =>
-      parseBestScores(
-        readJson(store, STORAGE_KEYS.bestScores) ?? readJson(store, STORAGE_KEYS.legacyBestScores),
-      ),
+    loadBestScores: () => {
+      const keys = [STORAGE_KEYS.bestScores, ...STORAGE_KEYS.legacyBestScores];
+      const saved = keys.map((key) => readJson(store, key)).find((value) => value !== null);
+      return parseBestScores(saved);
+    },
     saveBestScores: (scores) => {
       store.set(STORAGE_KEYS.bestScores, JSON.stringify(scores));
     },
     clearBestScores: () => {
-      store.remove(STORAGE_KEYS.bestScores);
-      store.remove(STORAGE_KEYS.legacyBestScores);
+      for (const key of [STORAGE_KEYS.bestScores, ...STORAGE_KEYS.legacyBestScores]) {
+        store.remove(key);
+      }
     },
   };
 }

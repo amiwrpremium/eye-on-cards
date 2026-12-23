@@ -75,6 +75,20 @@ jobs:
     with:
       tag: ${{ needs.release-please.outputs.tag }}
 
+  docker:
+    name: Publish the Docker image
+    needs: release-please
+    if: needs.release-please.outputs.created == 'true'
+    permissions:
+      attestations: write
+      contents: read
+      id-token: write
+      packages: write
+      security-events: write
+    uses: ./.github/workflows/docker.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag }}
+
   provenance:
     name: SLSA provenance
     needs: [release-please, deploy]

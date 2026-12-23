@@ -53,6 +53,8 @@ jobs:
           # renovate: datasource=github-releases depName=lycheeverse/lychee extractVersion=^lychee-(?<version>.+)$
           lycheeVersion: v0.24.2
           jobSummary: true
+          # Outside the checkout, so the checks after this one don't read the report as a project file.
+          output: ${{ runner.temp }}/lychee/out.md
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:

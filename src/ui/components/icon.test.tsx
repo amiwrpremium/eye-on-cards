@@ -28,15 +28,25 @@ describe('Icon', () => {
 });
 
 describe('AppLogo', () => {
-  test('is decorative and sized', () => {
-    const { container } = render(<AppLogo size={40} />);
-    const svg = container.querySelector('svg');
-    expect(svg?.getAttribute('aria-hidden')).toBe('true');
-    expect(svg?.getAttribute('width')).toBe('40');
+  test('shows the logo drawn from the app icon', () => {
+    const { container } = render(<AppLogo />);
+    const image = container.querySelector('img');
+    expect(image?.getAttribute('src')).toEndWith('/app-logo.png');
+    expect(image?.getAttribute('class')).toBe('app-logo');
   });
 
-  test('defaults to 32 pixels', () => {
+  test('is decorative, since the app name is beside it', () => {
     const { container } = render(<AppLogo />);
-    expect(container.querySelector('svg')?.getAttribute('height')).toBe('32');
+    expect(container.querySelector('img')?.getAttribute('alt')).toBe('');
+  });
+
+  test('is sized, 32 pixels by default', () => {
+    const { container, rerender } = render(<AppLogo />);
+    const image = (): HTMLImageElement | null => container.querySelector('img');
+    expect(image()?.getAttribute('width')).toBe('32');
+    expect(image()?.getAttribute('height')).toBe('32');
+    rerender(<AppLogo size={40} />);
+    expect(image()?.getAttribute('width')).toBe('40');
+    expect(image()?.getAttribute('height')).toBe('40');
   });
 });

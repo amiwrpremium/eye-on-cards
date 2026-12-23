@@ -1,5 +1,10 @@
 import type { JSX } from 'preact';
 
+import logo from '../assets/app-logo.png';
+
+/** The build gives the logo's address relative to this script, not the page. */
+const LOGO_URL = new URL(logo, import.meta.url).href;
+
 interface IconShape {
   readonly paths: readonly string[];
   readonly circles?: readonly (readonly [cx: number, cy: number, r: number])[];
@@ -83,20 +88,10 @@ export function Icon({ name, size = 24, class: className }: IconProps): JSX.Elem
   );
 }
 
-/** The app mark: a white card with an eye, on an indigo tile. */
+/**
+ * The app's logo, drawn from the app icon artwork by `bun run icons`. It sits
+ * beside the app's name, so it is decorative.
+ */
 export function AppLogo({ size = 32 }: { readonly size?: number }): JSX.Element {
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <rect width="48" height="48" rx="12" fill="#4355b9" />
-      <rect x="14" y="9" width="20" height="30" rx="3.5" fill="#fff" />
-      <path
-        d="M17.5 24s2.4-4.2 6.5-4.2 6.5 4.2 6.5 4.2-2.4 4.2-6.5 4.2-6.5-4.2-6.5-4.2z"
-        fill="none"
-        stroke="#4355b9"
-        stroke-width="2"
-        stroke-linejoin="round"
-      />
-      <circle cx="24" cy="24" r="2.1" fill="#4355b9" />
-    </svg>
-  );
+  return <img class="app-logo" src={LOGO_URL} width={size} height={size} alt="" />;
 }

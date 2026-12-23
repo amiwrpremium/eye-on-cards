@@ -38,6 +38,11 @@ body:has(.snackbar) .screen {
   white-space: nowrap;
 }
 
+.app-logo {
+  display: block;
+  flex: none;
+}
+
 .brand__name {
   font-size: 1.25rem;
   font-weight: 500;

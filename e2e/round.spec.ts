@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 
 import {
   PROMPTS,
@@ -10,6 +10,16 @@ import {
   playRound,
   startRound,
 } from './support/game.ts';
+
+async function box(
+  locator: Locator,
+): Promise<{ x: number; y: number; width: number; height: number }> {
+  const found = await locator.boundingBox();
+  if (found === null) {
+    throw new Error('The element is not on screen');
+  }
+  return found;
+}
 
 test.describe('A round', () => {
   test('deals cards one at a time', async ({ page }) => {
@@ -50,6 +60,26 @@ test.describe('A round', () => {
       page.getByRole('heading', { name: 'How many times has this card been played?' }),
     ).toBeVisible();
     await expect(page.getByRole('banner')).toContainText('Card 3 of 52');
+  });
+
+  test('offers 0 to 8 on two rows with eight decks', async ({ page }) => {
+    await openHome(page, { clock: true });
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('slider', { name: 'Number of decks' }).press('End');
+    await page.getByRole('button', { name: 'Back' }).click();
+    await startRound(page);
+    await expect(page.getByRole('banner')).toContainText('Card 1 of 416');
+    await page.clock.runFor(TIMING.firstQuestion);
+    const answers = page.getByRole('button', { name: /^Played/ });
+    await expect(answers).toHaveCount(9);
+    await expect(answers.last()).toHaveAccessibleName('Played 8 times');
+    await expect(page.locator('.play__keys')).toContainText('Press 0–8 to answer');
+    // Five on the first row and four under them, still big enough to tap.
+    const zero = await box(answers.nth(0));
+    const five = await box(answers.nth(5));
+    expect(five.y).toBeGreaterThanOrEqual(zero.y + zero.height);
+    expect(Math.abs(five.x - zero.x)).toBeLessThan(1);
+    expect(zero.width).toBeGreaterThanOrEqual(48);
   });
 
   test('scores a perfect round and saves the best score', async ({ page }) => {

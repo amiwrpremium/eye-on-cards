@@ -53,6 +53,30 @@ test.describe('Settings', () => {
     await expect(page.locator('.best-tile')).toContainText('—');
   });
 
+  test('slows a card down to 10 s at the left end of the speed slider', async ({ page }) => {
+    const speed = page.getByRole('group', { name: /^Speed/ });
+    await speed.getByRole('slider', { name: 'Seconds per card' }).press('Home');
+    await expect(speed).toHaveAccessibleName('Speed · 10 s per card');
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(page.getByRole('region', { name: 'Round rules' })).toContainText(
+      '1 deck · 10 s per card',
+    );
+  });
+
+  test('slides past the deck buttons, up to 8 decks, and keeps it', async ({ page }) => {
+    const decks = page.getByRole('group', { name: /^Decks/ });
+    await expect(decks).toHaveAccessibleName('Decks · 1 deck, 52 cards');
+    await decks.getByRole('slider', { name: 'Number of decks' }).press('End');
+    await expect(decks).toHaveAccessibleName('Decks · 8 decks, 416 cards');
+    await expect(decks.getByRole('radio', { checked: true })).toHaveCount(0);
+    await page.reload();
+    await expect(decks).toHaveAccessibleName('Decks · 8 decks, 416 cards');
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(page.getByRole('region', { name: 'Round rules' })).toContainText(
+      '8 decks · Normal',
+    );
+  });
+
   test('sets when questions start and how far apart they are with sliders', async ({ page }) => {
     const first = page.getByRole('group', { name: /^First question after/ });
     await first.getByRole('slider', { name: 'Cards before the first question' }).press('Home');

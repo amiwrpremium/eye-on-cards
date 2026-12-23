@@ -26,6 +26,13 @@ const ICONS = {
     ],
   },
   info: { paths: ['M12 11v5', 'M12 8h.01'], circles: [[12, 12, 9]] },
+  lightbulb: {
+    paths: [
+      'M9 18h6',
+      'M10 21h4',
+      'M12 3a6 6 0 0 0-3.7 10.7c.8.6 1.2 1.4 1.2 2.3h5c0-.9.4-1.7 1.2-2.3A6 6 0 0 0 12 3z',
+    ],
+  },
   moon: { paths: ['M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'] },
   play: { paths: ['M8 5.5v13l10-6.5z'], filled: true },
   settings: {

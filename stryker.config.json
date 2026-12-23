@@ -3,7 +3,7 @@
   "_comment": "Mutation testing: changes the game rules and round logic on purpose and checks that a test fails each time.",
   "testRunner": "command",
   "commandRunner": {
-    "command": "bun test src/domain src/application"
+    "command": "bun test --bail --timeout 60000 src/domain src/application"
   },
   "mutate": ["src/domain/**/*.ts", "src/application/**/*.ts", "!src/**/*.test.ts"],
   "coverageAnalysis": "off",

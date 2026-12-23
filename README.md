@@ -12,12 +12,15 @@
 
 [![CI](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/ci.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/ci.yml)
 [![Lint](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/lint.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/lint.yml)
+[![Compatibility](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/compatibility.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/compatibility.yml)
 [![CodeQL](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/codeql.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/codeql.yml)
 [![OSV-Scanner](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/osv-scanner.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/osv-scanner.yml)
 [![Semgrep](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/semgrep.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/semgrep.yml)
 [![Trivy](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/trivy.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/trivy.yml)
 [![Gitleaks](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/gitleaks.yml)
 [![TruffleHog](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/trufflehog.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/trufflehog.yml)
+[![Grype](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/grype.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/grype.yml)
+[![zizmor](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/zizmor.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/zizmor.yml)
 
 <!-- Quality -->
 
@@ -25,6 +28,7 @@
 [![Codacy grade](https://app.codacy.com/project/badge/Grade/e03a2764db684ae3a4f0ca87826f92c8)](https://app.codacy.com/gh/amiwrpremium/eye-on-cards/dashboard)
 [![Codacy coverage](https://app.codacy.com/project/badge/Coverage/e03a2764db684ae3a4f0ca87826f92c8)](https://app.codacy.com/gh/amiwrpremium/eye-on-cards/dashboard)
 [![Mutation testing](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/mutation.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/mutation.yml)
+[![Links](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/links.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/links.yml)
 [![Type coverage](https://img.shields.io/badge/type%20coverage-100%25-brightgreen)](package.json)
 [![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](tsconfig.json)
 
@@ -112,14 +116,17 @@ browsers. Every `make` command runs a script from `package.json`.
 | `make dev`         | Development server with hot reload                                                |
 | `make build`       | Production build into `dist/`                                                     |
 | `make preview`     | Builds, then serves `dist/` under `/eye-on-cards/` like GitHub Pages              |
-| `make check`       | Every check CI runs except the browser tests                                      |
+| `make check`       | Every check CI runs except the browser tests and the security scans               |
 | `make ci`          | Every check CI runs, browser tests included                                       |
 | `make test`        | Unit tests                                                                        |
 | `make coverage`    | Unit tests; fails below 100% line and function coverage                           |
 | `make e2e`         | Browser tests in Chromium, Firefox, WebKit and two phones                         |
 | `make mutation`    | Mutation testing of the game rules with Stryker                                   |
-| `make lint`        | Every linter: code, CSS, Markdown, shell, spelling, types, licenses               |
+| `make lint`        | Every linter: code, CSS, Markdown, shell, spelling, typos, links, config schemas  |
 | `make typecheck`   | TypeScript in strict mode, app and service worker                                 |
+| `make audit`       | Known vulnerabilities in dependencies, with `bun audit`                           |
+| `make security`    | Secret, dependency and workflow scans with gitleaks, OSV-Scanner, Trivy, zizmor   |
+| `make links-web`   | Every link in the docs, links to other sites included                             |
 | `make format`      | Formats everything with Prettier                                                  |
 | `make size`        | Builds, then checks the size budgets                                              |
 | `make lighthouse`  | Lighthouse audit of the production build                                          |
@@ -130,10 +137,11 @@ browsers. Every `make` command runs a script from `package.json`.
 
 ### Git hooks
 
-[Lefthook](https://lefthook.dev) runs on every commit: lint, format, spell check, type check and
-a secret scan of staged files, and [Conventional Commits](https://www.conventionalcommits.org) for
-the message. Before each push it runs the unit tests, the unused-code check, type coverage, the
-build and the size budgets.
+[Lefthook](https://lefthook.dev) runs on every commit: lint, format, spell check, typos, links,
+type check and a secret scan of staged files, and
+[Conventional Commits](https://www.conventionalcommits.org) for the message. Before each push it
+runs the unit tests, the unused-code check, type coverage, the build, HTML validation, the size
+budgets and `bun audit`.
 
 ## Project layout
 

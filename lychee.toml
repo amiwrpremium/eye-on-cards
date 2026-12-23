@@ -14,5 +14,5 @@ exclude = [
   '^https://app\.codacy\.com/project/badge/',
   '^https://codecov\.io/.+/graph/badge\.svg',
   '^https://github\.com/.+/actions/workflows/.+/badge\.svg',
-  '^https://api\.securityscorecards\.dev/',
+  '^https://api\.scorecard\.dev/',
 ]

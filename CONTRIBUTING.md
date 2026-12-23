@@ -23,7 +23,7 @@ open a pull request.
 Before pushing, run the same checks CI runs:
 
 ```sh
-make check   # lint, spelling, formatting, types, unit tests, build and size budgets
+make check   # lint, spelling, typos, links, schemas, formatting, types, audit, tests, build, size
 make e2e     # browser tests
 ```
 

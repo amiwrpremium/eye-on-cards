@@ -95,7 +95,7 @@ Screenshots of every screen, at phone and desktop size in both themes, are in
 ## How a round works
 
 1. All decks are shuffled into one pile, with a riffle on screen.
-2. Cards are dealt one by one, from 10 s down to 0.3 s each, with a short blank in between.
+2. Cards are dealt one by one, from 0.3 s to 10 s each, with a short blank in between.
 3. After the first few cards, and then every few cards at random, a card appears with a dashed
    border.
 4. Say how many times it has been played, from 0 up to the number of decks, since a card can't

@@ -22,8 +22,11 @@ export const DECK_OPTIONS = [1, 2, 3, 4] as const;
 /** How long each card stays on screen, in milliseconds. */
 export const CARD_MS_RANGE: Range = { min: 300, max: 10_000, step: 100 };
 
-/** Named card times, offered as buttons beside the slider. */
-export const SPEED_OPTIONS = ['verySlow', 'slow', 'normal', 'fast', 'veryFast'] as const;
+/**
+ * Named card times, offered as buttons beside the slider. Like every other
+ * setting they run from the smallest value to the largest: shortest time first.
+ */
+export const SPEED_OPTIONS = ['veryFast', 'fast', 'normal', 'slow', 'verySlow'] as const;
 export type Speed = (typeof SPEED_OPTIONS)[number];
 
 /**
@@ -66,11 +69,11 @@ export const WHICH_CARD_CHOICES = 4;
 
 /** How long each card stays on screen at each named speed. */
 export const CARD_DISPLAY_MS: Readonly<Record<Speed, number>> = {
-  verySlow: 4000,
-  slow: 2500,
-  normal: 1500,
-  fast: 800,
   veryFast: 500,
+  fast: 800,
+  normal: 1500,
+  slow: 2500,
+  verySlow: 4000,
 };
 
 export interface RoundConfig {

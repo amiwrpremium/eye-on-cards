@@ -37,21 +37,21 @@ describe('format', () => {
   test('speed', () => {
     const times = SPEED_OPTIONS.map((speed) => CARD_DISPLAY_MS[speed]);
     expect(SPEED_OPTIONS.map((speed) => speedName(speed))).toEqual([
-      'Very slow',
-      'Slow',
-      'Normal',
-      'Fast',
       'Very fast',
+      'Fast',
+      'Normal',
+      'Slow',
+      'Very slow',
     ]);
     expect(times.map((cardMs) => speedLabel(cardMs))).toEqual(
       SPEED_OPTIONS.map((speed) => speedName(speed)),
     );
     expect(times.map((cardMs) => speedSeconds(cardMs))).toEqual([
-      '4 s',
-      '2.5 s',
-      '1.5 s',
-      '0.8 s',
       '0.5 s',
+      '0.8 s',
+      '1.5 s',
+      '2.5 s',
+      '4 s',
     ]);
     expect(speedHint(1500)).toBe('1.5 s per card');
   });

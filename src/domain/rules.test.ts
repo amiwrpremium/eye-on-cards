@@ -38,9 +38,9 @@ describe('rules', () => {
     expect(frequencyFor(DEFAULT_ROUND_CONFIG.minGap, DEFAULT_ROUND_CONFIG.maxGap)).toBe('normal');
   });
 
-  test('faster speeds show cards for less time', () => {
+  test('lists the speeds from the shortest card time to the longest', () => {
     const times = SPEED_OPTIONS.map((speed) => CARD_DISPLAY_MS[speed]);
-    expect(times).toEqual(times.toSorted((a, b) => b - a));
+    expect(times).toEqual(times.toSorted((a, b) => a - b));
   });
 
   test.each(FREQUENCY_OPTIONS)('%s questions have a gap range the slider can set', (frequency) => {

@@ -1,6 +1,10 @@
 # syntax=docker/dockerfile:1
 # check=error=true
 
+# slim: the default image. otel: the same, on the nginx image that has the
+# OpenTelemetry module, for the monitoring setup in compose.monitoring.yaml.
+ARG NGINX_VARIANT=slim
+
 # Eye on Cards served by nginx as an unprivileged user, with a config it can't change.
 #   make docker-build   build it as eye-on-cards:local
 #   make up             build and start it with Docker Compose on http://localhost:8080
@@ -27,7 +31,9 @@ RUN bun run build \
   && sh scripts/nginx-csp.sh dist/index.html > content-security-policy.conf
 
 # 2. Serve it with the official nginx image, run as its unprivileged nginx user.
-FROM nginx:1.30.9-alpine-slim@sha256:2192246648c6f5e77d39051cc572201eca0eb006a4bad0347eeab4768415b682
+FROM nginx:1.30.9-alpine-slim@sha256:2192246648c6f5e77d39051cc572201eca0eb006a4bad0347eeab4768415b682 AS nginx-slim
+FROM nginx:1.30.9-alpine-otel@sha256:9f3fd297efb9e047fc24fbef40628e1e525e9e6a22fffcb769111e3f3032c99e AS nginx-otel
+FROM nginx-${NGINX_VARIANT}
 
 LABEL org.opencontainers.image.title="Eye on Cards" \
   org.opencontainers.image.description="Train your card memory: cards are dealt one by one; say how many times each has been played." \
@@ -42,7 +48,8 @@ LABEL org.opencontainers.image.title="Eye on Cards" \
 # stays at the pinned version), and none of the base image's start-up scripts,
 # default config or default page.
 RUN apk upgrade --no-cache \
-  && rm -rf /docker-entrypoint.sh /docker-entrypoint.d /etc/nginx/conf.d /usr/share/nginx/html
+  && rm -rf /docker-entrypoint.sh /docker-entrypoint.d /etc/nginx/conf.d /usr/share/nginx/html \
+  && mkdir -p /etc/eye-on-cards/modules.d /etc/eye-on-cards/http.d
 
 # Owned by root, so the server can read the config and the site but not change them.
 COPY docker/nginx.conf docker/security-headers.conf /etc/eye-on-cards/

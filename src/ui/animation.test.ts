@@ -7,6 +7,7 @@ import {
   drain,
   isMotionReduced,
   popIn,
+  riffle,
   shake,
 } from './animation.ts';
 
@@ -59,6 +60,33 @@ describe('motion helpers', () => {
     const element = document.createElement('div');
     Object.defineProperty(element, 'animate', { value: undefined });
     expect(popIn(element)).toBeNull();
+  });
+});
+
+describe('riffle', () => {
+  test('sends even cards left and odd cards right, a little later each', () => {
+    setReducedMotion(false);
+    const left = animatedElement();
+    const right = animatedElement();
+    riffle(left.element, 0, 1000);
+    riffle(right.element, 3, 1000);
+    const [leftFrames, leftOptions] = left.animate.mock.calls[0] as [
+      Keyframe[],
+      KeyframeAnimationOptions,
+    ];
+    const [rightFrames, rightOptions] = right.animate.mock.calls[0] as [
+      Keyframe[],
+      KeyframeAnimationOptions,
+    ];
+    expect(String(leftFrames[1]?.['transform'])).toContain('translate(-58px');
+    expect(String(rightFrames[1]?.['transform'])).toContain('translate(58px');
+    expect(leftOptions).toMatchObject({ duration: 1000, delay: 0 });
+    expect(rightOptions).toMatchObject({ delay: 54 });
+  });
+
+  test('stays still with reduced motion', () => {
+    setReducedMotion(true);
+    expect(riffle(animatedElement().element, 1, 1000)).toBeNull();
   });
 });
 

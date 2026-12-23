@@ -44,6 +44,36 @@ export function dealIn(element: Element | null): Animation | null {
   );
 }
 
+/**
+ * One card of the shuffle: the pile splits into two halves, they riffle back
+ * together card by card, and the deck squares up. Even cards go left, odd
+ * cards right; later cards start a little later, so the halves interleave.
+ */
+export function riffle(
+  element: Element | null,
+  index: number,
+  durationMs: number,
+): Animation | null {
+  const side = index % 2 === 0 ? -1 : 1;
+  const lift = -2 * index;
+  return animateMotion(
+    element,
+    [
+      { transform: `translate(0, ${lift}px) rotate(0deg)`, offset: 0 },
+      {
+        transform: `translate(${side * 58}px, ${lift + 10}px) rotate(${side * 9}deg)`,
+        offset: 0.3,
+      },
+      {
+        transform: `translate(${side * 22}px, ${lift - 6}px) rotate(${side * 3}deg)`,
+        offset: 0.62,
+      },
+      { transform: `translate(0, ${lift}px) rotate(0deg)`, offset: 1 },
+    ],
+    { duration: durationMs, delay: index * 18, easing: EASE_STANDARD, fill: 'backwards' },
+  );
+}
+
 /** A gentle scale-in for banners and the score. */
 export function popIn(element: Element | null): Animation | null {
   return animateMotion(

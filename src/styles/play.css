@@ -314,3 +314,30 @@
     text-align: left;
   }
 }
+
+/* The shuffle before the first card. */
+.shuffle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.shuffle__pile {
+  --card-width: min(150px, 38vw, 26dvh);
+
+  position: relative;
+  width: var(--card-width);
+  aspect-ratio: 5 / 7;
+}
+
+.shuffle__card {
+  position: absolute;
+  inset: 0;
+  box-shadow: var(--card-shadow-small);
+}
+
+.shuffle__caption {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}

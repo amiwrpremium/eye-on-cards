@@ -11,15 +11,21 @@ import {
   type AnswerRecord,
   type RoundState,
 } from '../../domain/round.ts';
-import { ANSWER_CHOICES, ANSWER_TIME_MS, type RoundConfig } from '../../domain/rules.ts';
-import { dealIn, popIn, shake } from '../animation.ts';
+import {
+  ANSWER_CHOICES,
+  ANSWER_TIME_MS,
+  SHUFFLE_MS,
+  type DeckCount,
+  type RoundConfig,
+} from '../../domain/rules.ts';
+import { cancelAnimation, dealIn, popIn, riffle, shake } from '../animation.ts';
 import { Dialog } from '../components/dialog.tsx';
 import { Icon } from '../components/icon.tsx';
-import { PlayingCard } from '../components/playing-card.tsx';
+import { CardBack, PlayingCard } from '../components/playing-card.tsx';
 import { ProgressBar } from '../components/progress-bar.tsx';
 import { TimerBar } from '../components/timer-bar.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
-import { configLabel, formatDuration, timesLabel } from '../format.ts';
+import { configLabel, deckLabel, formatDuration, timesLabel } from '../format.ts';
 import { useDocumentTitle, useKeyDown, useNow } from '../hooks.ts';
 import { useServices } from '../services.tsx';
 
@@ -71,6 +77,9 @@ function announcement(state: RoundState): string {
     case 'feedback': {
       const { title, detail } = feedbackText(state.record);
       return `${title} ${detail}`;
+    }
+    case 'shuffling': {
+      return `Shuffling ${deckLabel(state.config.decks)}.`;
     }
     case 'ready':
     case 'gap':
@@ -166,6 +175,33 @@ function FeedbackBanner({ record }: { readonly record: AnswerRecord }): JSX.Elem
         <span class="banner__title">{title}</span>
         <span class="banner__detail">{detail}</span>
       </div>
+    </div>
+  );
+}
+
+/** Cards in the shuffle animation; enough to look like a pile. */
+const SHUFFLE_CARDS = 10;
+
+/** The pile splitting and riffling back together while the decks are shuffled. */
+function Shuffle({ decks }: { readonly decks: DeckCount }): JSX.Element {
+  const pile = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const cards = [...(pile.current?.children ?? [])];
+    const animations = cards.map((card, index) => riffle(card, index, SHUFFLE_MS - 400));
+    return () => {
+      for (const animation of animations) {
+        cancelAnimation(animation);
+      }
+    };
+  }, []);
+  return (
+    <div class="shuffle">
+      <div class="shuffle__pile" ref={pile} aria-hidden="true">
+        {Array.from({ length: SHUFFLE_CARDS }, (_, index) => (
+          <CardBack key={index} class="shuffle__card" />
+        ))}
+      </div>
+      <p class="shuffle__caption">Shuffling {deckLabel(decks)}…</p>
     </div>
   );
 }
@@ -287,7 +323,9 @@ export function PlayScreen({
       <TopBar
         align="center"
         leading={<IconButton icon="close" label="End round" onClick={exit} />}
-        title={`Card ${Math.max(1, state.dealt)} of ${total}`}
+        title={
+          state.phase === 'shuffling' ? 'Shuffling' : `Card ${Math.max(1, state.dealt)} of ${total}`
+        }
       />
       <div class="play__status">
         <ProgressBar label="Round progress" value={state.dealt} max={total} />
@@ -302,7 +340,9 @@ export function PlayScreen({
           {announcement(state)}
         </p>
 
-        {!isQuestion && (
+        {state.phase === 'shuffling' && <Shuffle decks={state.config.decks} />}
+
+        {!isQuestion && state.phase !== 'shuffling' && (
           <div class="play__deal">
             <DealtCard state={state} />
             {state.phase === 'showing' && timing.durationMs !== null && (

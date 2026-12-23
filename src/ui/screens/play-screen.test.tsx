@@ -10,6 +10,7 @@ import {
   CARD_DISPLAY_MS,
   CARD_GAP_MS,
   FEEDBACK_MS,
+  SHUFFLE_MS,
   type RoundConfig,
 } from '../../domain/rules.ts';
 import { ServicesContext } from '../services.tsx';
@@ -18,7 +19,8 @@ import { PlayScreen, type PlayScreenProps } from './play-screen.tsx';
 const SEED = 7;
 const ONE_DECK: RoundConfig = { decks: 1, speed: 'normal', firstQuestion: 8, frequency: 'normal' };
 const DISPLAY = CARD_DISPLAY_MS.normal;
-const FIRST_QUESTION_AT = 8 * DISPLAY + 7 * CARD_GAP_MS;
+/** From opening the screen: the shuffle, then eight cards and the gaps between them. */
+const FIRST_QUESTION_AT = SHUFFLE_MS + 8 * DISPLAY + 7 * CARD_GAP_MS;
 
 interface Setup {
   readonly services: TestServices;
@@ -68,21 +70,32 @@ function rightAnswer(expected: RoundState, dealt: number): number {
 }
 
 describe('PlayScreen', () => {
-  test('deals the first card straight away', () => {
-    const { services, expected } = setup();
+  test('shuffles with a riffle before the first card', async () => {
+    const { advance, services } = setup();
+    expect(screen.getByRole('banner').textContent).toContain('Shuffling');
+    expect(screen.getByText('Shuffling 1 deck…')).toBeDefined();
+    expect(screen.getByRole('status').textContent).toBe('Shuffling 1 deck.');
+    expect(services.sound.played).toEqual(['shuffle']);
+    await advance(SHUFFLE_MS - 1);
+    expect(screen.queryByRole('img')).toBeNull();
+  });
+
+  test('deals the first card once the shuffle is done', async () => {
+    const { advance, services, expected } = setup();
+    await advance(SHUFFLE_MS);
     const first = expected.shoe[0]!;
     expect(screen.getByRole('banner').textContent).toContain('Card 1 of 52');
     expect(screen.getByRole('img', { name: cardName(first) })).toBeDefined();
     expect(screen.getByText(cardName(first), { selector: '[role="status"]' })).toBeDefined();
     expect(screen.getByText('1 deck · Normal')).toBeDefined();
     expect(screen.getByText('Questions start after 8 cards')).toBeDefined();
-    expect(services.sound.played).toEqual(['deal']);
+    expect(services.sound.played).toEqual(['shuffle', 'deal']);
     expect(document.title).toBe('Playing · Eye on Cards');
   });
 
   test('clears the card during the gap, then deals the next', async () => {
     const { advance, expected } = setup();
-    await advance(DISPLAY);
+    await advance(SHUFFLE_MS + DISPLAY);
     expect(screen.queryByRole('img')).toBeNull();
     await advance(CARD_GAP_MS);
     expect(screen.getByRole('img', { name: cardName(expected.shoe[1]!) })).toBeDefined();

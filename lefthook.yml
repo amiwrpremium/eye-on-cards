@@ -43,6 +43,20 @@ pre-commit:
         - run: '! command -v lychee > /dev/null'
       run: lychee --offline {staged_files}
 
+    - name: dockerfile
+      glob: 'Dockerfile'
+      # Runs when hadolint is installed (`make bootstrap` installs it).
+      skip:
+        - run: '! command -v hadolint > /dev/null'
+      run: hadolint {staged_files}
+
+    - name: compose file
+      glob: 'compose.yaml'
+      # Runs when Docker is installed.
+      skip:
+        - run: '! command -v docker > /dev/null'
+      run: docker compose config --quiet
+
     - name: secrets
       # Runs when gitleaks is installed (`make bootstrap` installs it).
       skip:

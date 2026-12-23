@@ -9,18 +9,36 @@ import { summarize, type RoundSummary } from '../domain/summary.ts';
 import type { ApplyUpdate, Install } from '../application/ports.ts';
 import { Snackbar } from './components/snackbar.tsx';
 import { useRouter } from './router.ts';
-import { HomeScreen } from './screens/home-screen.tsx';
+import { HomeScreen, type InstallOffer } from './screens/home-screen.tsx';
 import { HowToScreen } from './screens/how-to-screen.tsx';
 import { PlayScreen } from './screens/play-screen.tsx';
 import { ResultsScreen } from './screens/results-screen.tsx';
 import { SettingsScreen, type InstallState } from './screens/settings-screen.tsx';
-import { useServices } from './services.tsx';
+import { useServices, type InstallHelp } from './services.tsx';
 
 interface RoundResult {
   readonly state: RoundState;
   readonly summary: RoundSummary;
   readonly best: number | null;
   readonly isNewBest: boolean;
+}
+
+/** The install card Home shows, if any: the browser's own prompt comes before manual steps. */
+function homeInstallOffer(
+  runInstall: (() => Promise<void>) | null,
+  installHelp: InstallHelp,
+  onDismiss: () => void,
+): InstallOffer | null {
+  if (runInstall !== null) {
+    return {
+      kind: 'prompt',
+      onInstall: () => {
+        void runInstall();
+      },
+      onDismiss,
+    };
+  }
+  return installHelp === 'manual' ? { kind: 'manual', onDismiss } : null;
 }
 
 /** The app shell: owns settings, scores and the current screen. */
@@ -125,6 +143,12 @@ export function App(): JSX.Element {
           },
         };
 
+  const installOffer = isInstallDismissed
+    ? null
+    : homeInstallOffer(runInstall, services.installHelp, () => {
+        setInstallDismissed(true);
+      });
+
   let screen: JSX.Element | null;
   switch (route) {
     case 'home': {
@@ -148,18 +172,7 @@ export function App(): JSX.Element {
           onOpenHowTo={() => {
             navigate('how-to');
           }}
-          {...(runInstall === null || isInstallDismissed
-            ? {}
-            : {
-                installOffer: {
-                  onInstall: () => {
-                    void runInstall();
-                  },
-                  onDismiss: () => {
-                    setInstallDismissed(true);
-                  },
-                },
-              })}
+          {...(installOffer === null ? {} : { installOffer })}
         />
       );
       break;

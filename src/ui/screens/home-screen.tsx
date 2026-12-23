@@ -4,10 +4,18 @@ import { bestFor, type BestScores } from '../../domain/best-scores.ts';
 import type { RoundConfig } from '../../domain/rules.ts';
 import type { ResolvedTheme } from '../../domain/settings.ts';
 import { AppLogo, Icon } from '../components/icon.tsx';
+import { ManualInstallSteps } from '../components/install-steps.tsx';
 import { CardBack, PlayingCard } from '../components/playing-card.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
 import { configLabel, percentLabel, questionsSummary, speedHint } from '../format.ts';
 import { APP_NAME, useDocumentTitle, useFocusOnMount } from '../hooks.ts';
+
+/** What Home can offer to help install the app. */
+export type InstallOffer =
+  /** The browser can install it: the card has an Install button. */
+  | { readonly kind: 'prompt'; readonly onInstall: () => void; readonly onDismiss: () => void }
+  /** Safari on iPhone and iPad can't: the card shows the Share menu steps. */
+  | { readonly kind: 'manual'; readonly onDismiss: () => void };
 
 export interface HomeScreenProps {
   readonly round: RoundConfig;
@@ -19,11 +27,8 @@ export interface HomeScreenProps {
   readonly onStart: () => void;
   readonly onOpenSettings: () => void;
   readonly onOpenHowTo: () => void;
-  /** Shown when the browser offers to install the app. */
-  readonly installOffer?: {
-    readonly onInstall: () => void;
-    readonly onDismiss: () => void;
-  };
+  /** Shown when this device can install the app. */
+  readonly installOffer?: InstallOffer;
 }
 
 export function HomeScreen({
@@ -105,18 +110,25 @@ export function HomeScreen({
                   Install {APP_NAME}
                 </h2>
                 <p class="install-card__body">Opens full screen and works offline.</p>
+                {installOffer.kind === 'manual' && (
+                  <p class="install-card__body">
+                    <ManualInstallSteps />
+                  </p>
+                )}
               </div>
               <div class="install-card__actions">
                 <button type="button" class="button button--text" onClick={installOffer.onDismiss}>
                   Not now
                 </button>
-                <button
-                  type="button"
-                  class="button button--filled"
-                  onClick={installOffer.onInstall}
-                >
-                  Install
-                </button>
+                {installOffer.kind === 'prompt' && (
+                  <button
+                    type="button"
+                    class="button button--filled"
+                    onClick={installOffer.onInstall}
+                  >
+                    Install
+                  </button>
+                )}
               </div>
             </section>
           )}

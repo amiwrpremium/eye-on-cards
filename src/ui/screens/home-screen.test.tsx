@@ -85,12 +85,22 @@ describe('HomeScreen', () => {
   });
 
   test('offers to install when the browser allows it', () => {
-    const offer = { onInstall: mock(), onDismiss: mock() };
+    const offer = { kind: 'prompt', onInstall: mock(), onDismiss: mock() } as const;
     renderHome({ installOffer: offer });
     expect(screen.getByRole('region', { name: 'Install Eye on Cards' })).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Install' }));
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
     expect(offer.onInstall).toHaveBeenCalledTimes(1);
+    expect(offer.onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  test('shows the Share menu steps where the browser has no Install button', () => {
+    const offer = { kind: 'manual', onDismiss: mock() } as const;
+    renderHome({ installOffer: offer });
+    const card = screen.getByRole('region', { name: 'Install Eye on Cards' });
+    expect(card.textContent).toContain('Share, then Add to Home Screen.');
+    expect(screen.queryByRole('button', { name: 'Install' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
     expect(offer.onDismiss).toHaveBeenCalledTimes(1);
   });
 

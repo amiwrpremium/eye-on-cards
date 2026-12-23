@@ -301,10 +301,36 @@ describe('App', () => {
     expect(screen.queryByRole('region', { name: 'Install Eye on Cards' })).toBeNull();
   });
 
-  test('explains manual install steps where needed', () => {
+  test('explains manual install steps on Home and in Settings where needed', () => {
     renderApp(createTestServices(SEED, 'manual'));
+    const card = screen.getByRole('region', { name: 'Install Eye on Cards' });
+    expect(card.textContent).toContain('Add to Home Screen');
+    expect(screen.queryByRole('button', { name: 'Install' })).toBeNull();
+
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
     expect(screen.getByText(/Add to Home Screen/)).toBeDefined();
+  });
+
+  test('hides the manual install steps on Home for this visit when dismissed', () => {
+    renderApp(createTestServices(SEED, 'manual'));
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    expect(screen.queryByRole('region', { name: 'Install Eye on Cards' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(screen.getByText(/Add to Home Screen/)).toBeDefined();
+  });
+
+  test('prefers the browser install prompt to manual steps', async () => {
+    const services = renderApp(createTestServices(SEED, 'manual'));
+    await act(() => {
+      services.offerInstall(mock(() => Promise.resolve(true)));
+    });
+    expect(screen.getByRole('button', { name: 'Install' })).toBeDefined();
+  });
+
+  test('shows no install card once installed', () => {
+    renderApp(createTestServices(SEED, 'installed'));
+    expect(screen.queryByRole('region', { name: 'Install Eye on Cards' })).toBeNull();
   });
 
   test('offers a waiting update on Home only', async () => {

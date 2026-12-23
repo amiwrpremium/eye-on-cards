@@ -17,9 +17,11 @@ changed. The [README](../../README.md#screenshots) links here.
 | [which-card.png](phone/light/which-card.png)                   | Four cards: which has been played the most?                | [Which-card questions](../game-rules.md#which-card-questions)   |
 | [which-card-feedback.png](phone/light/which-card-feedback.png) | The right card marked, with how many times each was played | [Which-card questions](../game-rules.md#which-card-questions)   |
 | [results.png](phone/light/results.png)                         | Score, skill, mistakes and every card in the order dealt   | [Answering and scoring](../game-rules.md#answering-and-scoring) |
+| [scoring-help.png](phone/light/scoring-help.png)               | How every score is worked out, behind the lightbulb        | [Answering and scoring](../game-rules.md#answering-and-scoring) |
 | [round-stopped.png](phone/light/round-stopped.png)             | The round stopped after leaving the app                    | [Fair play](../game-rules.md#fair-play)                         |
-| [settings.png](phone/light/settings.png)                       | Every setting, round rules first                           | [Round rules](../game-rules.md#round-rules)                     |
-| [how-to-play.png](phone/light/how-to-play.png)                 | The three steps, a tip and the disclaimer                  | [Disclaimer](../../DISCLAIMER.md)                               |
+| [settings.png](phone/light/settings.png)                       | Every setting, round rules first, with buttons and sliders | [Round rules](../game-rules.md#round-rules)                     |
+| [setting-tip.png](phone/light/setting-tip.png)                 | A setting explained behind its info button                 | [Round rules](../game-rules.md#round-rules)                     |
+| [how-to-play.png](phone/light/how-to-play.png)                 | The three steps, a tip, how scores work and the disclaimer | [Disclaimer](../../DISCLAIMER.md)                               |
 
 ## Phone, dark theme
 

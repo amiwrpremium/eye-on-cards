@@ -138,6 +138,9 @@ test.describe('Phone', () => {
     await expect(page.getByText(/^Skill takes out luck/)).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Results' })).toBeVisible();
     await capture(page, 'phone/light/results', { isFullPage: true });
+    await page.getByRole('button', { name: 'How scores work' }).click();
+    await expect(page.getByRole('dialog', { name: 'How scores work' })).toBeVisible();
+    await capture(page, 'phone/light/scoring-help');
   });
 
   test('round stopped', async ({ page }) => {
@@ -171,6 +174,9 @@ test.describe('Phone', () => {
     await page.getByRole('button', { name: 'Change round rules' }).click();
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
     await capture(page, 'phone/light/settings', { isFullPage: true });
+    await page.getByRole('button', { name: 'About Questions' }).click();
+    await expect(page.getByText(/between one question and the next/)).toBeVisible();
+    await capture(page, 'phone/light/setting-tip');
   });
 
   test('settings', async ({ page }) => {

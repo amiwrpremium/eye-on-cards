@@ -1,0 +1,41 @@
+# Eye on Cards with nginx, on http://localhost:8080.
+#
+#   docker compose up --detach --build --wait   build this checkout and start it (make up)
+#   docker compose down                          stop it (make down)
+#
+# To run a published image instead of building one, name it:
+#   EYE_ON_CARDS_IMAGE=ghcr.io/amiwrpremium/eye-on-cards:latest docker compose up --detach --no-build
+#
+# Every setting can be changed with an environment variable or a .env file
+# next to this one. See docs/self-hosting.md.
+
+name: eye-on-cards
+
+services:
+  web:
+    image: ${EYE_ON_CARDS_IMAGE:-eye-on-cards:local}
+    build:
+      context: .
+    ports:
+      # Only this computer by default. Set EYE_ON_CARDS_ADDRESS=0.0.0.0 to serve
+      # other devices, ideally behind a proxy that adds HTTPS: browsers install
+      # the app and keep it working offline only over HTTPS or on localhost.
+      - ${EYE_ON_CARDS_ADDRESS:-127.0.0.1}:${EYE_ON_CARDS_PORT:-8080}:8080
+    # Nothing in the container can be changed; nginx writes only to /tmp.
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m
+    user: '101:101'
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+    cpus: 1
+    pids_limit: 64
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'

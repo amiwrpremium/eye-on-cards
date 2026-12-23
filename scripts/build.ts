@@ -25,6 +25,8 @@ const NOT_PRECACHED = [
   /^\.nojekyll$/,
   /^robots\.txt$/,
   /LICENSE$/,
+  // Install icons: the system fetches them once, when the app is installed.
+  /^icons\/.+\.png$/,
 ];
 
 function fail(message: string, logs: readonly unknown[] = []): never {

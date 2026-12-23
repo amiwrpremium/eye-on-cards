@@ -7,7 +7,15 @@ import path from 'node:path';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { TIMING, chooseRound, openHome, playRound, startRound } from './support/game.ts';
+import {
+  TIMING,
+  answerFromMemory,
+  chooseRound,
+  dealUntil,
+  openHome,
+  playRound,
+  startRound,
+} from './support/game.ts';
 
 const DIRECTORY = path.join(import.meta.dirname, '..', 'docs', 'screenshots');
 const PHONE = {
@@ -101,6 +109,19 @@ test.describe('Phone', () => {
     });
   }
 
+  test('which-card question and feedback', async ({ page }) => {
+    await openHome(page, { clock: true });
+    await chooseRound(page, 2, 'Normal', 'Mixed');
+    await startRound(page);
+    const seen = await dealUntil(page, 'most');
+    await capture(page, 'phone/light/which-card');
+    await page
+      .getByRole('button', { name: await answerFromMemory(page, 'most', seen), exact: true })
+      .click();
+    await expect(page.locator('.banner')).toBeVisible();
+    await capture(page, 'phone/light/which-card-feedback');
+  });
+
   test('dealing', async ({ page }) => {
     await openHome(page, { clock: true });
     await startRound(page);
@@ -114,6 +135,7 @@ test.describe('Phone', () => {
     await chooseRound(page, 1, 'Fast');
     await startRound(page);
     await playRound(page, { answerRight: (question) => question % 5 !== 3, thinkMs: 1700 });
+    await expect(page.getByText(/^Skill takes out luck/)).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Results' })).toBeVisible();
     await capture(page, 'phone/light/results', { isFullPage: true });
   });

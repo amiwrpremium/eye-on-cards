@@ -21,6 +21,21 @@ function entry(correct: number, given: number | null, answerMs: number | null): 
   };
 }
 
+function whichEntry(answer: number, given: number | null): AnswerRecord {
+  const cards = [
+    { rank: '7', suit: 'hearts' },
+    { rank: 'Q', suit: 'spades' },
+    { rank: '2', suit: 'clubs' },
+    { rank: '5', suit: 'diamonds' },
+  ] as const;
+  return {
+    position: 12,
+    question: { kind: 'most', card: cards[answer]!, cards, counts: [0, 0, 0, 0], answer },
+    given,
+    answerMs: given === null ? null : 1000,
+  };
+}
+
 describe('percentOf', () => {
   test.each([
     [9, 11, 82],
@@ -52,9 +67,20 @@ describe('summarize', () => {
       percent: 40,
       saidTooFew: 1,
       saidTooMany: 1,
+      pickedWrongCard: 0,
       missed: 1,
       averageAnswerMs: 1650,
       mistakes: [answers[1]!, answers[2]!, answers[3]!],
+    });
+  });
+
+  test('counts a wrong card apart from counts said too high or too low', () => {
+    const answers = [whichEntry(3, 0), whichEntry(0, 3), whichEntry(1, 1), entry(2, 1, 900)];
+    expect(summarize({ config, answers })).toMatchObject({
+      correct: 1,
+      saidTooFew: 1,
+      saidTooMany: 0,
+      pickedWrongCard: 2,
     });
   });
 

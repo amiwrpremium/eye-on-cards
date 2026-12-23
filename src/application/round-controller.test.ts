@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { ManualScheduler, RecordingHaptics, RecordingSound } from '../../test/support/fakes.ts';
 import { mulberry32 } from '../domain/random.ts';
-import { timesPlayed } from '../../test/support/oracle.ts';
+import { trueAnswer } from '../../test/support/oracle.ts';
 import type { RoundState } from '../domain/round.ts';
 import {
   ANSWER_TIME_MS,
@@ -167,7 +167,7 @@ describe('RoundController', () => {
     expect(controller.snapshot.timing.durationMs).toBe(ANSWER_TIME_MS);
 
     scheduler.advance(2100);
-    controller.answer(timesPlayed(question, question.question.card));
+    controller.answer(trueAnswer(question, question.question));
     const { state, timing } = controller.snapshot;
     expect(state.phase).toBe('feedback');
     expect(state.answers[0]?.answerMs).toBe(2100);
@@ -260,19 +260,13 @@ describe('RoundController', () => {
     expect(seen.map((snapshot) => snapshot.state.phase)).toEqual(['shuffling']);
   });
 
-  test('plays a whole round to the end', () => {
+  test.each(['counts', 'mixed'] as const)('plays a whole round to the end, %s', (questionMix) => {
     const { controller, scheduler } = setup({
-      config: {
-        decks: 2,
-        speed: 'fast',
-        firstQuestion: 8,
-        frequency: 'normal',
-        questionMix: 'counts',
-      },
+      config: { decks: 2, speed: 'fast', firstQuestion: 8, frequency: 'normal', questionMix },
     });
     controller.subscribe(({ state }) => {
       if (state.phase === 'asking') {
-        controller.answer(timesPlayed(state, state.question.card));
+        controller.answer(trueAnswer(state, state.question));
       }
     });
     controller.start();

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 
-import { timesPlayed } from '../../test/support/oracle.ts';
+import { trueAnswer } from '../../test/support/oracle.ts';
 
 import type { Card } from './cards.ts';
-import type { CardPicker } from './questions.ts';
+import type { QuestionPicker } from './questions.ts';
 import { mulberry32, type Random } from './random.ts';
 import {
   answer,
@@ -29,8 +29,9 @@ const ONE_DECK: RoundConfig = {
   frequency: 'normal',
   questionMix: 'counts',
 };
+const MIXED: RoundConfig = { ...ONE_DECK, questionMix: 'mixed' };
 const ACE: Card = { rank: 'A', suit: 'spades' };
-const fixedPicker: CardPicker = () => ({ kind: 'count', card: ACE, answer: 0 });
+const fixedPicker: QuestionPicker = () => ({ kind: 'count', card: ACE, answer: 0 });
 
 /** Deals until the first question, answering nothing. */
 function untilQuestion(state: RoundState): RoundState {
@@ -201,7 +202,7 @@ describe('answering', () => {
   test('asks for the planned answer', () => {
     const start = startRound(ONE_DECK, mulberry32(13));
     const asking = untilQuestion(start);
-    expect(asking.phase === 'asking' && asking.question.answer).toBe(start.plan[0]!);
+    expect(asking.phase === 'asking' && asking.question).toMatchObject(start.plan[0]!);
   });
 
   test('clamps a negative answer time to zero', () => {
@@ -212,6 +213,19 @@ describe('answering', () => {
   test.each([-1, 5, 0.5, NaN])('ignores the answer %p', (given) => {
     const asking = untilQuestion(startRound(ONE_DECK, mulberry32(7)));
     expect(answer(asking, given, 100)).toBe(asking);
+  });
+
+  test('takes the place of a card for a which-card question, 0 to 3', () => {
+    const start = startRound(MIXED, mulberry32(7));
+    const asking = untilQuestion({ ...start, plan: [{ kind: 'most', answer: 2 }] });
+    if (asking.phase !== 'asking' || asking.question.kind === 'count') {
+      throw new Error('expected a which-card question');
+    }
+    expect(asking.question.cards).toHaveLength(4);
+    expect(trueAnswer(asking, asking.question)).toBe(2);
+    expect(answer(asking, 4, 100)).toBe(asking);
+    const state = answer(asking, 2, 100);
+    expect(state.phase === 'feedback' && isCorrect(state.record)).toBe(true);
   });
 
   test('ignores answers when no question is open', () => {
@@ -245,7 +259,7 @@ describe('answering', () => {
 describe('a whole round', () => {
   test.each(DECK_OPTIONS)('with %p decks deals every card and asks every question', (decks) => {
     const state = playThrough({ ...ONE_DECK, decks }, decks * 7, (asking) => {
-      return timesPlayed(asking, asking.question.card);
+      return trueAnswer(asking, asking.question);
     });
     expect(state.phase).toBe('finished');
     expect(state.dealt).toBe(52 * decks);
@@ -254,9 +268,24 @@ describe('a whole round', () => {
     expect(correctCount(state)).toBe(state.schedule.length);
   });
 
+  test.each(DECK_OPTIONS)('with %p decks mixes counts with which-card questions', (decks) => {
+    const state = playThrough({ ...MIXED, decks }, decks * 11, (asking) => {
+      return trueAnswer(asking, asking.question);
+    });
+    expect(state.phase).toBe('finished');
+    expect(state.answers).toHaveLength(state.schedule.length);
+    expect(correctCount(state)).toBe(state.schedule.length);
+    const kinds = new Set(state.answers.map((entry) => entry.question.kind));
+    expect(kinds).toEqual(new Set(['count', 'most', 'unplayed']));
+  });
+
   test('finishes after a question on the last card', () => {
     const random = mulberry32(1);
-    let state: RoundState = { ...startRound(ONE_DECK, random), schedule: [52], plan: [1] };
+    let state: RoundState = {
+      ...startRound(ONE_DECK, random),
+      schedule: [52],
+      plan: [{ kind: 'count', answer: 1 }],
+    };
     while (state.dealt < 52) {
       state = endCard(dealNext(state), random);
     }

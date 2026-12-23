@@ -128,6 +128,15 @@
   transition: background-color 150ms ease;
 }
 
+/* Which-card questions: each answer is a card. */
+.answers--cards .answer {
+  --card-width: min(72px, 16vw);
+
+  height: auto;
+  padding: var(--space-3) var(--space-1);
+  gap: var(--space-1);
+}
+
 .answer:disabled {
   cursor: default;
 }
@@ -151,6 +160,15 @@
   font-weight: 500;
   letter-spacing: 0.02em;
   text-transform: uppercase;
+}
+
+.answers--cards .card {
+  margin-bottom: var(--space-1);
+}
+
+.answer__count {
+  font-size: 0.75rem;
+  line-height: 1rem;
 }
 
 .answer--dim {
@@ -254,6 +272,12 @@
     height: 56px;
   }
 
+  .answers--cards .answer {
+    --card-width: min(56px, 14vw);
+
+    padding: var(--space-2) var(--space-1);
+  }
+
   .play__note,
   .play__footer {
     display: none;
@@ -301,6 +325,14 @@
   .play__panel {
     align-items: flex-start;
     max-width: 420px;
+  }
+
+  .play__panel--cards {
+    max-width: 520px;
+  }
+
+  .answers--cards .answer {
+    --card-width: 96px;
   }
 
   .play__prompt {

@@ -13,9 +13,16 @@
  */
 
 import type { Card } from './cards.ts';
-import { pickCard, planAnswers, type CardPicker, type Question } from './questions.ts';
+import {
+  isAnswerFor,
+  pickQuestion,
+  planAnswers,
+  type PlannedQuestion,
+  type Question,
+  type QuestionPicker,
+} from './questions.ts';
 import type { Random } from './random.ts';
-import { ANSWER_TIME_MS, isAnswerChoice, questionSchedule, type RoundConfig } from './rules.ts';
+import { ANSWER_TIME_MS, questionSchedule, type RoundConfig } from './rules.ts';
 import { planQuestions } from './schedule.ts';
 import { createShoe } from './shoe.ts';
 
@@ -35,8 +42,8 @@ interface RoundBase {
   readonly shoe: readonly Card[];
   /** Positions after which a question is asked. */
   readonly schedule: readonly number[];
-  /** The right answer planned for each question in `schedule`. */
-  readonly plan: readonly number[];
+  /** The kind and right answer planned for each question in `schedule`. */
+  readonly plan: readonly PlannedQuestion[];
   /** Cards dealt so far. */
   readonly dealt: number;
   readonly answers: readonly AnswerRecord[];
@@ -76,7 +83,10 @@ export function startRound(config: RoundConfig, random: Random): RoundState {
     config,
     shoe,
     schedule,
-    plan: planAnswers({ shoe, schedule, decks: config.decks }, random),
+    plan: planAnswers(
+      { shoe, schedule, decks: config.decks, questionMix: config.questionMix },
+      random,
+    ),
     dealt: 0,
     answers: [],
   };
@@ -99,19 +109,16 @@ export function dealNext(state: RoundState): RoundState {
 export function endCard(
   state: RoundState,
   random: Random,
-  picker: CardPicker = pickCard,
+  picker: QuestionPicker = pickQuestion,
 ): RoundState {
   if (state.phase !== 'showing') {
     return state;
   }
-  const index = state.schedule.indexOf(state.dealt);
-  if (index === -1) {
+  const planned = state.plan[state.schedule.indexOf(state.dealt)];
+  if (planned === undefined) {
     return afterCard(state);
   }
-  const question = picker(
-    { dealt: state.shoe.slice(0, state.dealt), answer: state.plan[index] ?? 0 },
-    random,
-  );
+  const question = picker({ ...planned, dealt: state.shoe.slice(0, state.dealt) }, random);
   return { ...base(state), phase: 'asking', question };
 }
 
@@ -142,11 +149,12 @@ function record(
 }
 
 /**
- * The player's answer. Anything but one of the answer buttons is ignored, and
- * an answer that arrives after the time limit counts as no answer.
+ * The player's answer: a count, or the place of the card picked. Anything but
+ * one of the question's answers is ignored, and an answer that arrives after
+ * the time limit counts as no answer.
  */
 export function answer(state: RoundState, given: number, answerMs: number): RoundState {
-  if (state.phase !== 'asking' || !isAnswerChoice(given)) {
+  if (state.phase !== 'asking' || !isAnswerFor(state.question, given)) {
     return state;
   }
   if (answerMs >= ANSWER_TIME_MS) {

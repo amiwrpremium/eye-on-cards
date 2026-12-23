@@ -1,8 +1,9 @@
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 import { RoundController, type FeedbackOptions } from '../../application/round-controller.ts';
-import { cardName } from '../../domain/cards.ts';
+import { cardKey, cardName } from '../../domain/cards.ts';
+import type { Question } from '../../domain/questions.ts';
 import {
   correctCount,
   currentCard,
@@ -25,8 +26,9 @@ import { CardBack, PlayingCard } from '../components/playing-card.tsx';
 import { ProgressBar } from '../components/progress-bar.tsx';
 import { TimerBar } from '../components/timer-bar.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
-import { configLabel, deckLabel, formatDuration, timesLabel } from '../format.ts';
+import { configLabel, deckLabel, formatDuration } from '../format.ts';
 import { useDocumentTitle, useKeyDown, useNow } from '../hooks.ts';
+import { cardList, givenText, promptText, timesAt, truthText } from '../question-text.ts';
 import { useServices } from '../services.tsx';
 
 export interface PlayScreenProps {
@@ -54,14 +56,24 @@ interface FeedbackText {
 }
 
 function feedbackText(record: AnswerRecord): FeedbackText {
-  const played = `It was played ${timesLabel(record.question.answer)}.`;
+  const truth = truthText(record.question);
   if (isCorrect(record)) {
-    return { title: `Correct. ${played}`, detail: 'Nice.' };
+    return { title: `Correct. ${truth}`, detail: 'Nice.' };
   }
   return {
-    title: `Not quite. ${played}`,
-    detail: record.given === null ? 'Time ran out.' : `You said ${record.given}.`,
+    title: `Not quite. ${truth}`,
+    detail:
+      record.given === null ? 'Time ran out.' : `${givenText(record.question, record.given)}.`,
   };
+}
+
+/** What a screen reader hears when a question opens. */
+function questionAnnouncement(question: Question): string {
+  const time = `${formatDuration(ANSWER_TIME_MS)}.`;
+  if (question.kind === 'count') {
+    return `How many times has the ${cardName(question.card)} been played? ${time}`;
+  }
+  return `${promptText(question.kind)} ${cardList(question.cards)}. ${time}`;
 }
 
 /** What a screen reader hears: each card, each question and each result. */
@@ -72,7 +84,7 @@ function announcement(state: RoundState): string {
       return card === null ? '' : cardName(card);
     }
     case 'asking': {
-      return `How many times has the ${cardName(state.question.card)} been played? ${formatDuration(ANSWER_TIME_MS)}.`;
+      return questionAnnouncement(state.question);
     }
     case 'feedback': {
       const { title, detail } = feedbackText(state.record);
@@ -107,9 +119,52 @@ function scoreLine(state: RoundState): string {
     : `Questions start after ${state.config.firstQuestion} cards`;
 }
 
-interface AnswerButtonsProps {
-  readonly state: RoundState;
-  readonly onAnswer: (given: number) => void;
+/** The number key that picks each answer: 0–4 for counts, 1–4 for the cards, left to right. */
+function keyFor(question: Question, value: number): number {
+  return question.kind === 'count' ? value : value + 1;
+}
+
+function answerFromKey(question: Question, key: number): number {
+  return question.kind === 'count' ? key : key - 1;
+}
+
+interface AnswerOption {
+  /** The answer the button gives: a count, or the place of a card. */
+  readonly value: number;
+  readonly key: string;
+  /** The button's content, which also gives its accessible name. */
+  readonly content: ComponentChildren;
+}
+
+function answerOptions(question: Question, isAnswered: boolean): readonly AnswerOption[] {
+  if (question.kind === 'count') {
+    return ANSWER_CHOICES.map((value) => ({
+      value,
+      key: String(value),
+      content: (
+        <>
+          <span class="visually-hidden">Played </span>
+          <span class="answer__value">{value}</span>
+          <span class="visually-hidden"> {value === 1 ? 'time' : 'times'}</span>
+        </>
+      ),
+    }));
+  }
+  return question.cards.map((card, place) => ({
+    value: place,
+    key: cardKey(card),
+    content: (
+      <>
+        <PlayingCard card={card} variant="mini" />
+        {isAnswered && (
+          <span class="answer__count">
+            <span class="visually-hidden">Played </span>
+            {timesAt(question, place)}
+          </span>
+        )}
+      </>
+    ),
+  }));
 }
 
 function answerClass(value: number, record: AnswerRecord | null): string {
@@ -122,8 +177,13 @@ function answerClass(value: number, record: AnswerRecord | null): string {
   return value === record.given ? 'answer answer--wrong' : 'answer answer--dim';
 }
 
-function AnswerButtons({ state, onAnswer }: AnswerButtonsProps): JSX.Element {
-  const record = state.phase === 'feedback' ? state.record : null;
+interface AnswerButtonsProps {
+  readonly question: Question;
+  readonly record: AnswerRecord | null;
+  readonly onAnswer: (given: number) => void;
+}
+
+function AnswerButtons({ question, record, onAnswer }: AnswerButtonsProps): JSX.Element {
   const wrongButton = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     if (record !== null && !isCorrect(record)) {
@@ -131,14 +191,17 @@ function AnswerButtons({ state, onAnswer }: AnswerButtonsProps): JSX.Element {
     }
   }, [record]);
 
-  const options = ANSWER_CHOICES;
+  const options = answerOptions(question, record !== null);
   return (
-    <div class="answers" style={{ '--answer-count': options.length }}>
-      {options.map((value) => {
+    <div
+      class={`answers${question.kind === 'count' ? '' : ' answers--cards'}`}
+      style={{ '--answer-count': options.length }}
+    >
+      {options.map(({ value, key, content }) => {
         const isChosenWrong = value === record?.given && !isCorrect(record);
         return (
           <button
-            key={value}
+            key={key}
             type="button"
             class={answerClass(value, record)}
             disabled={record !== null}
@@ -148,15 +211,24 @@ function AnswerButtons({ state, onAnswer }: AnswerButtonsProps): JSX.Element {
             }}
           >
             {/* The name comes from the content, so it always includes the visible text. */}
-            <span class="visually-hidden">Played </span>
-            <span class="answer__value">{value}</span>
-            <span class="visually-hidden"> {value === 1 ? 'time' : 'times'}</span>
+            {content}
             {value === record?.question.answer && <span class="answer__tag">Correct</span>}
             {isChosenWrong && <span class="answer__tag">Your answer</span>}
           </button>
         );
       })}
     </div>
+  );
+}
+
+function KeyHint({ question }: { readonly question: Question }): JSX.Element {
+  const last = question.kind === 'count' ? (ANSWER_CHOICES.at(-1) ?? 0) : question.cards.length;
+  return (
+    <span class="play__keys">
+      {' '}
+      Press <kbd>{keyFor(question, 0)}</kbd>–<kbd>{last}</kbd>{' '}
+      {question.kind === 'count' ? 'to answer' : 'to pick a card'}, <kbd>Esc</kbd> to end.
+    </span>
   );
 }
 
@@ -307,7 +379,7 @@ export function PlayScreen({
     if (event.key === 'Escape') {
       exit();
     } else if (state.phase === 'asking' && isPlainDigit(event)) {
-      answer(Number(event.key));
+      answer(answerFromKey(state.question, Number(event.key)));
     } else if (state.phase === 'feedback' && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
       controller.continueNow();
@@ -353,13 +425,17 @@ export function PlayScreen({
 
         {isQuestion && (
           <div class="play__question">
-            <div class="play__question-card">
-              <PlayingCard card={state.question.card} variant="question" />
-            </div>
-            <div class="play__panel">
+            {state.question.kind === 'count' && (
+              <div class="play__question-card">
+                <PlayingCard card={state.question.card} variant="question" />
+              </div>
+            )}
+            <div
+              class={`play__panel${state.question.kind === 'count' ? '' : ' play__panel--cards'}`}
+            >
               {state.phase === 'asking' ? (
                 <>
-                  <h1 class="play__prompt">How many times has this card been played?</h1>
+                  <h1 class="play__prompt">{promptText(state.question.kind)}</h1>
                   <div class="countdown">
                     {timing.durationMs !== null && (
                       <TimerBar
@@ -378,16 +454,16 @@ export function PlayScreen({
                 <FeedbackBanner record={state.record} />
               )}
 
-              <AnswerButtons state={state} onAnswer={answer} />
+              <AnswerButtons
+                question={state.question}
+                record={state.phase === 'feedback' ? state.record : null}
+                onAnswer={answer}
+              />
 
               {state.phase === 'asking' ? (
                 <p class="play__note">
                   No answer in {formatDuration(ANSWER_TIME_MS)} counts as wrong.
-                  <span class="play__keys">
-                    {' '}
-                    Press <kbd>0</kbd>–<kbd>{ANSWER_CHOICES.at(-1)}</kbd> to answer, <kbd>Esc</kbd>{' '}
-                    to end.
-                  </span>
+                  <KeyHint question={state.question} />
                 </p>
               ) : (
                 <button

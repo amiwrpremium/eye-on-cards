@@ -13,6 +13,7 @@ import {
   SHUFFLE_MS,
   type RoundConfig,
 } from '../../domain/rules.ts';
+import { timesLabel } from '../format.ts';
 import { ServicesContext } from '../services.tsx';
 import { PlayScreen, type PlayScreenProps } from './play-screen.tsx';
 
@@ -62,6 +63,51 @@ function setup(config: RoundConfig = ONE_DECK): Setup {
       });
     },
   };
+}
+
+const MIXED: RoundConfig = { ...ONE_DECK, questionMix: 'mixed' };
+const PROMPTS = {
+  most: 'Which of these cards has been played the most?',
+  unplayed: "Which of these cards hasn't been played yet?",
+} as const;
+
+function dealtSoFar(): number {
+  return Number(screen.getByRole('progressbar').getAttribute('aria-valuenow'));
+}
+
+/** The four card buttons of a which-card question, left to right. */
+function choiceButtons(): HTMLButtonElement[] {
+  return screen.getAllByRole<HTMLButtonElement>('button', {
+    name: /of (spades|hearts|diamonds|clubs)/,
+  });
+}
+
+/** How many times each offered card had been dealt, from the expected shoe. */
+function choiceCounts(expected: RoundState): number[] {
+  const dealt = expected.shoe.slice(0, dealtSoFar());
+  return choiceButtons().map((button) => {
+    const name = button.querySelector('[role="img"]')?.getAttribute('aria-label');
+    return dealt.filter((card) => cardName(card) === name).length;
+  });
+}
+
+/** Deals on, answering any other question with key 1, until a which-card question of `kind` opens. */
+async function untilWhich(
+  advance: (ms: number) => Promise<void>,
+  kind: keyof typeof PROMPTS,
+): Promise<void> {
+  for (let step = 0; step < 3000; step += 1) {
+    if (screen.queryByRole('heading', { name: PROMPTS[kind] }) !== null) {
+      return;
+    }
+    if (screen.queryByRole('heading', { name: /\?$/ }) === null) {
+      await advance(100);
+    } else {
+      fireEvent.keyDown(document, { key: '1' });
+      fireEvent.keyDown(document, { key: 'Enter' });
+    }
+  }
+  throw new Error(`No "${kind}" question`);
 }
 
 /** The right/wrong banner, if one is showing. */
@@ -288,6 +334,89 @@ describe('PlayScreen', () => {
     const finished = (props.onFinish as ReturnType<typeof mock>).mock.calls[0]?.[0] as RoundState;
     expect(finished.phase).toBe('finished');
     expect(finished.answers.every((entry) => entry.given === entry.question.answer)).toBe(true);
+  });
+
+  test('asks which of four cards has been played the most', async () => {
+    const { advance } = setup(MIXED);
+    await untilWhich(advance, 'most');
+    expect(choiceButtons()).toHaveLength(4);
+    expect(document.querySelector('.play__question-card')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Played/ })).toBeNull();
+    expect(screen.getByRole('status').textContent).toMatch(
+      /^Which of these cards has been played the most\? .+ of .+, or .+ of \w+\. 5 seconds\.$/,
+    );
+    expect(screen.getByText(/to pick a card/).textContent).toBe(
+      ' Press 1–4 to pick a card, Esc to end.',
+    );
+  });
+
+  test('confirms the right card and shows how often each was played', async () => {
+    const { advance, expected, services } = setup(MIXED);
+    await untilWhich(advance, 'most');
+    const counts = choiceCounts(expected);
+    const right = counts.indexOf(Math.max(...counts));
+    const name = choiceButtons()[right]?.querySelector('[role="img"]')?.getAttribute('aria-label');
+    fireEvent.click(choiceButtons()[right]!);
+    expect(screen.getByRole('status').textContent).toBe(
+      `Correct. The ${name} was played the most, ${timesLabel(counts[right]!)}. Nice.`,
+    );
+    expect(services.sound.played.at(-1)).toBe('correct');
+    expect(
+      choiceButtons().map((button) => button.querySelector('.answer__count')?.textContent),
+    ).toEqual(counts.map((count) => `Played ${timesLabel(count)}`));
+    expect(choiceButtons()[right]?.textContent).toContain('Correct');
+    expect(choiceButtons().every((button) => button.disabled)).toBe(true);
+  });
+
+  test('names the card picked after a wrong pick', async () => {
+    const { advance, expected } = setup(MIXED);
+    await untilWhich(advance, 'unplayed');
+    const counts = choiceCounts(expected);
+    const right = counts.indexOf(0);
+    const wrong = (right + 1) % 4;
+    const names = choiceButtons().map((button) =>
+      button.querySelector('[role="img"]')?.getAttribute('aria-label'),
+    );
+    fireEvent.keyDown(document, { key: String(wrong + 1) });
+    expect(screen.getByRole('status').textContent).toBe(
+      `Not quite. The ${names[right]} hadn't been played. You picked the ${names[wrong]}, played ${timesLabel(counts[wrong]!)}.`,
+    );
+    expect(choiceButtons()[wrong]?.textContent).toContain('Your answer');
+  });
+
+  test('picks a card only with keys 1 to 4', async () => {
+    const { advance } = setup(MIXED);
+    await untilWhich(advance, 'most');
+    fireEvent.keyDown(document, { key: '0' });
+    fireEvent.keyDown(document, { key: '5' });
+    expect(banner()).toBeNull();
+    fireEvent.keyDown(document, { key: '4' });
+    expect(banner()).not.toBeNull();
+    expect(choiceButtons()[3]?.className).toMatch(/answer--(correct|wrong)/);
+  });
+
+  test('plays a whole mixed round and reports the result', async () => {
+    const { advance, expected, props } = setup({ ...MIXED, speed: 'fast' });
+    const onFinish = props.onFinish as ReturnType<typeof mock>;
+    for (let step = 0; step < 3000 && onFinish.mock.calls.length === 0; step += 1) {
+      if (screen.queryByRole('heading', { name: /How many times/ }) !== null) {
+        fireEvent.keyDown(document, { key: String(rightAnswer(expected, dealtSoFar())) });
+        fireEvent.keyDown(document, { key: ' ' });
+      } else if (screen.queryByRole('heading', { name: /^Which/ }) === null) {
+        await advance(100);
+      } else {
+        const counts = choiceCounts(expected);
+        const isMost = screen.queryByRole('heading', { name: PROMPTS.most }) !== null;
+        const right = counts.indexOf(isMost ? Math.max(...counts) : 0);
+        fireEvent.keyDown(document, { key: String(right + 1) });
+        fireEvent.keyDown(document, { key: ' ' });
+      }
+    }
+    const finished = onFinish.mock.calls[0]?.[0] as RoundState;
+    expect(finished.phase).toBe('finished');
+    expect(finished.answers.every((entry) => entry.given === entry.question.answer)).toBe(true);
+    const kinds = new Set(finished.answers.map((entry) => entry.question.kind));
+    expect(kinds.size).toBe(3);
   });
 
   test('stops all timers when closed', async () => {

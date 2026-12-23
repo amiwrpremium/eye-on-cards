@@ -8,6 +8,8 @@ import { ResultsScreen, type ResultsScreenProps } from './results-screen.tsx';
 
 const SEVEN: Card = { rank: '7', suit: 'hearts' };
 const QUEEN: Card = { rank: 'Q', suit: 'spades' };
+const TWO: Card = { rank: '2', suit: 'clubs' };
+const FIVE: Card = { rank: '5', suit: 'diamonds' };
 
 function entry(position: number, correct: number, given: number | null): AnswerRecord {
   return {
@@ -18,8 +20,29 @@ function entry(position: number, correct: number, given: number | null): AnswerR
   };
 }
 
+/** A which-card question with the right card second: the seven, played twice. */
+function whichEntry(
+  position: number,
+  kind: 'most' | 'unplayed',
+  given: number | null,
+): AnswerRecord {
+  return {
+    position,
+    question: {
+      kind,
+      card: SEVEN,
+      cards: [QUEEN, SEVEN, TWO, FIVE],
+      counts: kind === 'most' ? [1, 2, 0, 1] : [1, 0, 2, 1],
+      answer: 1,
+    },
+    given,
+    answerMs: given === null ? null : 2000,
+  };
+}
+
 function finishedRound(answers: readonly AnswerRecord[]): RoundState {
   const shoe: Card[] = [SEVEN, QUEEN, SEVEN];
+  const isMixed = answers.some((answer) => answer.question.kind !== 'count');
   return {
     phase: 'finished',
     config: {
@@ -27,11 +50,11 @@ function finishedRound(answers: readonly AnswerRecord[]): RoundState {
       speed: 'fast',
       firstQuestion: 8,
       frequency: 'normal',
-      questionMix: 'counts',
+      questionMix: isMixed ? 'mixed' : 'counts',
     },
     shoe,
     schedule: answers.map((answer) => answer.position),
-    plan: answers.map((answer) => answer.question.answer),
+    plan: answers.map(({ question }) => ({ kind: question.kind, answer: question.answer })),
     dealt: shoe.length,
     answers,
   };
@@ -108,6 +131,49 @@ describe('ResultsScreen', () => {
     expect(mistakes[0]?.textContent).toContain('Played 1 time after 2 cards');
     expect(mistakes[0]?.textContent).toContain('You said 0');
     expect(mistakes[1]?.textContent).toContain('No answer in time');
+  });
+
+  test('lists which-card mistakes with the right card and the one picked', () => {
+    renderResults([
+      whichEntry(1, 'most', 0),
+      whichEntry(2, 'unplayed', 2),
+      whichEntry(3, 'most', null),
+    ]);
+    const mistakes = within(screen.getByRole('region', { name: 'Mistakes' })).getAllByRole(
+      'listitem',
+    );
+    expect(mistakes.map((mistake) => mistake.querySelector('.mistake__text')?.textContent)).toEqual(
+      [
+        'Played the most, 2 times, after 1 cardsYou picked the Queen of spades, played 1 time',
+        'Not played yet after 2 cardsYou picked the 2 of clubs, played 2 times',
+        'Played the most, 2 times, after 3 cardsNo answer in time',
+      ],
+    );
+    expect(within(mistakes[0]!).getByRole('img').getAttribute('aria-label')).toBe('7 of hearts');
+  });
+
+  test('counts wrong cards apart from counts said too high or too low', () => {
+    renderResults([whichEntry(1, 'most', 0), whichEntry(2, 'unplayed', 1), entry(3, 2, 1)]);
+    expect(screen.getByText('Wrong card').previousElementSibling?.textContent).toBe('1');
+    expect(screen.getByText('Said too few').previousElementSibling?.textContent).toBe('1');
+    expect(screen.getByText('Said too many').previousElementSibling?.textContent).toBe('0');
+  });
+
+  test('shows no wrong card count when only counts were asked', () => {
+    renderResults([entry(1, 1, 0)]);
+    expect(screen.queryByText('Wrong card')).toBeNull();
+  });
+
+  test('labels which-card questions in the history', () => {
+    renderResults([whichEntry(1, 'most', 1), whichEntry(3, 'unplayed', 0)]);
+    const history = screen.getByRole('list', { name: 'Cards in the order dealt' });
+    const items = within(history).getAllByRole('listitem');
+    expect(items[1]?.getAttribute('aria-label')).toBe(
+      'Question about the most played of four cards: right',
+    );
+    expect(items[4]?.getAttribute('aria-label')).toBe(
+      'Question about the unplayed one of four cards: wrong',
+    );
   });
 
   test('praises a perfect round', () => {

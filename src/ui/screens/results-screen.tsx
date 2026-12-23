@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 
 import { cardName } from '../../domain/cards.ts';
+import type { Question } from '../../domain/questions.ts';
 import { isCorrect, type AnswerRecord, type RoundState } from '../../domain/round.ts';
 import type { RoundSummary } from '../../domain/summary.ts';
 import { countUp } from '../animation.ts';
@@ -10,6 +11,7 @@ import { PlayingCard } from '../components/playing-card.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
 import { configLabel, formatSeconds, percentLabel, timesLabel } from '../format.ts';
 import { useDocumentTitle, useFocusOnMount } from '../hooks.ts';
+import { givenText, timesAt } from '../question-text.ts';
 
 export interface ResultsScreenProps {
   readonly state: RoundState;
@@ -21,8 +23,37 @@ export interface ResultsScreenProps {
   readonly onHome: () => void;
 }
 
+function truthLabel({ question, position }: AnswerRecord): string {
+  switch (question.kind) {
+    case 'count': {
+      return `Played ${timesLabel(question.answer)} after ${position} cards`;
+    }
+    case 'most': {
+      return `Played the most, ${timesAt(question, question.answer)}, after ${position} cards`;
+    }
+    case 'unplayed': {
+      return `Not played yet after ${position} cards`;
+    }
+  }
+}
+
 function saidLabel(entry: AnswerRecord): string {
-  return entry.given === null ? 'No answer in time' : `You said ${entry.given}`;
+  return entry.given === null ? 'No answer in time' : givenText(entry.question, entry.given);
+}
+
+/** What a question was about, for the history's screen reader labels. */
+function aboutLabel(question: Question): string {
+  switch (question.kind) {
+    case 'count': {
+      return `the ${cardName(question.card)}`;
+    }
+    case 'most': {
+      return 'the most played of four cards';
+    }
+    case 'unplayed': {
+      return 'the unplayed one of four cards';
+    }
+  }
 }
 
 function Stat({ value, label }: { readonly value: string; readonly label: string }): JSX.Element {
@@ -52,7 +83,7 @@ function History({ state }: { readonly state: RoundState }): JSX.Element {
             <li
               key={`question-${position}`}
               class={`history__item history__question history__question--${isRight ? 'right' : 'wrong'}`}
-              aria-label={`Question about the ${cardName(entry.question.card)}: ${isRight ? 'right' : 'wrong'}`}
+              aria-label={`Question about ${aboutLabel(entry.question)}: ${isRight ? 'right' : 'wrong'}`}
             >
               <Icon name={isRight ? 'check' : 'cross'} size={20} />
             </li>,
@@ -120,6 +151,9 @@ export function ResultsScreen({
           />
           <Stat value={String(summary.saidTooFew)} label="Said too few" />
           <Stat value={String(summary.saidTooMany)} label="Said too many" />
+          {summary.config.questionMix === 'mixed' && (
+            <Stat value={String(summary.pickedWrongCard)} label="Wrong card" />
+          )}
           {summary.missed > 0 && <Stat value={String(summary.missed)} label="No answer" />}
         </div>
 
@@ -135,9 +169,7 @@ export function ResultsScreen({
                 <li key={entry.position} class="tile mistake">
                   <PlayingCard card={entry.question.card} variant="mini" />
                   <div class="mistake__text">
-                    <span class="mistake__truth">
-                      Played {timesLabel(entry.question.answer)} after {entry.position} cards
-                    </span>
+                    <span class="mistake__truth">{truthLabel(entry)}</span>
                     <span class="muted">{saidLabel(entry)}</span>
                   </div>
                 </li>

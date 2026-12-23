@@ -28,7 +28,8 @@ make e2e     # browser tests
 ```
 
 If you change the `Dockerfile`, `compose.yaml` or `docker/`, also run `make docker-test` and
-`make docker-e2e`; they need Docker.
+`make docker-e2e`; they need Docker. If you change `compose.monitoring.yaml` or `monitoring/`, run
+`make monitoring-lint` and `make monitoring-test`, which also checks that nothing personal is kept.
 
 `make ci` runs both.
 

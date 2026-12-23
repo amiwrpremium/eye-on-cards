@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 import { Icon } from './icon.tsx';
 
@@ -21,7 +21,9 @@ export function Toggletip({ topic, children, class: className }: ToggletipProps)
   const root = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
+  // Listen as soon as the tip opens, before the browser paints, so an Escape
+  // pressed straight after opening it isn't missed.
+  useLayoutEffect(() => {
     if (!isOpen) {
       return;
     }

@@ -76,7 +76,7 @@ describe('parseBestScores', () => {
     expect(parseBestScores(scores)).toEqual(scores);
   });
 
-  test('drops the named keys of older versions, measured against other answers', () => {
+  test('drops keys that name a setting instead of giving its number', () => {
     expect(
       parseBestScores({ '1-normal-8-normal-counts': 90, '2-fast-16-often': 75, '1-normal': 80 }),
     ).toEqual({});

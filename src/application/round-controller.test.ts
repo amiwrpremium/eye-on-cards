@@ -9,6 +9,7 @@ import {
   CARD_DISPLAY_MS,
   CARD_GAP_MS,
   FEEDBACK_MS,
+  SHUFFLE_MS,
   type RoundConfig,
 } from '../domain/rules.ts';
 import {
@@ -21,6 +22,7 @@ import {
 const CONFIG: RoundConfig = { decks: 1, speed: 'normal', firstQuestion: 8, frequency: 'normal' };
 const DISPLAY = CARD_DISPLAY_MS.normal;
 /** Time from the start until the eighth card's display ends and the first question opens. */
+/** Time from the first card until the eighth card's display ends and the first question opens. */
 const FIRST_QUESTION_AT = 8 * DISPLAY + 7 * CARD_GAP_MS;
 
 const ALL_ON: FeedbackOptions = { sound: true, vibrate: true };
@@ -69,30 +71,56 @@ describe('RoundController', () => {
     expect(controller.snapshot.state.dealt).toBe(0);
   });
 
+  test('shuffles with a riffle sound before the first card', () => {
+    const { controller, scheduler, sound } = setup();
+    controller.start();
+    expect(controller.snapshot.state.phase).toBe('shuffling');
+    expect(controller.snapshot.timing).toEqual({ startedAt: 0, durationMs: SHUFFLE_MS });
+    expect(sound.played).toEqual(['shuffle']);
+    scheduler.advance(SHUFFLE_MS - 1);
+    expect(controller.snapshot.state.dealt).toBe(0);
+    scheduler.advance(1);
+    expect(controller.snapshot.state.dealt).toBe(1);
+  });
+
+  test('can be stopped while shuffling', () => {
+    const { controller, scheduler } = setup();
+    controller.start();
+    controller.stop();
+    scheduler.advance(SHUFFLE_MS);
+    expect(controller.snapshot.state.phase).toBe('stopped');
+    expect(controller.snapshot.state.dealt).toBe(0);
+  });
+
   test('shows each card for the speed, then a short blank gap', () => {
     const { controller, scheduler, sound } = setup();
     controller.start();
+    scheduler.advance(SHUFFLE_MS);
     expect(controller.snapshot.state.phase).toBe('showing');
-    expect(controller.snapshot.timing).toEqual({ startedAt: 0, durationMs: DISPLAY });
-    expect(sound.played).toEqual(['deal']);
+    expect(controller.snapshot.timing).toEqual({ startedAt: SHUFFLE_MS, durationMs: DISPLAY });
+    expect(sound.played).toEqual(['shuffle', 'deal']);
 
     scheduler.advance(DISPLAY - 1);
     expect(controller.snapshot.state.phase).toBe('showing');
     scheduler.advance(1);
     expect(controller.snapshot.state.phase).toBe('gap');
-    expect(controller.snapshot.timing).toEqual({ startedAt: DISPLAY, durationMs: CARD_GAP_MS });
+    expect(controller.snapshot.timing).toEqual({
+      startedAt: SHUFFLE_MS + DISPLAY,
+      durationMs: CARD_GAP_MS,
+    });
 
     scheduler.advance(CARD_GAP_MS);
     expect(controller.snapshot.state.dealt).toBe(2);
-    expect(sound.played).toEqual(['deal', 'deal']);
+    expect(sound.played).toEqual(['shuffle', 'deal', 'deal']);
   });
 
   test.each([
     ['slow', CARD_DISPLAY_MS.slow],
     ['fast', CARD_DISPLAY_MS.fast],
   ] as const)('uses the %s speed', (speed, display) => {
-    const { controller } = setup({ config: { ...CONFIG, speed } });
+    const { controller, scheduler } = setup({ config: { ...CONFIG, speed } });
     controller.start();
+    scheduler.advance(SHUFFLE_MS);
     expect(controller.snapshot.timing.durationMs).toBe(display);
   });
 
@@ -100,11 +128,12 @@ describe('RoundController', () => {
     const { controller, scheduler } = setup();
     controller.start();
     controller.start();
+    scheduler.advance(SHUFFLE_MS);
     expect(controller.snapshot.state.dealt).toBe(1);
     scheduler.advance(DISPLAY);
     expect(controller.snapshot.state.phase).toBe('gap');
     controller.start();
-    expect(controller.snapshot.state.dealt).toBe(1);
+    expect(controller.snapshot.state.phase).toBe('gap');
   });
 
   test('keeps the same snapshot until something changes', () => {
@@ -115,6 +144,7 @@ describe('RoundController', () => {
   test('counts an answer at the time limit as no answer', () => {
     const { controller, scheduler } = setup();
     controller.start();
+    scheduler.advance(SHUFFLE_MS);
     scheduler.advance(FIRST_QUESTION_AT);
     // The click is handled before the timeout task that is due at the same moment.
     scheduler.jump(ANSWER_TIME_MS);
@@ -125,6 +155,7 @@ describe('RoundController', () => {
   test('asks after the eighth card and records the answer time', () => {
     const { controller, scheduler, sound, haptics } = setup();
     controller.start();
+    scheduler.advance(SHUFFLE_MS);
     scheduler.advance(FIRST_QUESTION_AT);
     const question = questionOf(controller);
     expect(controller.snapshot.timing.durationMs).toBe(ANSWER_TIME_MS);
@@ -142,6 +173,7 @@ describe('RoundController', () => {
   test('plays the wrong sound and vibrates on a wrong answer', () => {
     const { controller, scheduler, sound, haptics } = setup();
     controller.start();
+    scheduler.advance(SHUFFLE_MS);
     scheduler.advance(FIRST_QUESTION_AT);
     controller.answer(wrongAnswerFor(questionOf(controller)));
     expect(sound.played.at(-1)).toBe('wrong');
@@ -152,6 +184,7 @@ describe('RoundController', () => {
   test('counts running out of time as wrong', () => {
     const { controller, scheduler, sound } = setup();
     controller.start();
+    scheduler.advance(SHUFFLE_MS);
     scheduler.advance(FIRST_QUESTION_AT + ANSWER_TIME_MS);
     const { state } = controller.snapshot;
     expect(state.phase).toBe('feedback');
@@ -162,6 +195,7 @@ describe('RoundController', () => {
   test('moves on after the feedback, or straight away when asked', () => {
     const { controller, scheduler } = setup();
     controller.start();
+    scheduler.advance(SHUFFLE_MS);
     scheduler.advance(FIRST_QUESTION_AT);
     controller.answer(0);
     controller.continueNow();
@@ -175,6 +209,7 @@ describe('RoundController', () => {
       feedback: { sound: false, vibrate: false },
     });
     controller.start();
+    scheduler.advance(SHUFFLE_MS);
     scheduler.advance(FIRST_QUESTION_AT);
     controller.answer(wrongAnswerFor(questionOf(controller)));
     expect(sound.played).toEqual([]);
@@ -184,6 +219,7 @@ describe('RoundController', () => {
   test('stops the round and cancels the pending timer', () => {
     const { controller, scheduler } = setup();
     controller.start();
+    scheduler.advance(SHUFFLE_MS);
     controller.stop();
     expect(controller.snapshot.state.phase).toBe('stopped');
     expect(scheduler.pending).toBe(0);
@@ -198,10 +234,11 @@ describe('RoundController', () => {
       phases.push(snapshot.state.phase);
     });
     controller.start();
+    scheduler.advance(SHUFFLE_MS);
     scheduler.advance(DISPLAY);
     unsubscribe();
     scheduler.advance(CARD_GAP_MS);
-    expect(phases).toEqual(['showing', 'gap']);
+    expect(phases).toEqual(['shuffling', 'showing', 'gap']);
   });
 
   test('dispose cancels timers and drops listeners', () => {
@@ -214,7 +251,7 @@ describe('RoundController', () => {
     controller.dispose();
     expect(scheduler.pending).toBe(0);
     scheduler.advance(60_000);
-    expect(seen).toHaveLength(1);
+    expect(seen.map((snapshot) => snapshot.state.phase)).toEqual(['shuffling']);
   });
 
   test('plays a whole round to the end', () => {
@@ -227,6 +264,7 @@ describe('RoundController', () => {
       }
     });
     controller.start();
+    scheduler.advance(SHUFFLE_MS);
     scheduler.advance(10 * 60_000);
     const { state, timing } = controller.snapshot;
     expect(state.phase).toBe('finished');

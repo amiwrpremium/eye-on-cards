@@ -7,6 +7,7 @@
 import type { Random } from '../domain/random.ts';
 import {
   answer,
+  beginShuffle,
   continueRound,
   dealNext,
   endCard,
@@ -21,6 +22,7 @@ import {
   CARD_DISPLAY_MS,
   CARD_GAP_MS,
   FEEDBACK_MS,
+  SHUFFLE_MS,
   type RoundConfig,
 } from '../domain/rules.ts';
 import type { Cancel, Haptics, Scheduler, SoundName, SoundPlayer } from './ports.ts';
@@ -55,6 +57,12 @@ export interface RoundControllerOptions {
 export type RoundListener = (snapshot: RoundSnapshot) => void;
 
 export const WRONG_ANSWER_VIBRATION = [80, 60, 80] as const;
+
+/** Sounds for entering a phase; feedback picks its own. */
+const PHASE_SOUNDS: Partial<Record<RoundState['phase'], SoundName>> = {
+  shuffling: 'shuffle',
+  showing: 'deal',
+};
 
 export class RoundController {
   readonly #options: RoundControllerOptions;
@@ -94,6 +102,9 @@ export class RoundController {
       return null;
     }
     switch (state.phase) {
+      case 'shuffling': {
+        return this.#after(SHUFFLE_MS, () => dealNext(this.#snapshot.state));
+      }
       case 'showing': {
         return this.#after(CARD_DISPLAY_MS[state.config.speed], () =>
           endCard(this.#snapshot.state, this.#options.random),
@@ -114,14 +125,17 @@ export class RoundController {
 
   /** Sound and vibration for entering a phase. */
   #announce(state: RoundState): void {
-    if (state.phase === 'showing') {
-      this.#play('deal');
-    } else if (state.phase === 'feedback') {
+    if (state.phase === 'feedback') {
       const isRight = isCorrect(state.record);
       this.#play(isRight ? 'correct' : 'wrong');
       if (!isRight && this.#options.feedback().vibrate) {
         this.#options.haptics.vibrate(WRONG_ANSWER_VIBRATION);
       }
+      return;
+    }
+    const sound = PHASE_SOUNDS[state.phase];
+    if (sound !== undefined) {
+      this.#play(sound);
     }
   }
 
@@ -156,12 +170,9 @@ export class RoundController {
     };
   }
 
-  /** Deals the first card. Does nothing once the round has begun. */
+  /** Shuffles, then deals the first card. Does nothing once the round has begun. */
   start(): void {
-    const { state } = this.#snapshot;
-    if (state.phase === 'ready') {
-      this.#transition(dealNext(state));
-    }
+    this.#transition(beginShuffle(this.#snapshot.state));
   }
 
   answer(given: number): void {

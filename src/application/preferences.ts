@@ -5,7 +5,7 @@ import type { KeyValueStore } from './ports.ts';
 /** Storage keys carry a version so a future format can migrate old data. */
 export const STORAGE_KEYS = {
   settings: 'eye-on-cards:settings:v1',
-  bestScores: 'eye-on-cards:best-scores:v4',
+  bestScores: 'eye-on-cards:best-scores:v1',
 } as const;
 
 /** Saved settings and best scores. Everything stays on the device. */

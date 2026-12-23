@@ -225,4 +225,24 @@ describe('ResultsScreen', () => {
     renderResults([], { best: null });
     expect(screen.getByText('Best —')).toBeDefined();
   });
+
+  test('explains how scores work, then closes the explanation', () => {
+    renderResults([entry(1, 1, 1)]);
+    expect(screen.queryByText(/Your score with luck taken out/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'How scores work' }));
+    const dialog = screen.getByRole<HTMLDialogElement>('dialog', { name: 'How scores work' });
+    expect(dialog.open).toBe(true);
+    expect(within(dialog).getByText(/Your score with luck taken out/)).toBeDefined();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Got it' }));
+    expect(dialog.open).toBe(false);
+    expect(screen.queryByText(/Your score with luck taken out/)).toBeNull();
+  });
+
+  test('closes the explanation with Escape', () => {
+    renderResults([entry(1, 1, 1)]);
+    fireEvent.click(screen.getByRole('button', { name: 'How scores work' }));
+    const dialog = screen.getByRole<HTMLDialogElement>('dialog', { name: 'How scores work' });
+    fireEvent(dialog, new Event('cancel', { cancelable: true }));
+    expect(dialog.open).toBe(false);
+  });
 });

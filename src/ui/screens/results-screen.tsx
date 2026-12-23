@@ -6,8 +6,10 @@ import type { Question } from '../../domain/questions.ts';
 import { isCorrect, type AnswerRecord, type RoundState } from '../../domain/round.ts';
 import type { RoundSummary } from '../../domain/summary.ts';
 import { countUp } from '../animation.ts';
+import { Dialog } from '../components/dialog.tsx';
 import { Icon } from '../components/icon.tsx';
 import { PlayingCard } from '../components/playing-card.tsx';
+import { ScoringHelp } from '../components/scoring-help.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
 import { configLabel, formatSeconds, percentLabel, skillLabel, timesLabel } from '../format.ts';
 import { useDocumentTitle, useFocusOnMount } from '../hooks.ts';
@@ -106,6 +108,7 @@ export function ResultsScreen({
   useDocumentTitle('Results');
   const heading = useFocusOnMount<HTMLHeadingElement>();
   const [shownPercent, setShownPercent] = useState(0);
+  const [isScoringHelpOpen, setScoringHelpOpen] = useState(false);
   useEffect(() => countUp(summary.percent, setShownPercent), [summary.percent]);
 
   return (
@@ -120,6 +123,14 @@ export function ResultsScreen({
       />
       <main class="screen__main results">
         <section class="score" aria-label="Score">
+          <IconButton
+            icon="lightbulb"
+            label="How scores work"
+            class="score__help"
+            onClick={() => {
+              setScoringHelpOpen(true);
+            }}
+          />
           <div class="score__figures">
             <div class="score__percent">
               <span aria-hidden="true">{shownPercent}%</span>
@@ -199,6 +210,33 @@ export function ResultsScreen({
           <History state={state} />
         </section>
       </main>
+
+      <Dialog
+        open={isScoringHelpOpen}
+        labelledBy="scoring-help-title"
+        class="dialog--wide"
+        onCancel={() => {
+          setScoringHelpOpen(false);
+        }}
+      >
+        <Icon name="lightbulb" size={32} class="dialog__icon" />
+        <h2 class="dialog__title" id="scoring-help-title">
+          How scores work
+        </h2>
+        {/* Only while open, so the results' own labels aren't repeated in the page. */}
+        {isScoringHelpOpen && <ScoringHelp />}
+        <div class="dialog__actions">
+          <button
+            type="button"
+            class="button button--text"
+            onClick={() => {
+              setScoringHelpOpen(false);
+            }}
+          >
+            Got it
+          </button>
+        </div>
+      </Dialog>
     </div>
   );
 }

@@ -68,8 +68,9 @@ four and asks which has been played the most, or not yet.
 
 **Play it:** <https://amiwrpremium.github.io/eye-on-cards/>
 
-**Host it yourself:** a signed Docker image with nginx and a Compose file; see
-[docs/self-hosting.md](docs/self-hosting.md).
+**Host it yourself:** a signed Docker image with nginx and a Compose file, plus optional
+monitoring with Prometheus, Loki, Tempo and Grafana that keeps nothing about the people playing;
+see [docs/self-hosting.md](docs/self-hosting.md).
 
 - No account, no tracking: settings and best scores stay on your device.
 - Choose the decks, the speed, when the first question comes, how often questions follow and
@@ -114,33 +115,34 @@ make             # lists every command
 Already have Bun 1.4.5 or newer? `make setup` installs just the dependencies, git hooks and test
 browsers. Every `make` command runs a script from `package.json`.
 
-| Command            | What it does                                                                      |
-| ------------------ | --------------------------------------------------------------------------------- |
-| `make bootstrap`   | Installs or upgrades every tool for your OS (`bootstrap-dry-run` to preview)      |
-| `make dev`         | Development server with hot reload                                                |
-| `make build`       | Production build into `dist/`                                                     |
-| `make preview`     | Builds, then serves `dist/` under `/eye-on-cards/` like GitHub Pages              |
-| `make check`       | Every check CI runs except the browser tests, the security scans and Docker       |
-| `make ci`          | Every check CI runs, browser tests included                                       |
-| `make test`        | Unit tests                                                                        |
-| `make coverage`    | Unit tests; fails below 100% line and function coverage                           |
-| `make e2e`         | Browser tests in Chromium, Firefox, WebKit and two phones                         |
-| `make mutation`    | Mutation testing of the game rules with Stryker                                   |
-| `make lint`        | Every linter: code, CSS, Markdown, shell, spelling, typos, links, schemas, Docker |
-| `make typecheck`   | TypeScript in strict mode, app and service worker                                 |
-| `make audit`       | Known vulnerabilities in dependencies, with `bun audit`                           |
-| `make security`    | Secret, dependency and workflow scans with gitleaks, OSV-Scanner, Trivy, zizmor   |
-| `make links-web`   | Every link in the docs, links to other sites included                             |
-| `make up`          | Builds the Docker image and starts it on <http://localhost:8080> (`make down`)    |
-| `make docker-test` | Starts the image, checks its pages and security headers, then stops it            |
-| `make docker-scan` | Scans the image with Trivy and Grype                                              |
-| `make format`      | Formats everything with Prettier                                                  |
-| `make size`        | Builds, then checks the size budgets                                              |
-| `make lighthouse`  | Lighthouse audit of the production build                                          |
-| `make screenshots` | Redraws the screenshots in `docs/screenshots`                                     |
-| `make icons`       | Redraws the app icons from `assets/app-icon.png`                                  |
-| `make github`      | Applies repository settings and rules with `gh api` (`github-dry-run` to preview) |
-| `make clean`       | Deletes build and test output                                                     |
+| Command            | What it does                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `make bootstrap`   | Installs or upgrades every tool for your OS (`bootstrap-dry-run` to preview)         |
+| `make dev`         | Development server with hot reload                                                   |
+| `make build`       | Production build into `dist/`                                                        |
+| `make preview`     | Builds, then serves `dist/` under `/eye-on-cards/` like GitHub Pages                 |
+| `make check`       | Every check CI runs except the browser tests, the security scans and Docker          |
+| `make ci`          | Every check CI runs, browser tests included                                          |
+| `make test`        | Unit tests                                                                           |
+| `make coverage`    | Unit tests; fails below 100% line and function coverage                              |
+| `make e2e`         | Browser tests in Chromium, Firefox, WebKit and two phones                            |
+| `make mutation`    | Mutation testing of the game rules with Stryker                                      |
+| `make lint`        | Every linter: code, CSS, Markdown, shell, spelling, typos, links, schemas, Docker    |
+| `make typecheck`   | TypeScript in strict mode, app and service worker                                    |
+| `make audit`       | Known vulnerabilities in dependencies, with `bun audit`                              |
+| `make security`    | Secret, dependency and workflow scans with gitleaks, OSV-Scanner, Trivy, zizmor      |
+| `make links-web`   | Every link in the docs, links to other sites included                                |
+| `make up`          | Builds the Docker image and starts it on <http://localhost:8080> (`make down`)       |
+| `make docker-test` | Starts the image, checks its pages and security headers, then stops it               |
+| `make docker-scan` | Scans the image with Trivy and Grype                                                 |
+| `make monitoring`  | Starts the image with Prometheus, Loki, Tempo and Grafana on <http://localhost:3001> |
+| `make format`      | Formats everything with Prettier                                                     |
+| `make size`        | Builds, then checks the size budgets                                                 |
+| `make lighthouse`  | Lighthouse audit of the production build                                             |
+| `make screenshots` | Redraws the screenshots in `docs/screenshots`                                        |
+| `make icons`       | Redraws the app icons from `assets/app-icon.png`                                     |
+| `make github`      | Applies repository settings and rules with `gh api` (`github-dry-run` to preview)    |
+| `make clean`       | Deletes build and test output                                                        |
 
 ### Git hooks
 
@@ -163,6 +165,7 @@ src/
   styles/          Design tokens and CSS
 scripts/           Build, dev and preview servers, icons, bootstrap, GitHub setup, Docker checks
 docker/            nginx config and security headers for the Docker image
+monitoring/        Optional Prometheus, Loki, Tempo, Alloy and Grafana configs and dashboard
 e2e/               Playwright browser tests and the screenshot generator
 docs/              Rules, architecture, decision records and screenshots
 ```

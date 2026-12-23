@@ -74,6 +74,7 @@ stylelint
 stylelintcache
 timedout
 tmpfs
+toggletip
 tolower
 traceql
 treosh

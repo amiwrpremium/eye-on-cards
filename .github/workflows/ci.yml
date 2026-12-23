@@ -63,8 +63,6 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      # Codecov accepts uploads from public repositories signed with a GitHub token.
-      id-token: write
     env:
       CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
     steps:
@@ -95,7 +93,7 @@ jobs:
         with:
           files: coverage/lcov.info
           flags: unit
-          use_oidc: true
+          token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
       - name: Upload test results to Codecov
         if: always()
@@ -103,7 +101,7 @@ jobs:
         with:
           files: junit.xml
           report_type: test_results
-          use_oidc: true
+          token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
       - name: Upload coverage to Codacy
         # Needs the CODACY_PROJECT_TOKEN secret; skipped until it is added, and for forks.

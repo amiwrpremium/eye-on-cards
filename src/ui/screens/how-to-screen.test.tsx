@@ -17,6 +17,9 @@ describe('HowToScreen', () => {
       'Stay in the app',
     ]);
     expect(screen.getByText(/You have 5 seconds/)).toBeDefined();
+    expect(screen.getByText(/You have 5 seconds/).textContent).toContain(
+      'some show four cards instead: tap the one played the most, or the one not played yet.',
+    );
     expect(screen.getByText(/not gambling advice/)).toBeDefined();
   });
 

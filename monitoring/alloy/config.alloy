@@ -1,0 +1,128 @@
+// Alloy collects nginx's log and traces and passes them on. It is also where
+// anything that could identify a visitor is removed, before Loki or Tempo
+// stores a thing.
+
+// The access log, which nginx sends over syslog. Its format already leaves
+// out IP addresses, browsers and query strings.
+loki.source.syslog "nginx" {
+	listener {
+		address       = "0.0.0.0:5514"
+		protocol      = "udp"
+		syslog_format = "rfc3164"
+		labels        = {service = "eye-on-cards"}
+	}
+
+	forward_to = [loki.process.nginx.receiver]
+}
+
+// The status code becomes a label, so the dashboard can count responses by it.
+loki.process "nginx" {
+	stage.regex {
+		expression = "\" (?P<status>\\d{3}) "
+	}
+
+	stage.labels {
+		values = {status = ""}
+	}
+
+	forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+	endpoint {
+		url = "http://loki:3100/loki/api/v1/push"
+	}
+}
+
+// A trace for each request.
+otelcol.receiver.otlp "nginx" {
+	grpc {
+		endpoint = "0.0.0.0:4317"
+	}
+
+	output {
+		traces = [otelcol.processor.attributes.private.input]
+	}
+}
+
+// nginx adds the visitor's address, port and browser to every span; delete
+// them, under both the old and the current attribute names.
+otelcol.processor.attributes "private" {
+	action {
+		key    = "net.sock.peer.addr"
+		action = "delete"
+	}
+
+	action {
+		key    = "net.sock.peer.port"
+		action = "delete"
+	}
+
+	action {
+		key    = "http.user_agent"
+		action = "delete"
+	}
+
+	action {
+		key    = "client.address"
+		action = "delete"
+	}
+
+	action {
+		key    = "client.port"
+		action = "delete"
+	}
+
+	action {
+		key    = "network.peer.address"
+		action = "delete"
+	}
+
+	action {
+		key    = "network.peer.port"
+		action = "delete"
+	}
+
+	action {
+		key    = "user_agent.original"
+		action = "delete"
+	}
+
+	output {
+		traces = [otelcol.processor.transform.paths.input]
+	}
+}
+
+// Keep the path but drop any query string.
+otelcol.processor.transform "paths" {
+	error_mode = "ignore"
+
+	trace_statements {
+		context    = "span"
+		statements = [
+			`replace_pattern(attributes["http.target"], "\\?.*$", "")`,
+			`replace_pattern(attributes["url.full"], "\\?.*$", "")`,
+			`delete_key(attributes, "url.query")`,
+		]
+	}
+
+	output {
+		traces = [otelcol.processor.batch.tempo.input]
+	}
+}
+
+otelcol.processor.batch "tempo" {
+	output {
+		traces = [otelcol.exporter.otlp.tempo.input]
+	}
+}
+
+otelcol.exporter.otlp "tempo" {
+	client {
+		endpoint = "tempo:4317"
+
+		tls {
+			insecure = true
+		}
+	}
+}

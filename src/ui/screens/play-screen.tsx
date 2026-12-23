@@ -136,7 +136,7 @@ interface AnswerOption {
   readonly content: ComponentChildren;
 }
 
-function answerOptions(question: Question, isAnswered: boolean): readonly AnswerOption[] {
+function answerButtonsFor(question: Question, isAnswered: boolean): readonly AnswerOption[] {
   if (question.kind === 'count') {
     return ANSWER_CHOICES.map((value) => ({
       value,
@@ -191,7 +191,7 @@ function AnswerButtons({ question, record, onAnswer }: AnswerButtonsProps): JSX.
     }
   }, [record]);
 
-  const options = answerOptions(question, record !== null);
+  const options = answerButtonsFor(question, record !== null);
   return (
     <div
       class={`answers${question.kind === 'count' ? '' : ' answers--cards'}`}

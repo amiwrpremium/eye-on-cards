@@ -37,3 +37,6 @@ blob-report/
 !.vscode/settings.json
 .DS_Store
 Thumbs.db
+
+# The Grafana admin password `make monitoring` creates.
+monitoring/grafana/admin.env

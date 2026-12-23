@@ -1,0 +1,175 @@
+# Optional monitoring for Eye on Cards: Prometheus for metrics, Loki for the
+# access log, Tempo for traces and Grafana to look at them, with Alloy
+# collecting nginx's log and traces. It runs on top of compose.yaml:
+#
+#   make monitoring        create a Grafana password, then start everything
+#   make monitoring-down   stop everything
+#
+# or by hand:
+#   docker compose -f compose.yaml -f compose.monitoring.yaml up --detach --build --wait
+#
+# Grafana is on http://localhost:3001: user admin, password in
+# monitoring/grafana/admin.env, which `make monitoring` creates.
+#
+# Nothing here records anything about the people using the app: no IP
+# addresses, browsers or query strings. Every service but Grafana is on a
+# network with no internet access, and none of them sends usage reports. See
+# docs/self-hosting.md.
+
+x-locked-down: &locked-down
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+  networks:
+    - monitoring
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: '3'
+
+services:
+  web:
+    # The image variant with nginx's OpenTelemetry module.
+    image: ${EYE_ON_CARDS_OTEL_IMAGE:-eye-on-cards:local-otel}
+    build:
+      args:
+        NGINX_VARIANT: otel
+    volumes:
+      - ./monitoring/nginx/modules.conf:/etc/eye-on-cards/modules.d/tracing.conf:ro
+      - ./monitoring/nginx/http.conf:/etc/eye-on-cards/http.d/monitoring.conf:ro
+    networks:
+      - default
+      - monitoring
+    depends_on:
+      alloy:
+        condition: service_started
+
+  nginx-exporter:
+    <<: *locked-down
+    image: nginx/nginx-prometheus-exporter:1.5.5@sha256:11200f6b6b38eafa02976ef5b9685ed55e295c4352aa023e404614d37ffb6f90
+    command:
+      - --nginx.scrape-uri=http://web:8081/stub_status
+    mem_limit: 32m
+    depends_on:
+      - web
+
+  alloy:
+    <<: *locked-down
+    # The image's alloy user, not root.
+    user: '473:473'
+    image: grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
+    command:
+      - run
+      - --disable-reporting
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - alloy-data:/var/lib/alloy/data
+    tmpfs:
+      - /tmp
+    mem_limit: 256m
+    depends_on:
+      - loki
+      - tempo
+
+  loki:
+    <<: *locked-down
+    image: grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e
+    command:
+      - -config.file=/etc/loki/loki.yaml
+    volumes:
+      - ./monitoring/loki/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki-data:/loki
+    tmpfs:
+      - /tmp
+    mem_limit: 512m
+
+  tempo:
+    <<: *locked-down
+    image: grafana/tempo:3.1.2@sha256:9864b014568ad47fb5e8aab0a7b177c93fd4c0de73d80b2d7375a17cf0b0a731
+    command:
+      - -target=all
+      - -config.file=/etc/tempo/tempo.yaml
+    volumes:
+      - ./monitoring/tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    tmpfs:
+      - /tmp
+    mem_limit: 512m
+
+  prometheus:
+    <<: *locked-down
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      # Tempo writes the request metrics it makes from traces.
+      - --web.enable-remote-write-receiver
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    mem_limit: 512m
+
+  grafana:
+    <<: *locked-down
+    image: grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
+    env_file:
+      - path: monitoring/grafana/admin.env
+        required: true
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_SECURITY_DISABLE_GRAVATAR: 'true'
+      GF_SECURITY_COOKIE_SAMESITE: strict
+      GF_SECURITY_CONTENT_SECURITY_POLICY: 'true'
+      # Browsers dropped the old XSS filter; the policy above protects instead.
+      GF_SECURITY_X_XSS_PROTECTION: 'false'
+      GF_SNAPSHOTS_EXTERNAL_ENABLED: 'false'
+      GF_PUBLIC_DASHBOARDS_ENABLED: 'false'
+      # Grafana is the one service with internet access (for its port); it
+      # sends no usage reports, checks for no updates and downloads nothing.
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: 'false'
+      GF_ANALYTICS_FEEDBACK_LINKS_ENABLED: 'false'
+      GF_NEWS_NEWS_FEED_ENABLED: 'false'
+      GF_PLUGINS_PREINSTALL_DISABLED: 'true'
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/eye-on-cards.json
+      GF_LOG_LEVEL: warn
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    tmpfs:
+      - /tmp
+    ports:
+      # Only this computer by default, like the app.
+      - ${GRAFANA_ADDRESS:-127.0.0.1}:${GRAFANA_PORT:-3001}:3000
+    networks:
+      - default
+      - monitoring
+    mem_limit: 512m
+    depends_on:
+      - prometheus
+      - loki
+      - tempo
+
+networks:
+  # No way out to the internet.
+  monitoring:
+    internal: true
+
+volumes:
+  alloy-data: {}
+  loki-data: {}
+  tempo-data: {}
+  prometheus-data: {}
+  grafana-data: {}

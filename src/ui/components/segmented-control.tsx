@@ -5,6 +5,8 @@ import { Icon } from './icon.tsx';
 export interface SegmentOption<T extends string | number> {
   readonly value: T;
   readonly label: string;
+  /** What screen readers say when the short label isn't enough, such as "Normal, 1.5 s per card". It must contain the label. */
+  readonly accessibleName?: string;
 }
 
 interface SegmentedControlProps<T extends string | number> {
@@ -42,6 +44,7 @@ export function SegmentedControl<T extends string | number>({
                 type="radio"
                 name={name}
                 value={String(option.value)}
+                aria-label={option.accessibleName}
                 checked={isSelected}
                 onChange={() => {
                   onChange(option.value);

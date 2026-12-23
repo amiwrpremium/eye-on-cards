@@ -53,4 +53,18 @@ describe('SegmentedControl', () => {
     );
     expect(screen.getByRole('group', { name: 'Speed · 1.5 s per card' })).toBeDefined();
   });
+
+  test('gives a short label a fuller name for screen readers', () => {
+    render(
+      <SegmentedControl
+        legend="Speed"
+        name="speed"
+        options={[{ value: 'normal', label: '1.5 s', accessibleName: 'Normal, 1.5 s per card' }]}
+        value="normal"
+        onChange={mock()}
+      />,
+    );
+    expect(screen.getByRole('radio', { name: 'Normal, 1.5 s per card' })).toBeDefined();
+    expect(screen.getByText('1.5 s')).toBeDefined();
+  });
 });

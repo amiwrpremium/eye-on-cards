@@ -88,7 +88,7 @@ lighthouse: build ## Audit the production build with Lighthouse (needs Chrome)
 ## Check
 
 .PHONY: lint
-lint: lint-js lint-css lint-md lint-shell spelling editorconfig unused types licenses ## Run every linter
+lint: lint-js lint-css lint-md lint-shell spelling typos links schemas editorconfig unused types licenses ## Run every linter
 
 .PHONY: lint-js
 lint-js: ## Lint TypeScript and JavaScript with ESLint
@@ -114,6 +114,22 @@ lint-shell: ## Lint shell scripts with ShellCheck
 spelling: ## Check spelling
 	$(BUN) run lint:spelling
 
+.PHONY: typos
+typos: ## Catch common misspellings with typos (a second check beside cspell)
+	typos
+
+.PHONY: links
+links: ## Check links and anchors within the repository's Markdown
+	lychee --offline $$(git ls-files '*.md')
+
+.PHONY: links-web
+links-web: ## Check every link in the Markdown, links to other sites included
+	lychee $$(git ls-files '*.md')
+
+.PHONY: schemas
+schemas: ## Check every config file against its JSON Schema
+	bash scripts/check-schemas.sh
+
 .PHONY: editorconfig
 editorconfig: ## Check every file against .editorconfig
 	$(BUN) run lint:editorconfig
@@ -129,6 +145,21 @@ types: ## Require every value outside tests to have a real type (no any)
 .PHONY: licenses
 licenses: ## Allow only permissive licenses in shipped dependencies, and no GPL anywhere
 	$(BUN) run lint:licenses
+
+.PHONY: audit
+audit: ## Check dependencies for known vulnerabilities with bun audit
+	$(BUN) run lint:audit
+
+.PHONY: html
+html: build ## Validate the built pages with html-validate
+	$(BUN) run lint:html
+
+.PHONY: security
+security: ## Scan for secrets, vulnerable dependencies and risky workflows with the tools bootstrap installs
+	gitleaks git --redact --no-banner
+	osv-scanner scan source --recursive .
+	trivy fs --quiet --scanners vuln,secret,misconfig --skip-dirs .stryker-tmp --exit-code 1 .
+	zizmor --offline .github/workflows
 
 .PHONY: format
 format: ## Format every file with Prettier
@@ -147,7 +178,7 @@ size: build ## Build, then check the size budgets
 	$(BUN) run size
 
 .PHONY: check
-check: ## Run every check CI runs except the browser tests
+check: typos links schemas ## Run every check CI runs except the browser tests
 	$(BUN) run check
 
 .PHONY: ci

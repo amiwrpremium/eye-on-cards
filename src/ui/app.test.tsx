@@ -110,7 +110,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Change round rules' }));
     expect(location.hash).toBe('#/settings');
     fireEvent.click(
-      within(screen.getByRole('group', { name: 'Decks' })).getByRole('radio', { name: '3' }),
+      within(screen.getByRole('group', { name: /^Decks/ })).getByRole('radio', { name: '3' }),
     );
     fireEvent.click(screen.getByRole('radio', { name: 'Slow, 2.5 s per card' }));
     fireEvent.click(screen.getByRole('radio', { name: '16' }));

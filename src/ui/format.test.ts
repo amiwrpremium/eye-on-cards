@@ -9,6 +9,7 @@ import {
 } from '../domain/rules.ts';
 import {
   configLabel,
+  deckHint,
   deckLabel,
   formatDuration,
   formatSeconds,
@@ -30,6 +31,7 @@ import {
 describe('format', () => {
   test('decks', () => {
     expect([deckLabel(1), deckLabel(2), deckLabel(3)]).toEqual(['1 deck', '2 decks', '3 decks']);
+    expect([deckHint(1), deckHint(8)]).toEqual(['1 deck, 52 cards', '8 decks, 416 cards']);
   });
 
   test('speed', () => {

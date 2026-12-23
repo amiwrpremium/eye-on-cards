@@ -6,6 +6,7 @@ import {
   CARD_DISPLAY_MS,
   CARD_MS_RANGE,
   DECK_OPTIONS,
+  DECK_RANGE,
   FIRST_QUESTION_OPTIONS,
   FIRST_QUESTION_RANGE,
   FREQUENCY_OPTIONS,
@@ -28,6 +29,8 @@ import { Slider } from '../components/slider.tsx';
 import { ToggleRow } from '../components/toggle-row.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
 import {
+  deckHint,
+  deckLabel,
   frequencyLabel,
   gapHint,
   questionMixHint,
@@ -100,7 +103,7 @@ const QUESTION_MIX_SEGMENTS = QUESTION_MIX_OPTIONS.map((mix) => ({
 /** What each setting does, behind its info button. */
 const HELP = {
   decks:
-    'How many 52-card decks are shuffled together. A card can be played once per deck, so the answers go from 0 up to the number of decks.',
+    'How many 52-card decks are shuffled together. A card can be played once per deck, so the answers go from 0 up to the number of decks. Pick one, or slide up to 8, a full casino shoe.',
   speed:
     'How long each card stays on screen before the next one replaces it. The shorter, the harder. Pick a speed, or slide to any time from 10 seconds down to 0.3.',
   firstQuestion:
@@ -200,14 +203,28 @@ export function SettingsScreen({
             <div class="settings__padded settings__stack">
               <SegmentedControl
                 legend="Decks"
+                hint={deckHint(round.decks)}
                 help={HELP.decks}
                 name="decks"
                 options={DECK_SEGMENTS}
-                value={round.decks}
+                value={DECK_SEGMENTS.find((option) => option.value === round.decks)?.value ?? null}
                 onChange={(decks) => {
                   updateRound({ decks });
                 }}
-              />
+              >
+                <Slider
+                  label="Number of decks"
+                  min={DECK_RANGE.min}
+                  max={DECK_RANGE.max}
+                  step={DECK_RANGE.step}
+                  value={round.decks}
+                  valueText={deckLabel}
+                  ends={[String(DECK_RANGE.min), String(DECK_RANGE.max)]}
+                  onChange={(decks) => {
+                    updateRound({ decks });
+                  }}
+                />
+              </SegmentedControl>
               <SegmentedControl
                 legend="Speed"
                 hint={speedHintFor(round.cardMs)}

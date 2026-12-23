@@ -33,7 +33,7 @@ describe('SettingsScreen', () => {
   });
 
   test.each([
-    ['Decks', '4', { decks: 4 }],
+    [/^Decks/, '4', { decks: 4 }],
     [/^Speed/, 'Very slow, 4 s per card', { cardMs: 4000 }],
     [/^Speed/, 'Very fast, 0.5 s per card', { cardMs: 500 }],
     [/^First question/, '12', { firstQuestion: 12 }],
@@ -52,7 +52,7 @@ describe('SettingsScreen', () => {
 
   test('describes the chosen round rules', () => {
     renderSettings();
-    expect(screen.getByRole('group', { name: 'Decks' })).toBeDefined();
+    expect(screen.getByRole('group', { name: 'Decks · 1 deck, 52 cards' })).toBeDefined();
     expect(screen.getByRole('group', { name: 'Speed · Normal' })).toBeDefined();
     expect(screen.getByRole('group', { name: 'First question after · 8 cards' })).toBeDefined();
     expect(screen.getByRole('group', { name: 'Questions · every 3–5 cards' })).toBeDefined();
@@ -104,6 +104,32 @@ describe('SettingsScreen', () => {
         .some((radio) => radio.checked),
     ).toBe(false);
     expect(within(group).getByRole('slider').getAttribute('aria-valuetext')).toBe('1.3 s per card');
+  });
+
+  test('sets up to 8 decks with a slider', () => {
+    const props = renderSettings();
+    const group = screen.getByRole('group', { name: /^Decks/ });
+    const slider = within(group).getByRole<HTMLInputElement>('slider', { name: 'Number of decks' });
+    expect([slider.min, slider.max, slider.value]).toEqual(['1', '8', '1']);
+    expect(slider.getAttribute('aria-valuetext')).toBe('1 deck');
+    fireEvent.input(slider, { target: { value: '6' } });
+    expect(props.onChange).toHaveBeenLastCalledWith({
+      ...DEFAULT_SETTINGS,
+      round: { ...DEFAULT_SETTINGS.round, decks: 6 },
+    });
+  });
+
+  test('shows decks set with the slider in the legend, with no button chosen', () => {
+    renderSettings({
+      settings: { ...DEFAULT_SETTINGS, round: { ...DEFAULT_SETTINGS.round, decks: 6 } },
+    });
+    const group = screen.getByRole('group', { name: 'Decks · 6 decks, 312 cards' });
+    expect(
+      within(group)
+        .getAllByRole<HTMLInputElement>('radio')
+        .some((radio) => radio.checked),
+    ).toBe(false);
+    expect(within(group).getByRole('slider').getAttribute('aria-valuetext')).toBe('6 decks');
   });
 
   test('sets any number of cards before the first question with a slider', () => {

@@ -2,9 +2,11 @@ import type { DeckCount, Frequency, QuestionMix, RoundConfig, Speed } from '../d
 import { CARD_DISPLAY_MS, QUESTION_GAPS } from '../domain/rules.ts';
 
 const SPEED_LABELS: Readonly<Record<Speed, string>> = {
+  verySlow: 'Very slow',
   slow: 'Slow',
   normal: 'Normal',
   fast: 'Fast',
+  veryFast: 'Very fast',
 };
 
 export function deckLabel(decks: DeckCount): string {
@@ -15,9 +17,14 @@ export function speedLabel(speed: Speed): string {
   return SPEED_LABELS[speed];
 }
 
+/** "1.5 s" */
+export function speedSeconds(speed: Speed): string {
+  return formatSeconds(CARD_DISPLAY_MS[speed]);
+}
+
 /** "1.5 s per card" */
 export function speedHint(speed: Speed): string {
-  return `${formatSeconds(CARD_DISPLAY_MS[speed])} per card`;
+  return `${speedSeconds(speed)} per card`;
 }
 
 const FREQUENCY_LABELS: Readonly<Record<Frequency, string>> = {

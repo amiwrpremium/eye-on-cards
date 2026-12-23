@@ -111,7 +111,7 @@ describe('App', () => {
     fireEvent.click(
       within(screen.getByRole('group', { name: 'Decks' })).getByRole('radio', { name: '3' }),
     );
-    fireEvent.click(screen.getByRole('radio', { name: 'Slow' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Slow, 2.5 s per card' }));
     fireEvent.click(screen.getByRole('radio', { name: '16' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Often' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Mixed' }));

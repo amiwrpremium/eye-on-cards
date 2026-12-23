@@ -25,6 +25,7 @@ import {
   questionMixLabel,
   speedHint,
   speedLabel,
+  speedSeconds,
 } from '../format.ts';
 import { DISCLAIMER } from '../disclaimer.ts';
 import { useDocumentTitle, useFocusOnMount } from '../hooks.ts';
@@ -54,7 +55,12 @@ const THEME_LABELS: Readonly<Record<Theme, string>> = {
 const THEME_SEGMENTS = THEME_OPTIONS.map((theme) => ({ value: theme, label: THEME_LABELS[theme] }));
 
 const DECK_SEGMENTS = DECK_OPTIONS.map((decks) => ({ value: decks, label: String(decks) }));
-const SPEED_SEGMENTS = SPEED_OPTIONS.map((speed) => ({ value: speed, label: speedLabel(speed) }));
+// Five word labels don't fit a phone, so segments show the seconds and screen readers hear both.
+const SPEED_SEGMENTS = SPEED_OPTIONS.map((speed) => ({
+  value: speed,
+  label: speedSeconds(speed),
+  accessibleName: `${speedLabel(speed)}, ${speedHint(speed)}`,
+}));
 const FIRST_QUESTION_SEGMENTS = FIRST_QUESTION_OPTIONS.map((cards) => ({
   value: cards,
   label: String(cards),
@@ -165,7 +171,7 @@ export function SettingsScreen({
               />
               <SegmentedControl
                 legend="Speed"
-                hint={speedHint(round.speed)}
+                hint={speedLabel(round.speed)}
                 name="speed"
                 options={SPEED_SEGMENTS}
                 value={round.speed}

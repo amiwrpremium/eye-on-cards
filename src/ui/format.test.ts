@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
+import { SPEED_OPTIONS } from '../domain/rules.ts';
 import {
   configLabel,
   deckLabel,
@@ -14,6 +15,7 @@ import {
   skillLabel,
   speedHint,
   speedLabel,
+  speedSeconds,
   timesLabel,
 } from './format.ts';
 
@@ -23,16 +25,21 @@ describe('format', () => {
   });
 
   test('speed', () => {
-    expect([speedLabel('slow'), speedLabel('normal'), speedLabel('fast')]).toEqual([
+    expect(SPEED_OPTIONS.map((speed) => speedLabel(speed))).toEqual([
+      'Very slow',
       'Slow',
       'Normal',
       'Fast',
+      'Very fast',
     ]);
-    expect([speedHint('slow'), speedHint('normal'), speedHint('fast')]).toEqual([
-      '2.5 s per card',
-      '1.5 s per card',
-      '0.8 s per card',
+    expect(SPEED_OPTIONS.map((speed) => speedSeconds(speed))).toEqual([
+      '4 s',
+      '2.5 s',
+      '1.5 s',
+      '0.8 s',
+      '0.5 s',
     ]);
+    expect(speedHint('normal')).toBe('1.5 s per card');
   });
 
   test('question frequency', () => {

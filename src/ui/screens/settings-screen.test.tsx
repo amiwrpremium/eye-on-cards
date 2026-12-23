@@ -34,7 +34,8 @@ describe('SettingsScreen', () => {
 
   test.each([
     ['Decks', '4', { decks: 4 }],
-    [/^Speed/, 'Fast', { speed: 'fast' }],
+    [/^Speed/, 'Very slow, 4 s per card', { speed: 'verySlow' }],
+    [/^Speed/, 'Very fast, 0.5 s per card', { speed: 'veryFast' }],
     [/^First question/, '12', { firstQuestion: 12 }],
     [/^Questions/, 'Rarely', { frequency: 'rarely' }],
     [/^Question types/, 'Mixed', { questionMix: 'mixed' }],
@@ -52,7 +53,7 @@ describe('SettingsScreen', () => {
   test('describes the chosen round rules', () => {
     renderSettings();
     expect(screen.getByRole('group', { name: 'Decks' })).toBeDefined();
-    expect(screen.getByRole('group', { name: 'Speed · 1.5 s per card' })).toBeDefined();
+    expect(screen.getByRole('group', { name: 'Speed · Normal' })).toBeDefined();
     expect(screen.getByRole('group', { name: 'First question after · 8 cards' })).toBeDefined();
     expect(screen.getByRole('group', { name: 'Questions · every 3–5 cards' })).toBeDefined();
     expect(screen.getByRole('group', { name: 'Question types · how many times' })).toBeDefined();

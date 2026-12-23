@@ -20,7 +20,7 @@ export const TIMING = {
     (DEFAULT_ROUND_CONFIG.firstQuestion - 1) * CARD_GAP_MS,
 } as const;
 
-export type Speed = 'Slow' | 'Normal' | 'Fast';
+export type Speed = 'Very slow' | 'Slow' | 'Normal' | 'Fast' | 'Very fast';
 export type QuestionTypes = 'Counts' | 'Mixed';
 
 /** The headings each kind of question opens with. */
@@ -69,7 +69,8 @@ export async function chooseRound(
     .check();
   await page
     .getByRole('group', { name: /^Speed/ })
-    .getByRole('radio', { name: speed })
+    // Segments show seconds; their names start with the speed, as in "Fast, 0.8 s per card".
+    .getByRole('radio', { name: new RegExp(`^${speed},`, 'u') })
     .check();
   await page
     .getByRole('group', { name: /^Question types/ })

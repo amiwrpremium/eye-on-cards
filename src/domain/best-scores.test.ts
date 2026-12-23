@@ -19,7 +19,7 @@ describe('scoreKey', () => {
   });
 
   test('has a key for every combination', () => {
-    expect(SCORE_KEYS).toHaveLength(4 * 3 * 4 * 3 * 2);
+    expect(SCORE_KEYS).toHaveLength(4 * 5 * 4 * 3 * 2);
     expect(new Set(SCORE_KEYS).size).toBe(SCORE_KEYS.length);
   });
 });
@@ -68,6 +68,11 @@ describe('parseBestScores', () => {
         '4-fast-16-often-mixed': 0,
       },
     );
+  });
+
+  test('keeps scores for the very slow and very fast speeds', () => {
+    const scores = { '1-verySlow-8-normal-counts': 92, '3-veryFast-4-rarely-mixed': 41 };
+    expect(parseBestScores(scores)).toEqual(scores);
   });
 
   test('carries version 1 scores over to the default question timing and counts only', () => {

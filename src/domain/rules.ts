@@ -16,7 +16,7 @@ export type DeckCount = (typeof DECK_OPTIONS)[number];
  */
 export const ANSWER_CHOICES = [0, 1, 2, 3, 4] as const;
 
-export const SPEED_OPTIONS = ['slow', 'normal', 'fast'] as const;
+export const SPEED_OPTIONS = ['verySlow', 'slow', 'normal', 'fast', 'veryFast'] as const;
 export type Speed = (typeof SPEED_OPTIONS)[number];
 
 /** How many cards are dealt before the first question. Earlier, almost every answer is 0. */
@@ -64,9 +64,11 @@ export const DEFAULT_ROUND_CONFIG: RoundConfig = {
 
 /** How long each card stays on screen. */
 export const CARD_DISPLAY_MS: Readonly<Record<Speed, number>> = {
+  verySlow: 4000,
   slow: 2500,
   normal: 1500,
   fast: 800,
+  veryFast: 500,
 };
 
 /** The shuffle shown before the first card, with its riffle sound. */

@@ -8,6 +8,10 @@ on:
         type: string
         required: false
         default: ''
+    outputs:
+      hashes:
+        description: Base64 SHA-256 checksums of the release files, for SLSA provenance.
+        value: ${{ jobs.build.outputs.hashes }}
   workflow_dispatch:
 
 permissions: {}
@@ -20,11 +24,13 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       attestations: write
       contents: write
       id-token: write
+    outputs:
+      hashes: ${{ steps.hashes.outputs.hashes }}
     steps:
       - name: Harden the runner
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
@@ -45,15 +51,59 @@ jobs:
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: dist/**
-      - name: Attach the build to the release
+
+      - name: Package the release
+        if: inputs.tag != ''
+        env:
+          TAG: ${{ inputs.tag }}
+        run: (cd dist && zip -qr "../eye-on-cards-$TAG.zip" .)
+      - name: Software bill of materials (CycloneDX)
+        if: inputs.tag != ''
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: eye-on-cards-${{ inputs.tag }}.cdx.json
+          upload-artifact: false
+      - name: Software bill of materials (SPDX)
+        if: inputs.tag != ''
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          format: spdx-json
+          output-file: eye-on-cards-${{ inputs.tag }}.spdx.json
+          upload-artifact: false
+      - name: Install Cosign
+        if: inputs.tag != ''
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Sign the release files without keys
+        if: inputs.tag != ''
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          for file in "eye-on-cards-$TAG.zip" "eye-on-cards-$TAG.cdx.json" "eye-on-cards-$TAG.spdx.json"; do
+            cosign sign-blob --yes --bundle "$file.sigstore.json" "$file"
+          done
+      - name: Checksums for SLSA provenance
+        id: hashes
+        if: inputs.tag != ''
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          sha256sum "eye-on-cards-$TAG.zip" "eye-on-cards-$TAG.cdx.json" "eye-on-cards-$TAG.spdx.json" > checksums.txt
+          echo "hashes=$(base64 -w0 < checksums.txt)" >> "$GITHUB_OUTPUT"
+      - name: Attach the files to the release
         if: inputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag }}
         run: |
-          (cd dist && zip -qr "../eye-on-cards-$TAG.zip" .)
-          gh release upload "$TAG" "eye-on-cards-$TAG.zip" --clobber
+          gh release upload "$TAG" --clobber \
+            "eye-on-cards-$TAG.zip" "eye-on-cards-$TAG.zip.sigstore.json" \
+            "eye-on-cards-$TAG.cdx.json" "eye-on-cards-$TAG.cdx.json.sigstore.json" \
+            "eye-on-cards-$TAG.spdx.json" "eye-on-cards-$TAG.spdx.json.sigstore.json" \
+            checksums.txt
 
   deploy:
     name: Publish to GitHub Pages

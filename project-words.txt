@@ -2,6 +2,7 @@ Anson
 actionlint
 amannn
 amiwrpremium
+anchore
 appinstalled
 autorun
 beforeinstallprompt
@@ -11,6 +12,7 @@ codacy
 commitlint
 controllerchange
 cspellcache
+cyclonedx
 dbaeumer
 esbenp
 eslintcache

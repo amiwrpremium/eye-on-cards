@@ -67,35 +67,6 @@ describe('parseSettings', () => {
     expect(parseSettings(saved)).toEqual(saved);
   });
 
-  test('turns the named speed and frequency of older settings into their numbers', () => {
-    expect(
-      parseSettings({
-        round: {
-          decks: 2,
-          speed: 'fast',
-          firstQuestion: 12,
-          frequency: 'rarely',
-          questionMix: 'counts',
-        },
-      }).round,
-    ).toEqual({
-      decks: 2,
-      cardMs: 800,
-      firstQuestion: 12,
-      minGap: 5,
-      maxGap: 8,
-      questionMix: 'counts',
-    });
-  });
-
-  test('prefers the numbers to an old name when both are saved', () => {
-    expect(
-      parseSettings({
-        round: { cardMs: 1300, speed: 'fast', minGap: 2, maxGap: 9, frequency: 'often' },
-      }).round,
-    ).toMatchObject({ cardMs: 1300, minGap: 2, maxGap: 9 });
-  });
-
   test('replaces each invalid field with its default', () => {
     expect(
       parseSettings({
@@ -106,11 +77,9 @@ describe('parseSettings', () => {
         round: {
           decks: 9,
           cardMs: 1350,
-          speed: 'warp',
           firstQuestion: 2,
           minGap: 0,
           maxGap: 11,
-          frequency: 'never',
           questionMix: 'all',
         },
       }),
@@ -142,9 +111,9 @@ describe('parseSettings', () => {
       parseSettings({
         round: {
           decks: 4,
-          speed: 'warp',
+          cardMs: 'fast',
           firstQuestion: 12,
-          frequency: 'never',
+          minGap: 'often',
           questionMix: 'mixed',
         },
       }).round,

@@ -1,15 +1,11 @@
 import {
-  CARD_DISPLAY_MS,
   CARD_MS_RANGE,
   DEFAULT_ROUND_CONFIG,
   FIRST_QUESTION_RANGE,
-  QUESTION_GAPS,
   QUESTION_GAP_RANGE,
   isDeckCount,
-  isFrequency,
   isInRange,
   isQuestionMix,
-  isSpeed,
   type RoundConfig,
 } from './rules.ts';
 
@@ -56,29 +52,17 @@ function isFlagOn(record: Readonly<Record<string, unknown>>, name: FlagName): bo
   return typeof value === 'boolean' ? value : DEFAULT_SETTINGS[name];
 }
 
-/** The card time, or the named speed that settings saved before the speed slider kept. */
-function cardMsFrom({ cardMs, speed }: Readonly<Record<string, unknown>>): number {
-  if (isInRange(cardMs, CARD_MS_RANGE)) {
-    return cardMs;
-  }
-  return isSpeed(speed) ? CARD_DISPLAY_MS[speed] : DEFAULT_ROUND_CONFIG.cardMs;
-}
-
 type Gaps = Pick<RoundConfig, 'minGap' | 'maxGap'>;
 
-/** The gaps between questions, or the named frequency that settings saved before the slider kept. */
-function gapsFrom({ minGap, maxGap, frequency }: Readonly<Record<string, unknown>>): Gaps {
-  if (
+/** The fewest and most cards between questions, if both are valid and in order. */
+function gapsFrom({ minGap, maxGap }: Readonly<Record<string, unknown>>): Gaps {
+  const isValid =
     isInRange(minGap, QUESTION_GAP_RANGE) &&
     isInRange(maxGap, QUESTION_GAP_RANGE) &&
-    minGap <= maxGap
-  ) {
-    return { minGap, maxGap };
-  }
-  if (isFrequency(frequency)) {
-    return { minGap: QUESTION_GAPS[frequency].min, maxGap: QUESTION_GAPS[frequency].max };
-  }
-  return { minGap: DEFAULT_ROUND_CONFIG.minGap, maxGap: DEFAULT_ROUND_CONFIG.maxGap };
+    minGap <= maxGap;
+  return isValid
+    ? { minGap, maxGap }
+    : { minGap: DEFAULT_ROUND_CONFIG.minGap, maxGap: DEFAULT_ROUND_CONFIG.maxGap };
 }
 
 function parseRoundConfig(value: unknown): RoundConfig {
@@ -86,10 +70,10 @@ function parseRoundConfig(value: unknown): RoundConfig {
     return DEFAULT_ROUND_CONFIG;
   }
   const record = value as Record<string, unknown>;
-  const { decks, firstQuestion, questionMix } = record;
+  const { decks, cardMs, firstQuestion, questionMix } = record;
   return {
     decks: isDeckCount(decks) ? decks : DEFAULT_ROUND_CONFIG.decks,
-    cardMs: cardMsFrom(record),
+    cardMs: isInRange(cardMs, CARD_MS_RANGE) ? cardMs : DEFAULT_ROUND_CONFIG.cardMs,
     firstQuestion: isInRange(firstQuestion, FIRST_QUESTION_RANGE)
       ? firstQuestion
       : DEFAULT_ROUND_CONFIG.firstQuestion,

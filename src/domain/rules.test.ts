@@ -16,10 +16,8 @@ import {
   frequencyFor,
   isAnswerChoice,
   isDeckCount,
-  isFrequency,
   isInRange,
   isQuestionMix,
-  isSpeed,
   questionSchedule,
   speedFor,
 } from './rules.ts';
@@ -150,26 +148,9 @@ describe('speedFor and frequencyFor', () => {
   });
 });
 
-describe('isFrequency', () => {
-  test('accepts only the named frequencies', () => {
-    expect(['often', 'normal', 'rarely'].every((value) => isFrequency(value))).toBe(true);
-    expect(['never', 1, null].some((value) => isFrequency(value))).toBe(false);
-  });
-});
-
 describe('isQuestionMix', () => {
   test('accepts counts only or mixed', () => {
     expect(['counts', 'mixed'].every((value) => isQuestionMix(value))).toBe(true);
     expect(['which', 'Mixed', '', null, 1].some((value) => isQuestionMix(value))).toBe(false);
-  });
-});
-
-describe('isSpeed', () => {
-  test.each(['slow', 'normal', 'fast'])('accepts %p', (value) => {
-    expect(isSpeed(value)).toBe(true);
-  });
-
-  test.each(['Slow', 'turbo', '', null, 1])('rejects %p', (value) => {
-    expect(isSpeed(value)).toBe(false);
   });
 });

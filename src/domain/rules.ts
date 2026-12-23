@@ -172,14 +172,6 @@ function valuesIn(range: Range): readonly number[] {
 /** Every deck count a round can have: 1 to 8. */
 export const DECK_COUNTS: readonly number[] = valuesIn(DECK_RANGE);
 
-export function isSpeed(value: unknown): value is Speed {
-  return SPEED_OPTIONS.includes(value as Speed);
-}
-
-export function isFrequency(value: unknown): value is Frequency {
-  return FREQUENCY_OPTIONS.includes(value as Frequency);
-}
-
 export function isQuestionMix(value: unknown): value is QuestionMix {
   return QUESTION_MIX_OPTIONS.includes(value as QuestionMix);
 }

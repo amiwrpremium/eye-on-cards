@@ -9,7 +9,8 @@ test.describe('Keyboard', () => {
     await openHome(page, { clock: true });
     await startRound(page);
     await page.clock.runFor(TIMING.firstQuestion);
-    await expect(page.getByText(/Press 0–4 to answer/)).toBeVisible();
+    // One deck: a card is played at most once.
+    await expect(page.getByText(/Press 0–1 to answer/)).toBeVisible();
     await page.keyboard.press('0');
     await expect(page.locator('.banner')).toBeVisible();
     await expect(page.getByRole('button', { name: /Continue now/ })).toBeFocused();

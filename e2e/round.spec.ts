@@ -32,7 +32,8 @@ test.describe('A round', () => {
     await expect(
       page.getByRole('heading', { name: 'How many times has this card been played?' }),
     ).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Played/ })).toHaveCount(5);
+    // One deck: 0 or 1.
+    await expect(page.getByRole('button', { name: /^Played/ })).toHaveCount(2);
     await page.clock.runFor(TIMING.answer);
     await expect(page.getByRole('status')).toContainText('Time ran out.');
   });
@@ -47,7 +48,8 @@ test.describe('A round', () => {
     await expect(page.getByRole('heading', { name: 'Results' })).toBeFocused();
     await expect(page.getByText(`${questions} of ${questions} correct`)).toBeVisible();
     await expect(page.getByRole('region', { name: 'Score' })).toContainText('Skill100%');
-    await expect(page.getByText(/^Skill takes out luck/)).toContainText('about 20% right');
+    // One deck: a blind tap is right half the time.
+    await expect(page.getByText(/^Skill takes out luck/)).toContainText('about 50% right');
     await expect(page.getByText('New best!')).toBeVisible();
     await expect(page.getByText('No mistakes. Every answer was right.')).toBeVisible();
     await expect(
@@ -87,8 +89,10 @@ test.describe('A round', () => {
     expect(whichCard).toBeLessThan(questions);
     await expect(page.getByText(`${questions} of ${questions} correct`)).toBeVisible();
     await expect(page.getByRole('region', { name: 'Score' })).toContainText('Skill100%');
-    // Half the questions at 1 in 5 and half at 1 in 4 is about 22.5%.
-    await expect(page.getByText(/^Skill takes out luck/)).toContainText(/about 2[23]% right/);
+    // Two decks: counts offer 0 to 2. Half the questions at 1 in 3 and half at 1 in 4 is about 29%.
+    await expect(page.getByText(/^Skill takes out luck/)).toContainText(
+      /about (?:2[789]|30)% right/,
+    );
     await expect(page.getByText('Wrong card')).toBeVisible();
 
     await page.getByRole('button', { name: 'Home' }).click();

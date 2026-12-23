@@ -210,7 +210,7 @@ test.describe('Desktop', () => {
     await openHome(page, { clock: true });
     await startRound(page);
     await dealToFirstQuestion(page);
-    await expect(page.getByText(/Press 0–4 to answer/)).toBeVisible();
+    await expect(page.getByText(/Press 0–1 to answer/)).toBeVisible();
     await capture(page, 'desktop/question');
   });
 });

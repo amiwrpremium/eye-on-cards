@@ -299,7 +299,7 @@ export function SettingsScreen({
             </div>
           </div>
           <p class="settings__note muted">
-            Best scores are kept for each combination of these rules.
+            Best scores are kept for each exact combination of these rules, slider values included.
           </p>
         </section>
 

@@ -30,7 +30,7 @@ const ONE_DECK: RoundConfig = {
   questionMix: 'counts',
 };
 const ACE: Card = { rank: 'A', suit: 'spades' };
-const fixedPicker: CardPicker = () => ({ card: ACE, answer: 0 });
+const fixedPicker: CardPicker = () => ({ kind: 'count', card: ACE, answer: 0 });
 
 /** Deals until the first question, answering nothing. */
 function untilQuestion(state: RoundState): RoundState {
@@ -153,7 +153,11 @@ describe('dealing', () => {
       state = endCard(state, mulberry32(1), fixedPicker);
     }
     expect(state.phase).toBe('asking');
-    expect(state.phase === 'asking' && state.question).toEqual({ card: ACE, answer: 0 });
+    expect(state.phase === 'asking' && state.question).toEqual({
+      kind: 'count',
+      card: ACE,
+      answer: 0,
+    });
   });
 });
 
@@ -168,8 +172,7 @@ describe('answering', () => {
     expect(state.answers).toEqual([
       {
         position: 8,
-        card: asking.question.card,
-        correct: asking.question.answer,
+        question: asking.question,
         given: asking.question.answer,
         answerMs: 1234,
       },

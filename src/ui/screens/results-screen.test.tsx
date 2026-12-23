@@ -12,8 +12,7 @@ const QUEEN: Card = { rank: 'Q', suit: 'spades' };
 function entry(position: number, correct: number, given: number | null): AnswerRecord {
   return {
     position,
-    card: position === 2 ? QUEEN : SEVEN,
-    correct,
+    question: { kind: 'count', card: position === 2 ? QUEEN : SEVEN, answer: correct },
     given,
     answerMs: given === null ? null : 2000,
   };
@@ -32,7 +31,7 @@ function finishedRound(answers: readonly AnswerRecord[]): RoundState {
     },
     shoe,
     schedule: answers.map((answer) => answer.position),
-    plan: answers.map((answer) => answer.correct),
+    plan: answers.map((answer) => answer.question.answer),
     dealt: shoe.length,
     answers,
   };

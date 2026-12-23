@@ -101,7 +101,11 @@ describe('planAnswers', () => {
 describe('pickCard', () => {
   test('picks a card played the planned number of times', () => {
     const dealt = [TWO_CLUBS, KING_HEARTS, QUEEN_SPADES];
-    expect(pickCard({ dealt, answer: 1 }, mulberry32(1))).toEqual({ card: TWO_CLUBS, answer: 1 });
+    expect(pickCard({ dealt, answer: 1 }, mulberry32(1))).toEqual({
+      kind: 'count',
+      card: TWO_CLUBS,
+      answer: 1,
+    });
   });
 
   test('never asks about the last two cards dealt', () => {

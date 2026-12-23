@@ -287,7 +287,7 @@ describe('PlayScreen', () => {
     expect(props.onFinish).toHaveBeenCalledTimes(1);
     const finished = (props.onFinish as ReturnType<typeof mock>).mock.calls[0]?.[0] as RoundState;
     expect(finished.phase).toBe('finished');
-    expect(finished.answers.every((entry) => entry.given === entry.correct)).toBe(true);
+    expect(finished.answers.every((entry) => entry.given === entry.question.answer)).toBe(true);
   });
 
   test('stops all timers when closed', async () => {

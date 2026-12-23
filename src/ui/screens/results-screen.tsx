@@ -52,7 +52,7 @@ function History({ state }: { readonly state: RoundState }): JSX.Element {
             <li
               key={`question-${position}`}
               class={`history__item history__question history__question--${isRight ? 'right' : 'wrong'}`}
-              aria-label={`Question about the ${cardName(entry.card)}: ${isRight ? 'right' : 'wrong'}`}
+              aria-label={`Question about the ${cardName(entry.question.card)}: ${isRight ? 'right' : 'wrong'}`}
             >
               <Icon name={isRight ? 'check' : 'cross'} size={20} />
             </li>,
@@ -133,10 +133,10 @@ export function ResultsScreen({
             <ul class="mistakes">
               {summary.mistakes.map((entry) => (
                 <li key={entry.position} class="tile mistake">
-                  <PlayingCard card={entry.card} variant="mini" />
+                  <PlayingCard card={entry.question.card} variant="mini" />
                   <div class="mistake__text">
                     <span class="mistake__truth">
-                      Played {timesLabel(entry.correct)} after {entry.position} cards
+                      Played {timesLabel(entry.question.answer)} after {entry.position} cards
                     </span>
                     <span class="muted">{saidLabel(entry)}</span>
                   </div>

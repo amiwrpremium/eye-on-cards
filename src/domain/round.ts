@@ -22,9 +22,8 @@ import { createShoe } from './shoe.ts';
 export interface AnswerRecord {
   /** Cards dealt when the question was asked. */
   readonly position: number;
-  readonly card: Card;
-  /** The right answer: times the card had been played. */
-  readonly correct: number;
+  /** What was asked, with its right answer. */
+  readonly question: Question;
   /** The player's answer, or `null` if time ran out. */
   readonly given: number | null;
   /** How long the player took, or `null` if time ran out. */
@@ -129,8 +128,7 @@ function record(
 ): RoundState {
   const entry: AnswerRecord = {
     position: state.dealt,
-    card: state.question.card,
-    correct: state.question.answer,
+    question: state.question,
     given,
     answerMs,
   };
@@ -180,7 +178,7 @@ export function currentCard(state: RoundState): Card | null {
 }
 
 export function isCorrect(entry: AnswerRecord): boolean {
-  return entry.given === entry.correct;
+  return entry.given === entry.question.answer;
 }
 
 export function correctCount(state: RoundState): number {

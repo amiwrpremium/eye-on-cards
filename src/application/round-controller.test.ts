@@ -281,7 +281,7 @@ describe('RoundController', () => {
     const { state, timing } = controller.snapshot;
     expect(state.phase).toBe('finished');
     expect(state.dealt).toBe(104);
-    expect(state.answers.every((entry) => entry.given === entry.correct)).toBe(true);
+    expect(state.answers.every((entry) => entry.given === entry.question.answer)).toBe(true);
     expect(timing.durationMs).toBeNull();
     expect(scheduler.pending).toBe(0);
   });

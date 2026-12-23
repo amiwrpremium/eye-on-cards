@@ -54,7 +54,7 @@ interface FeedbackText {
 }
 
 function feedbackText(record: AnswerRecord): FeedbackText {
-  const played = `It was played ${timesLabel(record.correct)}.`;
+  const played = `It was played ${timesLabel(record.question.answer)}.`;
   if (isCorrect(record)) {
     return { title: `Correct. ${played}`, detail: 'Nice.' };
   }
@@ -116,7 +116,7 @@ function answerClass(value: number, record: AnswerRecord | null): string {
   if (record === null) {
     return 'answer';
   }
-  if (value === record.correct) {
+  if (value === record.question.answer) {
     return 'answer answer--correct';
   }
   return value === record.given ? 'answer answer--wrong' : 'answer answer--dim';
@@ -151,7 +151,7 @@ function AnswerButtons({ state, onAnswer }: AnswerButtonsProps): JSX.Element {
             <span class="visually-hidden">Played </span>
             <span class="answer__value">{value}</span>
             <span class="visually-hidden"> {value === 1 ? 'time' : 'times'}</span>
-            {value === record?.correct && <span class="answer__tag">Correct</span>}
+            {value === record?.question.answer && <span class="answer__tag">Correct</span>}
             {isChosenWrong && <span class="answer__tag">Your answer</span>}
           </button>
         );

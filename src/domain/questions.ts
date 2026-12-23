@@ -11,11 +11,15 @@ import { pickOne, type Random } from './random.ts';
 import { RECENT_CARDS_SKIPPED, type DeckCount } from './rules.ts';
 import { shuffle } from './shuffle.ts';
 
-export interface Question {
+/** "How many times has this card been played?" */
+export interface CountQuestion {
+  readonly kind: 'count';
   readonly card: Card;
   /** How many times the card has been played so far: the right answer. */
   readonly answer: number;
 }
+
+export type Question = CountQuestion;
 
 export interface CardRequest {
   /** Cards dealt so far, oldest first. */
@@ -96,6 +100,7 @@ export function planAnswers({ shoe, schedule, decks }: PlanRequest, random: Rand
 
 /** Picks a card played exactly the planned number of times. */
 export const pickCard: CardPicker = ({ dealt, answer }, random) => ({
+  kind: 'count',
   card: pickOne(random, facesPlayed(dealt, answer)),
   answer,
 });

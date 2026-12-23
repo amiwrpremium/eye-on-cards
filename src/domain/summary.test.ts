@@ -13,7 +13,12 @@ const config: RoundConfig = {
 };
 
 function entry(correct: number, given: number | null, answerMs: number | null): AnswerRecord {
-  return { position: 8, card: { rank: '7', suit: 'hearts' }, correct, given, answerMs };
+  return {
+    position: 8,
+    question: { kind: 'count', card: { rank: '7', suit: 'hearts' }, answer: correct },
+    given,
+    answerMs,
+  };
 }
 
 describe('percentOf', () => {

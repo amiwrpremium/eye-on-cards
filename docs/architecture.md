@@ -29,11 +29,11 @@ flowchart LR
 
 ## How a round runs
 
-1. `startRound` shuffles the shoe, plans when questions come and plans each question's right
-   answer. Real rounds draw every random number from `crypto.getRandomValues`; tests pass a
+1. `startRound` shuffles the shoe, plans when questions come (from the round rules: first
+   question and frequency) and plans each question's right answer. Real rounds draw every random number from `crypto.getRandomValues`; tests pass a
    seeded generator instead.
 2. `RoundController` drives the state machine in real time through the `Scheduler` port:
-   `ready → showing → gap → showing … → asking → feedback → gap … → finished`.
+   `ready → shuffling → showing → gap → showing … → asking → feedback → gap … → finished`.
    Every transition is a pure function; calling one in the wrong phase returns the state
    unchanged, so late timers and double taps are harmless.
 3. The play screen subscribes to the controller, draws the current phase, announces it to screen

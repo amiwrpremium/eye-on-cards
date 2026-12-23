@@ -12,12 +12,7 @@ import {
   type AnswerRecord,
   type RoundState,
 } from '../../domain/round.ts';
-import {
-  ANSWER_TIME_MS,
-  SHUFFLE_MS,
-  type DeckCount,
-  type RoundConfig,
-} from '../../domain/rules.ts';
+import { ANSWER_TIME_MS, SHUFFLE_MS, type RoundConfig } from '../../domain/rules.ts';
 import { cancelAnimation, dealIn, popIn, riffle, shake } from '../animation.ts';
 import { Dialog } from '../components/dialog.tsx';
 import { Icon } from '../components/icon.tsx';
@@ -138,7 +133,7 @@ interface AnswerOption {
 /** Counts go from 0 up to the number of decks: a card can't be played more often than that. */
 function answerButtonsFor(
   question: Question,
-  decks: DeckCount,
+  decks: number,
   isAnswered: boolean,
 ): readonly AnswerOption[] {
   if (question.kind === 'count') {
@@ -183,7 +178,7 @@ function answerClass(value: number, record: AnswerRecord | null): string {
 
 interface AnswerButtonsProps {
   readonly question: Question;
-  readonly decks: DeckCount;
+  readonly decks: number;
   readonly record: AnswerRecord | null;
   readonly onAnswer: (given: number) => void;
 }
@@ -228,7 +223,7 @@ function AnswerButtons({ question, decks, record, onAnswer }: AnswerButtonsProps
 
 interface KeyHintProps {
   readonly question: Question;
-  readonly decks: DeckCount;
+  readonly decks: number;
 }
 
 function KeyHint({ question, decks }: KeyHintProps): JSX.Element {
@@ -265,7 +260,7 @@ function FeedbackBanner({ record }: { readonly record: AnswerRecord }): JSX.Elem
 const SHUFFLE_CARDS = 10;
 
 /** The pile splitting and riffling back together while the decks are shuffled. */
-function Shuffle({ decks }: { readonly decks: DeckCount }): JSX.Element {
+function Shuffle({ decks }: { readonly decks: number }): JSX.Element {
   const pile = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const cards = [...(pile.current?.children ?? [])];

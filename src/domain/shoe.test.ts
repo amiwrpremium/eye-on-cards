@@ -2,11 +2,11 @@ import { describe, expect, test } from 'bun:test';
 
 import { cardKey } from './cards.ts';
 import { mulberry32 } from './random.ts';
-import { DECK_OPTIONS } from './rules.ts';
+import { DECK_COUNTS } from './rules.ts';
 import { createShoe } from './shoe.ts';
 
 describe('createShoe', () => {
-  test.each(DECK_OPTIONS)('with %p decks has every face that many times', (decks) => {
+  test.each(DECK_COUNTS)('with %p decks has every face that many times', (decks) => {
     const shoe = createShoe(decks, mulberry32(decks));
     expect(shoe).toHaveLength(52 * decks);
 

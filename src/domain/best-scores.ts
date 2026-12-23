@@ -5,7 +5,6 @@ import {
   isDeckCount,
   isInRange,
   isQuestionMix,
-  type DeckCount,
   type QuestionMix,
   type RoundConfig,
 } from './rules.ts';
@@ -15,7 +14,7 @@ import {
  * values included: decks, card time, first question, fewest and most cards
  * between questions, and question types.
  */
-export type ScoreKey = `${DeckCount}-${number}-${number}-${number}-${number}-${QuestionMix}`;
+export type ScoreKey = `${number}-${number}-${number}-${number}-${number}-${QuestionMix}`;
 export type BestScores = Readonly<Partial<Record<ScoreKey, number>>>;
 
 export function scoreKey(config: RoundConfig): ScoreKey {

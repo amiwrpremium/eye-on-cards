@@ -3,7 +3,9 @@ import { describe, expect, test } from 'bun:test';
 import {
   CARD_DISPLAY_MS,
   CARD_MS_RANGE,
+  DECK_COUNTS,
   DECK_OPTIONS,
+  DECK_RANGE,
   DEFAULT_ROUND_CONFIG,
   FIRST_QUESTION_OPTIONS,
   FIRST_QUESTION_RANGE,
@@ -77,12 +79,23 @@ describe('rules', () => {
 });
 
 describe('isDeckCount', () => {
-  test.each([1, 2, 3, 4])('accepts %p', (value) => {
+  test.each([1, 2, 3, 4, 5, 6, 7, 8])('accepts %p', (value) => {
     expect(isDeckCount(value)).toBe(true);
   });
 
-  test.each([0, 5, '1', null, undefined, 1.5])('rejects %p', (value) => {
+  test.each([0, 9, '1', null, undefined, 1.5])('rejects %p', (value) => {
     expect(isDeckCount(value)).toBe(false);
+  });
+});
+
+describe('deck counts', () => {
+  test('run from 1 to 8, every one a deck count', () => {
+    expect(DECK_COUNTS).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(DECK_COUNTS.every((decks) => isDeckCount(decks))).toBe(true);
+  });
+
+  test('every deck button is a count the slider can set', () => {
+    expect(DECK_OPTIONS.every((decks) => isInRange(decks, DECK_RANGE))).toBe(true);
   });
 });
 
@@ -92,7 +105,7 @@ describe('isAnswerChoice', () => {
     expect([-1, 2, 4, 0.5, NaN].some((value) => isAnswerChoice(value, 1))).toBe(false);
   });
 
-  test.each(DECK_OPTIONS)('accepts 0 up to %p, the number of decks', (decks) => {
+  test.each(DECK_COUNTS)('accepts 0 up to %p, the number of decks', (decks) => {
     expect(isAnswerChoice(decks, decks)).toBe(true);
     expect(isAnswerChoice(decks + 1, decks)).toBe(false);
     expect(isAnswerChoice(0, decks)).toBe(true);

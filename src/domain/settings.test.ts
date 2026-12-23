@@ -129,6 +129,10 @@ describe('parseSettings', () => {
     expect(parseSettings({ round }).round).toEqual(DEFAULT_SETTINGS.round);
   });
 
+  test.each([1, 4, 5, 8])('keeps %p decks', (decks) => {
+    expect(parseSettings({ round: { decks } }).round.decks).toBe(decks);
+  });
+
   test.each([300, 5000, 10_000])('keeps a card time of %p ms', (cardMs) => {
     expect(parseSettings({ round: { cardMs } }).round.cardMs).toBe(cardMs);
   });

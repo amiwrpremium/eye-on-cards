@@ -71,6 +71,7 @@ describe('parseBestScores', () => {
       '1-1500-8-3-5-counts': 84,
       '4-800-16-2-3-mixed': 0,
       '2-1300-21-1-10-counts': 100,
+      '8-10000-30-1-10-mixed': 55,
     };
     expect(parseBestScores(scores)).toEqual(scores);
   });
@@ -84,7 +85,8 @@ describe('parseBestScores', () => {
   test('drops keys outside the settings and bad values', () => {
     expect(
       parseBestScores({
-        '5-1500-8-3-5-counts': 50,
+        '9-1500-8-3-5-counts': 50,
+        '0-1500-8-3-5-counts': 50,
         '1-200-8-3-5-counts': 50,
         '1-1350-8-3-5-counts': 50,
         '1-1500-2-3-5-counts': 50,

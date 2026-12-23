@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import type { AnswerRecord } from './round.ts';
-import type { DeckCount, RoundConfig } from './rules.ts';
+import type { RoundConfig } from './rules.ts';
 import { percentOf, summarize } from './summary.ts';
 
 // Four decks: a count offers 0 to 4, so a blind tap is right 1 time in 5.
@@ -106,7 +106,7 @@ describe('summarize', () => {
     [2, 33],
     [3, 25],
     [4, 20],
-  ] as const)('with %p decks, blind taps get %p% of counts right', (decks: DeckCount, chance) => {
+  ] as const)('with %p decks, blind taps get %p% of counts right', (decks: number, chance) => {
     const answers = Array.from({ length: 6 }, () => entry(1, 1, 1000));
     expect(summarize({ config: { ...config, decks }, answers }).chancePercent).toBe(chance);
   });

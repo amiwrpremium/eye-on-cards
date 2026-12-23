@@ -6,15 +6,18 @@
  * @module
  */
 
-export const DECK_OPTIONS = [1, 2, 3, 4] as const;
-export type DeckCount = (typeof DECK_OPTIONS)[number];
-
 /** A setting a slider can set to any whole number from `min` to `max`, in steps of `step`. */
 export interface Range {
   readonly min: number;
   readonly max: number;
   readonly step: number;
 }
+
+/** How many 52-card decks are shuffled together. Eight make a full casino shoe. */
+export const DECK_RANGE: Range = { min: 1, max: 8, step: 1 };
+
+/** Deck counts offered as buttons beside the slider. */
+export const DECK_OPTIONS = [1, 2, 3, 4] as const;
 
 /** How long each card stays on screen, in milliseconds. */
 export const CARD_MS_RANGE: Range = { min: 300, max: 10_000, step: 100 };
@@ -71,7 +74,8 @@ export const CARD_DISPLAY_MS: Readonly<Record<Speed, number>> = {
 };
 
 export interface RoundConfig {
-  readonly decks: DeckCount;
+  /** How many decks are shuffled together, from `DECK_RANGE`. */
+  readonly decks: number;
   /** How long each card stays on screen, in milliseconds. */
   readonly cardMs: number;
   /** Cards dealt before the first question. */
@@ -146,15 +150,24 @@ export function frequencyFor(minGap: number, maxGap: number): Frequency | null {
 /**
  * A count question offers 0 up to the number of decks, since a card can't be
  * played more times than there are decks. A blind tap is right one time in
- * decks + 1: one in two with one deck, one in five with four.
+ * decks + 1: one in two with one deck, one in nine with eight.
  */
-export function isAnswerChoice(value: number, decks: DeckCount): boolean {
+export function isAnswerChoice(value: number, decks: number): boolean {
   return Number.isSafeInteger(value) && value >= 0 && value <= decks;
 }
 
-export function isDeckCount(value: unknown): value is DeckCount {
-  return DECK_OPTIONS.includes(value as DeckCount);
+export function isDeckCount(value: unknown): value is number {
+  return isInRange(value, DECK_RANGE);
 }
+
+/** Every value a slider over `range` can take, from its smallest to its largest. */
+function valuesIn(range: Range): readonly number[] {
+  const count = (range.max - range.min) / range.step + 1;
+  return Array.from({ length: count }, (_, index) => range.min + index * range.step);
+}
+
+/** Every deck count a round can have: 1 to 8. */
+export const DECK_COUNTS: readonly number[] = valuesIn(DECK_RANGE);
 
 export function isSpeed(value: unknown): value is Speed {
   return SPEED_OPTIONS.includes(value as Speed);

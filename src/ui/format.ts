@@ -1,4 +1,4 @@
-import type { DeckCount, Frequency, QuestionMix, RoundConfig, Speed } from '../domain/rules.ts';
+import type { Frequency, QuestionMix, RoundConfig, Speed } from '../domain/rules.ts';
 import { speedFor } from '../domain/rules.ts';
 
 const SPEED_LABELS: Readonly<Record<Speed, string>> = {
@@ -9,7 +9,7 @@ const SPEED_LABELS: Readonly<Record<Speed, string>> = {
   veryFast: 'Very fast',
 };
 
-export function deckLabel(decks: DeckCount): string {
+export function deckLabel(decks: number): string {
   return decks === 1 ? '1 deck' : `${decks} decks`;
 }
 

@@ -12,7 +12,6 @@ import {
   RECENT_CARDS_SKIPPED,
   WHICH_CARD_CHOICES,
   isAnswerChoice,
-  type DeckCount,
   type QuestionMix,
 } from './rules.ts';
 import { shuffle } from './shuffle.ts';
@@ -66,12 +65,12 @@ const ALL_FACES = createDeck();
 const PLACES: readonly number[] = Array.from({ length: WHICH_CARD_CHOICES }, (_, index) => index);
 
 /** How many answers a question offers. A blind tap is right one time in this many. */
-export function choiceCount(kind: QuestionKind, decks: DeckCount): number {
+export function choiceCount(kind: QuestionKind, decks: number): number {
   return kind === 'count' ? answerOptions(decks).length : WHICH_CARD_CHOICES;
 }
 
 /** Whether `given` is one of the question's answers: a count, or the place of a card. */
-export function isAnswerFor(question: Question, given: number, decks: DeckCount): boolean {
+export function isAnswerFor(question: Question, given: number, decks: number): boolean {
   if (question.kind === 'count') {
     return isAnswerChoice(given, decks);
   }
@@ -89,7 +88,7 @@ export function countFaces(cards: readonly Card[]): ReadonlyMap<CardKey, number>
 }
 
 /** Possible answers for a round with this many decks: 0 up to the number of decks. */
-export function answerOptions(decks: DeckCount): readonly number[] {
+export function answerOptions(decks: number): readonly number[] {
   return Array.from({ length: decks + 1 }, (_, index) => index);
 }
 
@@ -117,7 +116,7 @@ function facesPlayed(dealt: readonly Card[], answer: number): Card[] {
 }
 
 /** Answers that some card could have after `dealt`. */
-export function possibleAnswers(dealt: readonly Card[], decks: DeckCount): number[] {
+export function possibleAnswers(dealt: readonly Card[], decks: number): number[] {
   const counts = new Set(facesToAskAbout(dealt).map((face) => face.count));
   return answerOptions(decks).filter((answer) => counts.has(answer));
 }
@@ -144,7 +143,7 @@ export interface PlanRequest {
   readonly shoe: readonly Card[];
   /** Cards dealt before each question. */
   readonly schedule: readonly number[];
-  readonly decks: DeckCount;
+  readonly decks: number;
   readonly questionMix: QuestionMix;
 }
 

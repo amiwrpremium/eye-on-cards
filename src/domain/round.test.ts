@@ -20,7 +20,7 @@ import {
   expireQuestion,
   type RoundState,
 } from './round.ts';
-import { ANSWER_TIME_MS, DECK_OPTIONS, type RoundConfig } from './rules.ts';
+import { ANSWER_TIME_MS, DECK_COUNTS, type RoundConfig } from './rules.ts';
 
 const ONE_DECK: RoundConfig = {
   decks: 1,
@@ -258,7 +258,7 @@ describe('answering', () => {
 });
 
 describe('a whole round', () => {
-  test.each(DECK_OPTIONS)('with %p decks deals every card and asks every question', (decks) => {
+  test.each(DECK_COUNTS)('with %p decks deals every card and asks every question', (decks) => {
     const state = playThrough({ ...ONE_DECK, decks }, decks * 7, (asking) => {
       return trueAnswer(asking, asking.question);
     });
@@ -269,7 +269,7 @@ describe('a whole round', () => {
     expect(correctCount(state)).toBe(state.schedule.length);
   });
 
-  test.each(DECK_OPTIONS)('with %p decks mixes counts with which-card questions', (decks) => {
+  test.each(DECK_COUNTS)('with %p decks mixes counts with which-card questions', (decks) => {
     const state = playThrough({ ...MIXED, decks }, decks * 11, (asking) => {
       return trueAnswer(asking, asking.question);
     });

@@ -20,10 +20,10 @@ import {
 } from './questions.ts';
 import { mulberry32 } from './random.ts';
 import {
+  DECK_COUNTS,
   DECK_OPTIONS,
   DEFAULT_ROUND_CONFIG,
   questionSchedule,
-  type DeckCount,
   type QuestionMix,
 } from './rules.ts';
 import { planQuestions } from './schedule.ts';
@@ -37,7 +37,7 @@ const ACE_CLUBS: Card = { rank: 'A', suit: 'clubs' };
 const DECK = createDeck();
 
 function plannedRound(
-  decks: DeckCount,
+  decks: number,
   seed: number,
   questionMix: QuestionMix = 'counts',
 ): {
@@ -57,6 +57,17 @@ function tally<T>(values: readonly T[]): Map<T, number> {
     counts.set(value, (counts.get(value) ?? 0) + 1);
   }
   return counts;
+}
+
+/**
+ * How far apart "most" and "unplayed" can come out over these which-card
+ * questions: as close as one, unless too many of them allow only one kind.
+ */
+function closestSplit(kindsBySlot: readonly (readonly string[])[]): number {
+  const only = (kind: string): number =>
+    kindsBySlot.filter((kinds) => kinds.length === 1 && kinds[0] === kind).length;
+  const either = kindsBySlot.filter((kinds) => kinds.length > 1).length;
+  return Math.max(1, Math.abs(only('most') - only('unplayed')) - either);
 }
 
 function isWhich(question: Question): question is WhichQuestion {
@@ -150,7 +161,7 @@ describe('possibleWhichKinds', () => {
 });
 
 describe('planAnswers', () => {
-  test.each(DECK_OPTIONS)('with %p decks plans one possible answer per question', (decks) => {
+  test.each(DECK_COUNTS)('with %p decks plans one possible answer per question', (decks) => {
     for (let seed = 0; seed < 40; seed += 1) {
       const { shoe, schedule, plan } = plannedRound(decks, seed);
       expect(plan).toHaveLength(schedule.length);
@@ -161,7 +172,7 @@ describe('planAnswers', () => {
     }
   });
 
-  test.each(DECK_OPTIONS)('with %p decks spreads right answers evenly', (decks) => {
+  test.each(DECK_COUNTS)('with %p decks spreads right answers evenly', (decks) => {
     const totals = answerOptions(decks).map(() => 0);
     let questions = 0;
     for (let seed = 0; seed < 400; seed += 1) {
@@ -198,7 +209,7 @@ describe('planAnswers', () => {
 });
 
 describe('planAnswers in a mixed round', () => {
-  test.each(DECK_OPTIONS)('with %p decks plans only questions the cards allow', (decks) => {
+  test.each(DECK_COUNTS)('with %p decks plans only questions the cards allow', (decks) => {
     for (let seed = 0; seed < 40; seed += 1) {
       const { shoe, schedule, plan } = plannedRound(decks, seed, 'mixed');
       for (const [index, position] of schedule.entries()) {
@@ -216,20 +227,41 @@ describe('planAnswers in a mixed round', () => {
     }
   });
 
-  test.each(DECK_OPTIONS)('with %p decks asks counts and which-card questions evenly', (decks) => {
-    const kinds: string[] = [];
+  test.each(DECK_COUNTS)('with %p decks asks counts and which-card questions evenly', (decks) => {
     for (let seed = 0; seed < 100; seed += 1) {
-      const { plan } = plannedRound(decks, seed, 'mixed');
+      const { shoe, schedule, plan } = plannedRound(decks, seed, 'mixed');
       const counts = plan.filter(({ kind }) => kind === 'count').length;
       expect(Math.abs(counts * 2 - plan.length)).toBeLessThanOrEqual(1);
-      kinds.push(...plan.map(({ kind }) => kind));
+      const whichSlots = plan.map((_, slot) => slot).filter((slot) => plan[slot]?.kind !== 'count');
+      const most = whichSlots.filter((slot) => plan[slot]?.kind === 'most').length;
+      const kindsBySlot = whichSlots.map((slot) =>
+        possibleWhichKinds(shoe.slice(0, schedule[slot])),
+      );
+      expect(Math.abs(most * 2 - whichSlots.length)).toBeLessThanOrEqual(closestSplit(kindsBySlot));
+    }
+  });
+
+  test.each(DECK_OPTIONS)('with %p decks asks "most" and "unplayed" about equally', (decks) => {
+    const kinds: string[] = [];
+    for (let seed = 0; seed < 100; seed += 1) {
+      kinds.push(...plannedRound(decks, seed, 'mixed').plan.map(({ kind }) => kind));
     }
     const totals = tally(kinds);
     const which = (totals.get('most') ?? 0) + (totals.get('unplayed') ?? 0);
     expect(Math.abs((totals.get('most') ?? 0) / which - 0.5)).toBeLessThan(0.03);
   });
 
-  test.each(DECK_OPTIONS)('with %p decks puts the right card in every place evenly', (decks) => {
+  test('with 8 decks asks "unplayed" less, as every card gets played by mid-round', () => {
+    const kinds: string[] = [];
+    for (let seed = 0; seed < 100; seed += 1) {
+      kinds.push(...plannedRound(8, seed, 'mixed').plan.map(({ kind }) => kind));
+    }
+    const totals = tally(kinds);
+    expect(totals.get('unplayed') ?? 0).toBeGreaterThan(0);
+    expect(totals.get('unplayed') ?? 0).toBeLessThan(totals.get('most') ?? 0);
+  });
+
+  test.each(DECK_COUNTS)('with %p decks puts the right card in every place evenly', (decks) => {
     for (let seed = 0; seed < 100; seed += 1) {
       const places = plannedRound(decks, seed, 'mixed')
         .plan.filter(({ kind }) => kind !== 'count')

@@ -87,6 +87,66 @@ cards.example.com {
 
 Serve it at the root of a host name, as above.
 
+## Add it to the home screen
+
+Once it is served over HTTPS, or opened on `localhost`, it installs like the GitHub Pages version:
+the browser's Install button on a computer or Android, or **Share → Add to Home Screen** on
+iPhone and iPad. Installed, it works offline. Nothing about this changes with monitoring on: the
+app itself never sends anything anywhere, and its Content Security Policy wouldn't let it.
+
+## Monitoring
+
+An optional set of services shows how the server is doing: whether it is up, how busy it is, how
+fast it answers and what fails. It runs on top of the app with a second Compose file,
+[`compose.monitoring.yaml`](../compose.monitoring.yaml):
+
+```bash
+make monitoring
+```
+
+Then open Grafana on <http://localhost:3001>. Sign in as `admin` with the password in
+`monitoring/grafana/admin.env`, which `make monitoring` creates the first time. The Eye on Cards
+dashboard opens by itself. `make monitoring-down` stops everything; `make monitoring-reset` also
+deletes the stored data.
+
+| Service                                                              | What it does                                                      |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [Prometheus](https://prometheus.io)                                  | Request and connection counts from nginx, and response times      |
+| [Loki](https://grafana.com/oss/loki/)                                | The access log, searchable, with each line linked to its trace    |
+| [Tempo](https://grafana.com/oss/tempo/)                              | A trace for each request: path, status, size and how long it took |
+| [Grafana](https://grafana.com/oss/grafana/)                          | The dashboard, the log and trace search, and alerts               |
+| [Alloy](https://grafana.com/oss/alloy-opentelemetry-collector/)      | Collects nginx's log and traces, and removes anything personal    |
+| [nginx exporter](https://github.com/nginx/nginx-prometheus-exporter) | Turns nginx's status page into Prometheus metrics                 |
+
+The app runs as the image's `-otel` variant, which has nginx's OpenTelemetry module. To run a
+published one instead of building it, set `EYE_ON_CARDS_OTEL_IMAGE`, for example to
+`ghcr.io/amiwrpremium/eye-on-cards:latest-otel`. Grafana listens on `GRAFANA_ADDRESS` (default
+`127.0.0.1`) and `GRAFANA_PORT` (default `3001`).
+
+### What it keeps, and what it doesn't
+
+Nothing that identifies a person using the app is kept:
+
+- The access log has no IP addresses, browsers or query strings, only the time, method, path,
+  status, size, duration and a random trace ID.
+- nginx adds the visitor's address and browser to every trace; Alloy deletes them, and any query
+  string, before Tempo stores the trace.
+- Metrics are counts and durations only.
+- Logs are kept for 7 days, traces for 3 and metrics for 15.
+- Every service but Grafana is on a network with no internet access. None of them sends usage
+  reports, Grafana checks for no updates and downloads no plugins, so nothing leaves the machine.
+
+`make monitoring-test` proves it: it sends requests with a made-up email address in the query
+string and a made-up browser name, then checks that metrics, logs and traces arrived and that the
+address, the browser and any IP address were not kept anywhere.
+
+### Lock-down
+
+Every service runs with a read-only file system, no Linux capabilities, no privilege escalation
+and a memory limit. Grafana is the only one with a port on the host, on this computer only,
+without sign-up or anonymous access. Its admin password only takes effect the first time Grafana
+starts; to change it later, use **Profile → Change password** in Grafana.
+
 ## Check that an image is genuine
 
 Release images are signed with Cosign, without keys, by the Docker workflow. Check the signature:
@@ -109,13 +169,15 @@ docker buildx imagetools inspect ghcr.io/amiwrpremium/eye-on-cards:latest --form
 
 ## Build and check it yourself
 
-| Command             | What it does                                                        |
-| ------------------- | ------------------------------------------------------------------- |
-| `make docker-build` | Builds the image as `eye-on-cards:local`                            |
-| `make docker-test`  | Starts it with Compose, checks pages, caching and headers, stops it |
-| `make docker-e2e`   | Starts it with Compose, runs the Chromium browser tests, stops it   |
-| `make docker-scan`  | Scans it with Trivy and Grype for fixable high or critical problems |
-| `make docker-lint`  | Lints the Dockerfile with hadolint and checks the Compose file      |
+| Command                | What it does                                                                                  |
+| ---------------------- | --------------------------------------------------------------------------------------------- |
+| `make docker-build`    | Builds the image as `eye-on-cards:local`                                                      |
+| `make docker-test`     | Starts it with Compose, checks pages, caching and headers, stops it                           |
+| `make docker-e2e`      | Starts it with Compose, runs the Chromium browser tests, stops it                             |
+| `make docker-scan`     | Scans it with Trivy and Grype for fixable high or critical problems                           |
+| `make docker-lint`     | Lints the Dockerfile with hadolint and checks the Compose file                                |
+| `make monitoring-test` | Starts everything with monitoring, checks data arrives and nothing personal is kept, stops it |
+| `make monitoring-lint` | Checks the Prometheus, Loki and Alloy configs with their own tools                            |
 
 `make bootstrap` installs hadolint, Trivy and Grype; Docker you install yourself.
 
@@ -128,12 +190,14 @@ On every pull request and push, the [Docker workflow](../.github/workflows/docke
 3. checks its pages, status codes, caching and security headers with
    [`scripts/docker-smoke.sh`](../scripts/docker-smoke.sh);
 4. runs the Chromium browser tests against it;
-5. scans it with Trivy and Grype, reports every finding to code scanning, and fails on high or
-   critical problems that have a fix.
+5. scans both variants with Trivy and Grype, reports every finding to code scanning, and fails on
+   high or critical problems that have a fix;
+6. starts the monitoring setup and runs
+   [`scripts/monitoring-smoke.sh`](../scripts/monitoring-smoke.sh).
 
 Steps 1 to 4 are required checks. The scans run again every week, to catch problems found in the
 base image after a release.
 
-Each release builds the image again for both platforms, without a build cache, pushes it, signs
-it and attaches its provenance and bill of materials. Renovate updates the base images. A new
+Each release builds both variants again for both platforms, without a build cache, pushes them,
+signs them and attaches their provenance and bills of materials. Renovate updates the base images. A new
 nginx image is released as a fix, so the published image gets it.

@@ -88,7 +88,7 @@ lighthouse: build ## Audit the production build with Lighthouse (needs Chrome)
 ## Check
 
 .PHONY: lint
-lint: lint-js lint-css lint-md lint-shell spelling typos links schemas editorconfig unused types licenses ## Run every linter
+lint: lint-js lint-css lint-md lint-shell spelling typos links schemas hadolint editorconfig unused types licenses ## Run every linter
 
 .PHONY: lint-js
 lint-js: ## Lint TypeScript and JavaScript with ESLint
@@ -154,6 +154,10 @@ audit: ## Check dependencies for known vulnerabilities with bun audit
 html: build ## Validate the built pages with html-validate
 	$(BUN) run lint:html
 
+.PHONY: hadolint
+hadolint: ## Lint the Dockerfile with hadolint
+	hadolint Dockerfile
+
 .PHONY: security
 security: ## Scan for secrets, vulnerable dependencies and risky workflows with the tools bootstrap installs
 	gitleaks git --redact --no-banner
@@ -178,11 +182,51 @@ size: build ## Build, then check the size budgets
 	$(BUN) run size
 
 .PHONY: check
-check: typos links schemas ## Run every check CI runs except the browser tests
+check: typos links schemas hadolint ## Run every check CI runs except the browser tests and Docker
 	$(BUN) run check
 
 .PHONY: ci
 ci: check e2e ## Run every check CI runs, browser tests included
+
+## Docker (an optional image for self-hosting; see docs/self-hosting.md)
+
+IMAGE ?= eye-on-cards:local
+DOCKER_URL = http://localhost:$(or $(EYE_ON_CARDS_PORT),8080)
+
+.PHONY: docker-build
+docker-build: ## Build the Docker image, the app served by nginx, as eye-on-cards:local
+	docker build --tag $(IMAGE) .
+
+.PHONY: up
+up: ## Build the image and start it with Docker Compose on http://localhost:8080
+	docker compose up --detach --build --wait
+
+.PHONY: down
+down: ## Stop the Docker Compose service
+	docker compose down
+
+.PHONY: logs
+logs: ## Follow the nginx log of the Docker Compose service
+	docker compose logs --follow
+
+.PHONY: docker-test
+docker-test: ## Start the image with Compose, check its pages and security headers, then stop it
+	docker compose up --detach --build --wait
+	bash scripts/docker-smoke.sh $(DOCKER_URL); status=$$?; docker compose down; exit $$status
+
+.PHONY: docker-e2e
+docker-e2e: ## Start the image with Compose, run the Chromium browser tests on it, then stop it
+	docker compose up --detach --build --wait
+	E2E_BASE_URL=$(DOCKER_URL)/ $(BUN)x playwright test --project=chromium; status=$$?; docker compose down; exit $$status
+
+.PHONY: docker-lint
+docker-lint: hadolint ## Lint the Dockerfile and check the Compose file
+	docker compose config --quiet
+
+.PHONY: docker-scan
+docker-scan: docker-build ## Scan the image for vulnerabilities with Trivy and Grype
+	trivy image --quiet --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 $(IMAGE)
+	grype $(IMAGE) --only-fixed --fail-on high
 
 ## Clean
 

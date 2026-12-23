@@ -23,19 +23,44 @@ jobs:
     outputs:
       created: ${{ steps.release.outputs.release_created }}
       tag: ${{ steps.release.outputs.tag_name }}
+      pr-number: ${{ steps.release.outputs.prs_created == 'true' && fromJSON(steps.release.outputs.pr).number || '' }}
     steps:
       - name: Harden the runner
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
-      # A release pull request opened with the default token does not start CI.
-      # Add a RELEASE_PLEASE_TOKEN secret (a fine-grained token) so it does.
+      # A release pull request opened with the default token does not start CI,
+      # so add a RELEASE_PLEASE_TOKEN secret (a fine-grained token) for this.
       - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         id: release
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  auto-merge:
+    name: Merge the release pull request once checks pass
+    needs: release-please
+    if: needs.release-please.outputs.pr-number != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      # The merge must come from a real token: merges by the default token
+      # don't start the workflows that publish the release.
+      RELEASE_PLEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - name: Turn on auto-merge
+        if: env.RELEASE_PLEASE_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ env.RELEASE_PLEASE_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ needs.release-please.outputs.pr-number }}
+        run: gh pr merge "$PR" --auto --squash
 
   deploy:
     name: Deploy the release
@@ -49,3 +74,18 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with:
       tag: ${{ needs.release-please.outputs.tag }}
+
+  provenance:
+    name: SLSA provenance
+    needs: [release-please, deploy]
+    if: needs.release-please.outputs.created == 'true'
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+    # The SLSA generator must be called by tag, not commit, for its provenance to verify.
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0 # zizmor: ignore[unpinned-uses]
+    with:
+      base64-subjects: ${{ needs.deploy.outputs.hashes }}
+      upload-assets: true
+      upload-tag-name: ${{ needs.release-please.outputs.tag }}

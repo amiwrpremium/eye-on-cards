@@ -19,6 +19,17 @@ test.describe('Home', () => {
     await expect(rules).toContainText('4 decks · Fast');
   });
 
+  for (const [speed, summary] of [
+    ['Very slow', '1 deck · Very slow · 4 s per card'],
+    ['Very fast', '1 deck · Very fast · 0.5 s per card'],
+  ] as const) {
+    test(`offers the ${speed.toLowerCase()} speed`, async ({ page }) => {
+      await openHome(page);
+      await chooseRound(page, 1, speed);
+      await expect(page.getByRole('region', { name: 'Round rules' })).toContainText(summary);
+    });
+  }
+
   test('switches theme and keeps it without a flash after reload', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await openHome(page);

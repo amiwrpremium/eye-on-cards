@@ -15,7 +15,9 @@ remote() { "${CHECK[@]}" --schemafile "$@"; }
 
 builtin vendor.github-workflows .github/workflows/*.yml
 builtin vendor.github-actions .github/actions/*/action.yml
-builtin vendor.compose-spec compose.yaml
+builtin vendor.compose-spec compose.yaml compose.monitoring.yaml
+remote https://json.schemastore.org/prometheus.json monitoring/prometheus/prometheus.yml
+remote https://json.schemastore.org/prometheus.rules.json monitoring/prometheus/alerts.yml
 remote https://docs.renovatebot.com/renovate-schema.json renovate.json
 remote https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json \
   release-please-config.json

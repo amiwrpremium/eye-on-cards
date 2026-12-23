@@ -32,6 +32,9 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
+
+  /* Also here: Linux WebKit in iPhone mode reads text inheriting it from the root as black. */
+  color: var(--color-text);
 }
 
 h1,

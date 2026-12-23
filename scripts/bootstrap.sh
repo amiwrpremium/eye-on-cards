@@ -43,6 +43,8 @@ BREW_TOOLS=(
   lychee
   oxipng
   uv
+  hadolint
+  grype
 )
 
 install_with_brew() {
@@ -133,6 +135,8 @@ install_on_linux() {
   install_release_binary typos crate-ci/typos "typos-v.*-${arch}-unknown-linux-musl\\.tar\\.gz$"
   install_release_binary lychee lycheeverse/lychee "lychee-${arch}-unknown-linux-musl\\.tar\\.gz$"
   install_release_binary oxipng oxipng/oxipng "oxipng-.*-${arch}-unknown-linux-musl\\.tar\\.gz$"
+  install_release_binary hadolint hadolint/hadolint "hadolint-linux-${arch}$"
+  install_release_binary grype anchore/grype "grype_.*_linux_${arch}\\.tar\\.gz$"
 
   # Python tools: uv keeps them isolated and up to date.
   if ! has uv; then
@@ -155,7 +159,7 @@ install_on_windows() {
   fi
   run scoop update
   local tool
-  for tool in bun lefthook gh gitleaks actionlint shellcheck trivy typos lychee oxipng; do
+  for tool in bun lefthook gh gitleaks actionlint shellcheck trivy typos lychee oxipng hadolint grype; do
     log "Installing or upgrading ${tool}"
     run scoop install "${tool}" || run scoop update "${tool}"
   done
@@ -203,6 +207,9 @@ main() {
     warn "Add ${BIN_DIR} to your PATH so the tools are found."
   fi
   install_project
+  if ! has docker; then
+    warn "Docker isn't installed. Only the make docker-* commands need it: https://docs.docker.com/get-docker/"
+  fi
   log "Done. Run 'make' to see every command."
 }
 

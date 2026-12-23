@@ -29,6 +29,7 @@ function Corner({
 /**
  * A playing card, sized by the `--card-width` CSS variable.
  * `question` marks the card being asked about, so it can't be mistaken for a new deal.
+ * Built from spans, so a card can sit inside a button.
  */
 export function PlayingCard({
   card,
@@ -39,7 +40,7 @@ export function PlayingCard({
     .filter(Boolean)
     .join(' ');
   return (
-    <div
+    <span
       class={classes}
       role="img"
       aria-label={cardName(card)}
@@ -60,7 +61,7 @@ export function PlayingCard({
           ?
         </span>
       )}
-    </div>
+    </span>
   );
 }
 

@@ -8,6 +8,7 @@
   --club: var(--card-club);
 
   position: relative;
+  display: block;
   flex: none;
   width: var(--w);
   aspect-ratio: 5 / 7;

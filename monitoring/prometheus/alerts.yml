@@ -1,0 +1,30 @@
+# Alerts, shown in Grafana under Alerting. Nothing sends them anywhere.
+
+groups:
+  - name: eye-on-cards
+    rules:
+      - alert: EyeOnCardsDown
+        expr: nginx_up == 0 or absent(nginx_up)
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: nginx isn't answering the exporter.
+
+      - alert: MonitoringTargetDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prometheus can't reach {{ $labels.job }}."
+
+      - alert: ManyServerErrors
+        expr: |
+          sum(rate(traces_spanmetrics_calls_total{service="eye-on-cards", status_code="STATUS_CODE_ERROR"}[5m]))
+            / sum(rate(traces_spanmetrics_calls_total{service="eye-on-cards"}[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 5% of requests failed in the last 5 minutes.

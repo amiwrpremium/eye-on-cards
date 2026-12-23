@@ -54,6 +54,7 @@ precache
 precached
 precaches
 promtool
+proxyconnect
 pyjson
 pypi
 registrator

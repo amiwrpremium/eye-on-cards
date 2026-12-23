@@ -1,9 +1,11 @@
 name: Docker
 
 # Builds the nginx image, checks that it serves the app with every security
-# header, runs the browser tests against it and scans it. A release also
-# publishes it for amd64 and arm64 to the GitHub Container Registry, signed
-# with Cosign and with build provenance and an SBOM attached.
+# header, runs the browser tests against it and scans it. Starts the optional
+# monitoring stack and checks that metrics, logs and traces arrive with
+# nothing personal in them. A release also publishes both image variants for
+# amd64 and arm64 to the GitHub Container Registry, signed with Cosign and
+# with build provenance and an SBOM attached.
 
 on:
   push:
@@ -112,12 +114,16 @@ jobs:
         run: docker compose down
 
   scan:
-    name: Vulnerabilities in the image
+    name: Vulnerabilities in the image (${{ matrix.variant }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
       security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [slim, otel]
     env:
       # Pull requests from forks can't write to code scanning.
       CAN_REPORT: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
@@ -137,6 +143,7 @@ jobs:
           context: .
           load: true
           tags: ${{ env.IMAGE }}
+          build-args: NGINX_VARIANT=${{ matrix.variant }}
 
       - name: Scan with Trivy for code scanning
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -150,7 +157,7 @@ jobs:
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: trivy-image.sarif
-          category: trivy-image
+          category: trivy-image-${{ matrix.variant }}
       - name: Fail on high or critical problems that have a fix (Trivy)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -176,7 +183,7 @@ jobs:
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: ${{ steps.grype.outputs.sarif }}
-          category: grype-image
+          category: grype-image-${{ matrix.variant }}
       - name: Fail on high or critical problems that have a fix (Grype)
         if: always()
         uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
@@ -188,9 +195,41 @@ jobs:
           # renovate: datasource=github-releases depName=anchore/grype
           grype-version: v0.124.0
 
+  monitoring:
+    name: Monitoring stack works
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      COMPOSE_FILE: compose.yaml:compose.monitoring.yaml
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.sha }}
+          persist-credentials: false
+      - name: Make a Grafana password for this run
+        run: make monitoring/grafana/admin.env
+      - name: Check the Prometheus, Loki and Alloy configs
+        run: make monitoring-lint
+      - name: Start the app with monitoring
+        run: docker compose up --detach --build --wait
+      - name: Check metrics, logs and traces, and that nothing personal is kept
+        run: bash scripts/monitoring-smoke.sh
+      - name: Show the logs
+        if: failure()
+        run: docker compose logs
+      - name: Stop it
+        if: always()
+        run: docker compose down --volumes
+
   publish:
-    name: Publish to the GitHub Container Registry
-    needs: [lint, test, scan]
+    name: Publish to the GitHub Container Registry (${{ matrix.variant }})
+    needs: [lint, test, scan, monitoring]
     if: inputs.tag
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -201,6 +240,15 @@ jobs:
       packages: write
     env:
       REGISTRY_IMAGE: ghcr.io/${{ github.repository }}
+    # slim is the image; otel is the variant the monitoring setup uses, tagged
+    # with an -otel suffix (1.2.3-otel, latest-otel).
+    strategy:
+      matrix:
+        include:
+          - variant: slim
+            suffix: ''
+          - variant: otel
+            suffix: -otel
     steps:
       - name: Harden the runner
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
@@ -226,8 +274,10 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.REGISTRY_IMAGE }}
-          flavor: latest=false
-          # 1.2.3, 1.2, 1 (from 1.0.0 on) and latest.
+          flavor: |
+            latest=false
+            suffix=${{ matrix.suffix }}
+          # 1.2.3, 1.2, 1 (from 1.0.0 on) and latest, plus the suffix.
           tags: |
             type=semver,pattern={{version}},value=${{ inputs.tag }}
             type=semver,pattern={{major}}.{{minor}},value=${{ inputs.tag }}
@@ -245,6 +295,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           annotations: ${{ steps.meta.outputs.annotations }}
+          build-args: NGINX_VARIANT=${{ matrix.variant }}
           provenance: mode=max
           sbom: true
       - name: Install Cosign

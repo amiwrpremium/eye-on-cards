@@ -19,6 +19,16 @@
     "minimumReleaseAge": null,
     "schedule": ["at any time"]
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update tool versions marked with a renovate comment in workflows and scripts.",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/", "/^scripts/.+\\.sh$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: extractVersion=(?<extractVersion>\\S+))?\\s+[\\w-]+\\s*[:=]\\s*['\"]?(?<currentValue>[^'\"\\s]+)"
+      ]
+    }
+  ],
   "packageRules": [
     {
       "description": "Merge minor, patch, pin and digest updates by themselves once checks pass.",

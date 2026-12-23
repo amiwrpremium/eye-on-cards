@@ -13,6 +13,7 @@
 [![CI](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/ci.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/ci.yml)
 [![Lint](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/lint.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/lint.yml)
 [![Compatibility](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/compatibility.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/compatibility.yml)
+[![Docker](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/docker.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/docker.yml)
 [![CodeQL](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/codeql.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/codeql.yml)
 [![OSV-Scanner](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/osv-scanner.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/osv-scanner.yml)
 [![Semgrep](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/semgrep.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/semgrep.yml)
@@ -67,6 +68,9 @@ four and asks which has been played the most, or not yet.
 
 **Play it:** <https://amiwrpremium.github.io/eye-on-cards/>
 
+**Host it yourself:** a signed Docker image with nginx and a Compose file; see
+[docs/self-hosting.md](docs/self-hosting.md).
+
 - No account, no tracking: settings and best scores stay on your device.
 - Choose the decks, the speed, when the first question comes, how often questions follow and
   whether to mix in which-card questions.
@@ -116,17 +120,20 @@ browsers. Every `make` command runs a script from `package.json`.
 | `make dev`         | Development server with hot reload                                                |
 | `make build`       | Production build into `dist/`                                                     |
 | `make preview`     | Builds, then serves `dist/` under `/eye-on-cards/` like GitHub Pages              |
-| `make check`       | Every check CI runs except the browser tests and the security scans               |
+| `make check`       | Every check CI runs except the browser tests, the security scans and Docker       |
 | `make ci`          | Every check CI runs, browser tests included                                       |
 | `make test`        | Unit tests                                                                        |
 | `make coverage`    | Unit tests; fails below 100% line and function coverage                           |
 | `make e2e`         | Browser tests in Chromium, Firefox, WebKit and two phones                         |
 | `make mutation`    | Mutation testing of the game rules with Stryker                                   |
-| `make lint`        | Every linter: code, CSS, Markdown, shell, spelling, typos, links, config schemas  |
+| `make lint`        | Every linter: code, CSS, Markdown, shell, spelling, typos, links, schemas, Docker |
 | `make typecheck`   | TypeScript in strict mode, app and service worker                                 |
 | `make audit`       | Known vulnerabilities in dependencies, with `bun audit`                           |
 | `make security`    | Secret, dependency and workflow scans with gitleaks, OSV-Scanner, Trivy, zizmor   |
 | `make links-web`   | Every link in the docs, links to other sites included                             |
+| `make up`          | Builds the Docker image and starts it on <http://localhost:8080> (`make down`)    |
+| `make docker-test` | Starts the image, checks its pages and security headers, then stops it            |
+| `make docker-scan` | Scans the image with Trivy and Grype                                              |
 | `make format`      | Formats everything with Prettier                                                  |
 | `make size`        | Builds, then checks the size budgets                                              |
 | `make lighthouse`  | Lighthouse audit of the production build                                          |
@@ -138,7 +145,7 @@ browsers. Every `make` command runs a script from `package.json`.
 ### Git hooks
 
 [Lefthook](https://lefthook.dev) runs on every commit: lint, format, spell check, typos, links,
-type check and a secret scan of staged files, and
+type check, the Dockerfile, the Compose file and a secret scan of staged files, and
 [Conventional Commits](https://www.conventionalcommits.org) for the message. Before each push it
 runs the unit tests, the unused-code check, type coverage, the build, HTML validation, the size
 budgets and `bun audit`.
@@ -154,7 +161,8 @@ src/
   sw/              The service worker
   ui/              Preact components, screens, hooks and motion
   styles/          Design tokens and CSS
-scripts/           Build, dev and preview servers, icons, bootstrap and GitHub setup
+scripts/           Build, dev and preview servers, icons, bootstrap, GitHub setup, Docker checks
+docker/            nginx config and security headers for the Docker image
 e2e/               Playwright browser tests and the screenshot generator
 docs/              Rules, architecture, decision records and screenshots
 ```
@@ -169,7 +177,9 @@ deployed to GitHub Pages and published with:
 
 - the build as a zip, signed with Cosign (keyless),
 - software bills of materials in CycloneDX and SPDX, also signed,
-- SLSA level 3 provenance and GitHub build attestations.
+- SLSA level 3 provenance and GitHub build attestations,
+- a Docker image for amd64 and arm64 on the GitHub Container Registry, signed with Cosign, with
+  provenance and a software bill of materials.
 
 Renovate merges minor and patch updates of dependencies and actions by itself once checks pass;
 major updates wait for review.
@@ -184,6 +194,8 @@ One-time setup on GitHub, after the repository exists:
    Codacy's `CODACY_PROJECT_TOKEN` as a secret.
 4. Install the [Renovate app](https://github.com/apps/renovate).
 5. Leave CodeQL's default setup off; the CodeQL workflow does the scanning.
+6. After the first release, open the `eye-on-cards` package under **Packages** on the repository
+   page. If it is private, make it public in its settings so anyone can pull the image.
 
 ## Disclaimer
 

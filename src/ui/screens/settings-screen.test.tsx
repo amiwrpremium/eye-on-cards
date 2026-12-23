@@ -37,6 +37,7 @@ describe('SettingsScreen', () => {
     [/^Speed/, 'Fast', { speed: 'fast' }],
     [/^First question/, '12', { firstQuestion: 12 }],
     [/^Questions/, 'Rarely', { frequency: 'rarely' }],
+    [/^Question types/, 'Mixed', { questionMix: 'mixed' }],
   ] as const)('changes the round rules in %s to %s', (group, name, patch) => {
     const props = renderSettings();
     fireEvent.click(
@@ -54,6 +55,7 @@ describe('SettingsScreen', () => {
     expect(screen.getByRole('group', { name: 'Speed · 1.5 s per card' })).toBeDefined();
     expect(screen.getByRole('group', { name: 'First question after · 8 cards' })).toBeDefined();
     expect(screen.getByRole('group', { name: 'Questions · every 3–5 cards' })).toBeDefined();
+    expect(screen.getByRole('group', { name: 'Question types · how many times' })).toBeDefined();
   });
 
   test('changes the theme', () => {

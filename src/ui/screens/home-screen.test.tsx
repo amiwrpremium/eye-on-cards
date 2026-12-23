@@ -48,12 +48,14 @@ describe('HomeScreen', () => {
         speed: 'fast',
         firstQuestion: 16,
         frequency: 'often',
-        questionMix: 'counts',
+        questionMix: 'mixed',
       },
     });
     expect(screen.getByText('—')).toBeDefined();
-    expect(screen.getByRole('region', { name: 'Round rules' }).textContent).toContain(
-      '4 decks · Fast · 0.8 s per card',
+    const rules = screen.getByRole('region', { name: 'Round rules' });
+    expect(rules.textContent).toContain('4 decks · Fast · 0.8 s per card');
+    expect(rules.textContent).toContain(
+      'Mixed questions, the first after 16 cards, then every 2–3 cards',
     );
   });
 

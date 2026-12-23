@@ -1,4 +1,4 @@
-import type { DeckCount, Frequency, RoundConfig, Speed } from '../domain/rules.ts';
+import type { DeckCount, Frequency, QuestionMix, RoundConfig, Speed } from '../domain/rules.ts';
 import { CARD_DISPLAY_MS, QUESTION_GAPS } from '../domain/rules.ts';
 
 const SPEED_LABELS: Readonly<Record<Speed, string>> = {
@@ -36,9 +36,31 @@ export function frequencyHint(frequency: Frequency): string {
   return `every ${min}–${max} cards`;
 }
 
-/** "First question after 8 cards, then every 3–5 cards" */
+const QUESTION_MIX_LABELS: Readonly<Record<QuestionMix, string>> = {
+  counts: 'Counts',
+  mixed: 'Mixed',
+};
+
+const QUESTION_MIX_HINTS: Readonly<Record<QuestionMix, string>> = {
+  counts: 'how many times',
+  mixed: 'how many times, or which of 4 cards',
+};
+
+export function questionMixLabel(mix: QuestionMix): string {
+  return QUESTION_MIX_LABELS[mix];
+}
+
+/** "how many times, or which of 4 cards" */
+export function questionMixHint(mix: QuestionMix): string {
+  return QUESTION_MIX_HINTS[mix];
+}
+
+/** "First question after 8 cards, then every 3–5 cards", saying so when questions are mixed. */
 export function questionsSummary(config: RoundConfig): string {
-  return `First question after ${config.firstQuestion} cards, then ${frequencyHint(config.frequency)}`;
+  const timing = `after ${config.firstQuestion} cards, then ${frequencyHint(config.frequency)}`;
+  return config.questionMix === 'mixed'
+    ? `Mixed questions, the first ${timing}`
+    : `First question ${timing}`;
 }
 
 /** "2 decks · Fast" */

@@ -6,6 +6,8 @@ import {
   formatDuration,
   frequencyHint,
   frequencyLabel,
+  questionMixHint,
+  questionMixLabel,
   questionsSummary,
   formatSeconds,
   percentLabel,
@@ -52,6 +54,23 @@ describe('format', () => {
         questionMix: 'counts',
       }),
     ).toBe('First question after 12 cards, then every 5–8 cards');
+  });
+
+  test('question types', () => {
+    expect([questionMixLabel('counts'), questionMixLabel('mixed')]).toEqual(['Counts', 'Mixed']);
+    expect([questionMixHint('counts'), questionMixHint('mixed')]).toEqual([
+      'how many times',
+      'how many times, or which of 4 cards',
+    ]);
+    expect(
+      questionsSummary({
+        decks: 1,
+        speed: 'normal',
+        firstQuestion: 8,
+        frequency: 'often',
+        questionMix: 'mixed',
+      }),
+    ).toBe('Mixed questions, the first after 8 cards, then every 2–3 cards');
   });
 
   test('round config', () => {

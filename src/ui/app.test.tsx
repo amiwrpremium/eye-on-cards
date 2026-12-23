@@ -114,12 +114,13 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Slow' }));
     fireEvent.click(screen.getByRole('radio', { name: '16' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Often' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Mixed' }));
     expect(services.preferences.loadSettings().round).toEqual({
       decks: 3,
       speed: 'slow',
       firstQuestion: 16,
       frequency: 'often',
-      questionMix: 'counts',
+      questionMix: 'mixed',
     });
   });
 

@@ -6,6 +6,7 @@ import {
   DECK_OPTIONS,
   FIRST_QUESTION_OPTIONS,
   FREQUENCY_OPTIONS,
+  QUESTION_MIX_OPTIONS,
   SPEED_OPTIONS,
   type RoundConfig,
 } from '../../domain/rules.ts';
@@ -16,7 +17,14 @@ import { PlayingCard } from '../components/playing-card.tsx';
 import { SegmentedControl } from '../components/segmented-control.tsx';
 import { ToggleRow } from '../components/toggle-row.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
-import { frequencyHint, frequencyLabel, speedHint, speedLabel } from '../format.ts';
+import {
+  frequencyHint,
+  frequencyLabel,
+  questionMixHint,
+  questionMixLabel,
+  speedHint,
+  speedLabel,
+} from '../format.ts';
 import { DISCLAIMER } from '../disclaimer.ts';
 import { useDocumentTitle, useFocusOnMount } from '../hooks.ts';
 
@@ -53,6 +61,10 @@ const FIRST_QUESTION_SEGMENTS = FIRST_QUESTION_OPTIONS.map((cards) => ({
 const FREQUENCY_SEGMENTS = FREQUENCY_OPTIONS.map((frequency) => ({
   value: frequency,
   label: frequencyLabel(frequency),
+}));
+const QUESTION_MIX_SEGMENTS = QUESTION_MIX_OPTIONS.map((mix) => ({
+  value: mix,
+  label: questionMixLabel(mix),
 }));
 
 const PREVIEW_CARDS: readonly Card[] = [
@@ -179,6 +191,16 @@ export function SettingsScreen({
                 value={round.frequency}
                 onChange={(frequency) => {
                   updateRound({ frequency });
+                }}
+              />
+              <SegmentedControl
+                legend="Question types"
+                hint={questionMixHint(round.questionMix)}
+                name="question-mix"
+                options={QUESTION_MIX_SEGMENTS}
+                value={round.questionMix}
+                onChange={(questionMix) => {
+                  updateRound({ questionMix });
                 }}
               />
             </div>

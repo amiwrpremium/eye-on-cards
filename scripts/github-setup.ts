@@ -43,13 +43,21 @@ export const LABELS: readonly { name: string; color: string; description: string
 
 export const TOPICS = ['pwa', 'card-games', 'memory-training', 'bun', 'preact', 'typescript'];
 
-async function gh(parameters: readonly string[], body?: unknown): Promise<string> {
-  const input = body === undefined ? '' : ` <<< ${JSON.stringify(body)}`;
-  const printable = `gh ${parameters.join(' ')}${input}`;
-  if (isDryRun) {
-    console.log(`    ${printable}`);
-    return '';
-  }
+/**
+ * Network errors that come before the request reaches GitHub, as when a proxy
+ * stalls, so sending the same request again can't apply it twice.
+ */
+const DROPPED_CONNECTION = /TLS handshake timeout|proxyconnect|dial tcp|connection refused/u;
+const ATTEMPTS = 4;
+const RETRY_DELAY_MS = 3000;
+
+interface GhResult {
+  readonly output: string;
+  readonly errors: string;
+  readonly code: number;
+}
+
+async function runGh(parameters: readonly string[], body: unknown): Promise<GhResult> {
   const process = Bun.spawn(['gh', ...parameters], {
     stdin: body === undefined ? 'ignore' : new Blob([JSON.stringify(body)]),
     stdout: 'pipe',
@@ -60,10 +68,30 @@ async function gh(parameters: readonly string[], body?: unknown): Promise<string
     new Response(process.stderr).text(),
     process.exited,
   ]);
-  if (code !== 0) {
-    throw new Error(`${printable}\n${errors}`);
+  return { output, errors, code };
+}
+
+async function gh(parameters: readonly string[], body?: unknown): Promise<string> {
+  const input = body === undefined ? '' : ` <<< ${JSON.stringify(body)}`;
+  const printable = `gh ${parameters.join(' ')}${input}`;
+  if (isDryRun) {
+    console.log(`    ${printable}`);
+    return '';
   }
-  return output;
+  let result = await runGh(parameters, body);
+  for (
+    let attempt = 2;
+    attempt <= ATTEMPTS && result.code !== 0 && DROPPED_CONNECTION.test(result.errors);
+    attempt += 1
+  ) {
+    console.log(`    The connection to GitHub dropped; trying again (${attempt} of ${ATTEMPTS})`);
+    await Bun.sleep(RETRY_DELAY_MS);
+    result = await runGh(parameters, body);
+  }
+  if (result.code !== 0) {
+    throw new Error(`${printable}\n${result.errors}`);
+  }
+  return result.output;
 }
 
 async function api(method: string, path: string, body?: unknown): Promise<string> {

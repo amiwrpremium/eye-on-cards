@@ -14,6 +14,8 @@
 <!-- Quality -->
 
 [![codecov](https://codecov.io/gh/amiwrpremium/eye-on-cards/branch/master/graph/badge.svg)](https://codecov.io/gh/amiwrpremium/eye-on-cards)
+[![Codacy grade](https://app.codacy.com/project/badge/Grade/e03a2764db684ae3a4f0ca87826f92c8)](https://app.codacy.com/gh/amiwrpremium/eye-on-cards/dashboard)
+[![Codacy coverage](https://app.codacy.com/project/badge/Coverage/e03a2764db684ae3a4f0ca87826f92c8)](https://app.codacy.com/gh/amiwrpremium/eye-on-cards/dashboard)
 [![Mutation testing](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/mutation.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/mutation.yml)
 [![Type coverage](https://img.shields.io/badge/type%20coverage-100%25-brightgreen)](package.json)
 [![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](tsconfig.json)

@@ -13,6 +13,7 @@ import {
 import { THEME_OPTIONS, type Settings, type Theme } from '../../domain/settings.ts';
 import { Dialog } from '../components/dialog.tsx';
 import { Icon } from '../components/icon.tsx';
+import { ManualInstallSteps } from '../components/install-steps.tsx';
 import { PlayingCard } from '../components/playing-card.tsx';
 import { SegmentedControl } from '../components/segmented-control.tsx';
 import { ToggleRow } from '../components/toggle-row.tsx';
@@ -96,8 +97,7 @@ function InstallRow({ install }: { readonly install: InstallState }): JSX.Elemen
           <div class="settings-row__text">
             <span>Install app</span>
             <span class="muted">
-              Tap <Icon name="share" size={16} class="inline-icon" /> Share, then Add to Home
-              Screen.
+              <ManualInstallSteps />
             </span>
           </div>
         </div>

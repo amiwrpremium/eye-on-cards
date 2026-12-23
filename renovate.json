@@ -10,7 +10,7 @@
   "timezone": "UTC",
   "labels": ["dependencies"],
   "rangeStrategy": "pin",
-  "dependencyDashboard": true,
+  "dependencyDashboard": { "enabled": true },
   "prConcurrentLimit": 5,
   "minimumReleaseAge": "3 days",
   "osvVulnerabilityAlerts": true,

@@ -23,6 +23,12 @@ describe('HowToScreen', () => {
     expect(screen.getByText(/not gambling advice/)).toBeDefined();
   });
 
+  test('explains how scores work', () => {
+    render(<HowToScreen onBack={mock()} />);
+    const section = screen.getByRole('region', { name: 'How scores work' });
+    expect(section.textContent).toContain('Your score with luck taken out.');
+  });
+
   test('goes back with the back button or Got it', () => {
     const onBack = mock();
     render(<HowToScreen onBack={onBack} />);

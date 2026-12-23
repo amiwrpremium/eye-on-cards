@@ -3,6 +3,7 @@ import type { JSX } from 'preact';
 import type { Card } from '../../domain/cards.ts';
 import { ANSWER_TIME_MS } from '../../domain/rules.ts';
 import { PlayingCard } from '../components/playing-card.tsx';
+import { ScoringHelp } from '../components/scoring-help.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
 import { formatDuration } from '../format.ts';
 import { DISCLAIMER } from '../disclaimer.ts';
@@ -95,6 +96,13 @@ export function HowToScreen({ onBack }: HowToScreenProps): JSX.Element {
             count how many of each card you have seen.
           </p>
         </aside>
+
+        <section class="tile tip" aria-labelledby="scoring-title">
+          <h2 class="section-title" id="scoring-title">
+            How scores work
+          </h2>
+          <ScoringHelp />
+        </section>
 
         <p class="how-to__disclaimer">{DISCLAIMER}</p>
 

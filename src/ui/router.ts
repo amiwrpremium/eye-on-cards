@@ -24,8 +24,13 @@ interface HistoryState {
 }
 
 function currentDepth(): number {
-  const state = history.state as Partial<HistoryState> | null;
-  return typeof state?.depth === 'number' ? state.depth : 0;
+  // The DOM types declare `history.state` as any; read it as unknown and check its shape.
+  // type-coverage:ignore-next-line
+  const state: unknown = history.state;
+  if (typeof state === 'object' && state !== null && 'depth' in state) {
+    return typeof state.depth === 'number' ? state.depth : 0;
+  }
+  return 0;
 }
 
 export interface NavigateOptions {

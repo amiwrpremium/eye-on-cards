@@ -1,0 +1,174 @@
+name: Compatibility
+
+# The same tests on Linux, macOS and Windows, with the pinned and the latest
+# Bun, and the tools under each Node LTS. CI already covers the pinned setup
+# on Linux; this catches what breaks elsewhere or in the next release.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    # Weekly, to catch a new Bun, Node or browser release that breaks something.
+    - cron: '23 4 * * 3'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FORCE_COLOR: '1'
+
+jobs:
+  unit:
+    name: Unit tests (${{ matrix.os }}, Bun ${{ matrix.bun || 'pinned' }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        # Empty means the version pinned in package.json.
+        bun: ['', latest]
+    steps:
+      - name: Harden the runner
+        if: runner.os == 'Linux'
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          bun-version: ${{ matrix.bun }}
+      - name: Test with 100% coverage required
+        run: bun run test:coverage
+
+  build:
+    name: Build (${{ matrix.os }}, Bun ${{ matrix.bun || 'pinned' }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        bun: ['', latest]
+    steps:
+      - name: Harden the runner
+        if: runner.os == 'Linux'
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          bun-version: ${{ matrix.bun }}
+      - run: bun run build
+      - name: Validate the built pages
+        run: bun run lint:html
+      - name: Check size budgets
+        run: bun run size
+
+  tools:
+    name: Types and lint (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24']
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          node-version: ${{ matrix.node }}
+      - run: bun run typecheck
+      - name: ESLint
+        run: bun run lint
+      - name: Stylelint
+        run: bun run lint:css
+      - name: Markdown
+        run: bun run lint:md
+
+  e2e:
+    name: Browser tests (${{ matrix.os }}, ${{ matrix.project }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Safari's engine on the system it ships with.
+          - os: macos-latest
+            project: webkit
+            browser: webkit
+          - os: macos-latest
+            project: mobile-safari
+            browser: webkit
+          - os: windows-latest
+            project: chromium
+            browser: chromium
+          - os: windows-latest
+            project: firefox
+            browser: firefox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Install the browser
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: bunx playwright install --with-deps "$BROWSER"
+        shell: bash
+      - name: Run browser tests
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: bunx playwright test --project="$PROJECT"
+        shell: bash
+      - name: Upload the report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-${{ matrix.os }}-${{ matrix.project }}
+          path: playwright-report/
+          retention-days: 14
+
+  compatibility-passed:
+    name: Compatibility passed
+    if: always()
+    needs: [unit, build, tools, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Fail if any job failed or was cancelled
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" = failure ] || [ "$result" = cancelled ]; then
+              exit 1
+            fi
+          done

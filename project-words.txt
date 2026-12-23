@@ -16,11 +16,13 @@ cyclonedx
 dbaeumer
 esbenp
 eslintcache
+evilmartians
 fontsource
 gitleaks
 inlined
 inlines
 knip
+koalaman
 lefthook
 lhci
 lighthouseci
@@ -40,8 +42,10 @@ precaches
 registrator
 resvg
 rhysd
+rseidelsohn
 sarif
 seedable
+shellcheck
 sonarjs
 statechange
 stylelint

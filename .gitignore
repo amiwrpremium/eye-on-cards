@@ -9,6 +9,8 @@ src/styles/fonts/
 # Test output
 coverage/
 junit.xml
+reports/
+.stryker-tmp/
 test-results/
 playwright-report/
 blob-report/

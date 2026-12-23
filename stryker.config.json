@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "_comment": "Mutation testing: changes the game rules and round logic on purpose and checks that a test fails each time.",
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "bun test src/domain src/application"
+  },
+  "mutate": ["src/domain/**/*.ts", "src/application/**/*.ts", "!src/**/*.test.ts"],
+  "coverageAnalysis": "off",
+  "concurrency": 4,
+  "timeoutMS": 20000,
+  "reporters": ["clear-text", "progress", "html", "json"],
+  "htmlReporter": {
+    "fileName": "reports/mutation/index.html"
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/mutation.json"
+  },
+  "thresholds": {
+    "high": 95,
+    "low": 85,
+    "break": 80
+  },
+  "tempDirName": ".stryker-tmp"
+}

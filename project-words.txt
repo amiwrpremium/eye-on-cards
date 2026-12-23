@@ -7,6 +7,7 @@ autorun
 beforeinstallprompt
 bunfig
 bunx
+codacy
 commitlint
 controllerchange
 cspellcache
@@ -24,6 +25,7 @@ lighthouseci
 lighthouserc
 markdownlint
 maskable
+misconfig
 mulberry
 navigations
 nojekyll
@@ -43,6 +45,7 @@ statechange
 stylelint
 stylelintcache
 treosh
+trufflesecurity
 tsbuildinfo
 unsanitized
 updatefound

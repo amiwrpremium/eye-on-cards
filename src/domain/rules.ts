@@ -17,7 +17,7 @@ export interface Range {
 }
 
 /** How long each card stays on screen, in milliseconds. */
-export const CARD_MS_RANGE: Range = { min: 300, max: 5000, step: 100 };
+export const CARD_MS_RANGE: Range = { min: 300, max: 10_000, step: 100 };
 
 /** Named card times, offered as buttons beside the slider. */
 export const SPEED_OPTIONS = ['verySlow', 'slow', 'normal', 'fast', 'veryFast'] as const;

@@ -102,10 +102,12 @@ describe('isAnswerChoice', () => {
 
 describe('isInRange', () => {
   test('accepts the ends and every step between them', () => {
-    expect([300, 400, 1300, 5000].every((value) => isInRange(value, CARD_MS_RANGE))).toBe(true);
+    expect([300, 400, 1300, 5000, 10_000].every((value) => isInRange(value, CARD_MS_RANGE))).toBe(
+      true,
+    );
   });
 
-  test.each([200, 5100, 1350, 1.5, NaN, '1500', null, undefined])('rejects %p', (value) => {
+  test.each([200, 10_100, 1350, 1.5, NaN, '1500', null, undefined])('rejects %p', (value) => {
     expect(isInRange(value, CARD_MS_RANGE)).toBe(false);
   });
 

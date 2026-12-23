@@ -119,7 +119,7 @@ describe('parseSettings', () => {
 
   test.each([
     [{ cardMs: 200 }],
-    [{ cardMs: 5100 }],
+    [{ cardMs: 10_100 }],
     [{ cardMs: '1500' }],
     [{ firstQuestion: 31 }],
     [{ firstQuestion: 8.5 }],
@@ -127,6 +127,10 @@ describe('parseSettings', () => {
     [{ minGap: 3 }],
   ])('falls back to the defaults for %p', (round) => {
     expect(parseSettings({ round }).round).toEqual(DEFAULT_SETTINGS.round);
+  });
+
+  test.each([300, 5000, 10_000])('keeps a card time of %p ms', (cardMs) => {
+    expect(parseSettings({ round: { cardMs } }).round.cardMs).toBe(cardMs);
   });
 
   test('keeps the valid half of a round config', () => {

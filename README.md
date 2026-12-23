@@ -50,12 +50,15 @@
 [![GitHub stars](https://img.shields.io/github/stars/amiwrpremium/eye-on-cards?style=social)](https://github.com/amiwrpremium/eye-on-cards/stargazers)
 
 Train your card memory. One to four decks are shuffled together and dealt one card at a time.
-Every few cards the app shows a card and asks how many times it has been played so far.
+Every few cards the app shows a card and asks how many times it has been played so far, or shows
+four and asks which has been played the most, or not yet.
 
 **Play it:** <https://amiwrpremium.github.io/eye-on-cards/>
 
 - No account, no tracking: settings and best scores stay on your device.
-- Choose the decks, the speed, when the first question comes and how often questions follow.
+- Choose the decks, the speed, when the first question comes, how often questions follow and
+  whether to mix in which-card questions.
+- A skill score beside the raw score takes out what tapping at random would get.
 - A shuffle with a riffle sound, then sounds for every card and every answer, all made in the
   browser.
 - Light and dark themes, plus an optional four-color deck.
@@ -76,7 +79,10 @@ Screenshots of every screen, at phone and desktop size in both themes, are in
    border.
 4. Say how many times it has been played. Every question offers 0 to 4, whatever the decks, so
    the buttons give nothing away. You have 5 seconds.
-5. At the end you see your score, your mistakes and every card in the order dealt.
+5. With mixed questions, about half show four cards instead: pick the one played the most, or
+   the one not played yet.
+6. At the end you see your score, a skill score with luck taken out, your mistakes and every card
+   in the order dealt.
 
 The full rules, with the numbers behind them, are in [docs/game-rules.md](docs/game-rules.md).
 

@@ -30,8 +30,10 @@ flowchart LR
 ## How a round runs
 
 1. `startRound` shuffles the shoe, plans when questions come (from the round rules: first
-   question and frequency) and plans each question's right answer. Real rounds draw every random number from `crypto.getRandomValues`; tests pass a
-   seeded generator instead.
+   question and frequency) and plans each question's kind (a count, or which of four cards, from
+   the question types rule) and right answer. The cards are picked when each question comes up.
+   Real rounds draw every random number from `crypto.getRandomValues`; tests pass a seeded
+   generator instead.
 2. `RoundController` drives the state machine in real time through the `Scheduler` port:
    `ready → shuffling → showing → gap → showing … → asking → feedback → gap … → finished`.
    Every transition is a pure function; calling one in the wrong phase returns the state
@@ -39,8 +41,9 @@ flowchart LR
 3. The play screen subscribes to the controller, draws the current phase, announces it to screen
    readers and animates the card with the Web Animations API. Leaving the app calls `stop()`;
    closing the screen calls `dispose()`, which cancels every timer.
-4. At the end, `summarize` computes the score and `recordScore` keeps the best per decks and
-   speed. Best scores are saved through the `PreferencesRepository`.
+4. At the end, `summarize` computes the score and the skill score (the score with what random
+   taps would earn taken out), and `recordScore` keeps the best per combination of round rules.
+   Best scores are saved through the `PreferencesRepository`.
 
 ## Patterns
 

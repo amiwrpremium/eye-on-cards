@@ -6,17 +6,19 @@ changed. The [README](../../README.md#screenshots) links here.
 
 ## Phone, light theme
 
-| Screenshot                                         | What it shows                                             | Explained in                                                    |
-| -------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------- |
-| [home.png](phone/light/home.png)                   | The round rules summary, best score and Start round       | [Round rules](../game-rules.md#round-rules)                     |
-| [shuffle.png](phone/light/shuffle.png)             | The decks riffling together before the first card         | [How a round works](../game-rules.md#how-a-round-works)         |
-| [dealing.png](phone/light/dealing.png)             | A card on screen, with its display timer                  | [How a round works](../game-rules.md#how-a-round-works)         |
-| [question.png](phone/light/question.png)           | A question with answers 0 to 4 and the 5 second countdown | [Choosing the question](../game-rules.md#choosing-the-question) |
-| [feedback.png](phone/light/feedback.png)           | A right answer                                            | [Answering and scoring](../game-rules.md#answering-and-scoring) |
-| [results.png](phone/light/results.png)             | Score, mistakes and every card in the order dealt         | [Answering and scoring](../game-rules.md#answering-and-scoring) |
-| [round-stopped.png](phone/light/round-stopped.png) | The round stopped after leaving the app                   | [Fair play](../game-rules.md#fair-play)                         |
-| [settings.png](phone/light/settings.png)           | Every setting, round rules first                          | [Round rules](../game-rules.md#round-rules)                     |
-| [how-to-play.png](phone/light/how-to-play.png)     | The three steps, a tip and the disclaimer                 | [Disclaimer](../../DISCLAIMER.md)                               |
+| Screenshot                                                     | What it shows                                              | Explained in                                                    |
+| -------------------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------- |
+| [home.png](phone/light/home.png)                               | The round rules summary, best score and Start round        | [Round rules](../game-rules.md#round-rules)                     |
+| [shuffle.png](phone/light/shuffle.png)                         | The decks riffling together before the first card          | [How a round works](../game-rules.md#how-a-round-works)         |
+| [dealing.png](phone/light/dealing.png)                         | A card on screen, with its display timer                   | [How a round works](../game-rules.md#how-a-round-works)         |
+| [question.png](phone/light/question.png)                       | A question with answers 0 to 4 and the 5 second countdown  | [Choosing the question](../game-rules.md#choosing-the-question) |
+| [feedback.png](phone/light/feedback.png)                       | A right answer                                             | [Answering and scoring](../game-rules.md#answering-and-scoring) |
+| [which-card.png](phone/light/which-card.png)                   | Four cards: which has been played the most?                | [Which-card questions](../game-rules.md#which-card-questions)   |
+| [which-card-feedback.png](phone/light/which-card-feedback.png) | The right card marked, with how many times each was played | [Which-card questions](../game-rules.md#which-card-questions)   |
+| [results.png](phone/light/results.png)                         | Score, skill, mistakes and every card in the order dealt   | [Answering and scoring](../game-rules.md#answering-and-scoring) |
+| [round-stopped.png](phone/light/round-stopped.png)             | The round stopped after leaving the app                    | [Fair play](../game-rules.md#fair-play)                         |
+| [settings.png](phone/light/settings.png)                       | Every setting, round rules first                           | [Round rules](../game-rules.md#round-rules)                     |
+| [how-to-play.png](phone/light/how-to-play.png)                 | The three steps, a tip and the disclaimer                  | [Disclaimer](../../DISCLAIMER.md)                               |
 
 ## Phone, dark theme
 

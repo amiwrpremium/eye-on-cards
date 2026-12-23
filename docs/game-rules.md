@@ -1,6 +1,6 @@
 # Game rules
 
-Players choose four round rules; every other number is fixed, so scores stay comparable. The
+Players choose five round rules; every other number is fixed, so scores stay comparable. The
 numbers live in [`src/domain/rules.ts`](../src/domain/rules.ts).
 
 ## How a round works
@@ -12,8 +12,11 @@ numbers live in [`src/domain/rules.ts`](../src/domain/rules.ts).
 2. Cards are dealt one at a time. Each disappears when the next arrives, with a short blank in
    between, so a repeated card still looks new.
 3. After the first few cards, a question comes every few cards, at random.
-4. The player taps how many times the asked card has been played.
-5. At the end: the score, the mistakes and every card in the order dealt.
+4. The player taps how many times the asked card has been played. In a mixed round, some
+   questions instead show four cards and ask which has been played the most, or which hasn't
+   been played yet.
+5. At the end: the score, a skill score that takes out luck, the mistakes and every card in the
+   order dealt.
 
 <br clear="right">
 
@@ -21,15 +24,16 @@ numbers live in [`src/domain/rules.ts`](../src/domain/rules.ts).
 
 <img src="screenshots/phone/light/settings.png" width="180" align="right" alt="The round rules in Settings">
 
-All four are in **Settings → Round**; Home shows a one-line summary with a Change button. Best
-scores are kept separately for every combination.
+All five are in **Settings → Round**; Home shows a summary with a Change button. Best scores are
+kept separately for every combination.
 
-| Rule                 | Choices                                             | Default |
-| -------------------- | --------------------------------------------------- | ------- |
-| Decks                | 1, 2, 3, 4                                          | 1       |
-| Speed                | Slow 2.5 s, Normal 1.5 s, Fast 0.8 s                | Normal  |
-| First question after | 4, 8, 12 or 16 cards                                | 8       |
-| Questions            | Often (every 2–3 cards), Normal (3–5), Rarely (5–8) | Normal  |
+| Rule                 | Choices                                                         | Default |
+| -------------------- | --------------------------------------------------------------- | ------- |
+| Decks                | 1, 2, 3, 4                                                      | 1       |
+| Speed                | Slow 2.5 s, Normal 1.5 s, Fast 0.8 s                            | Normal  |
+| First question after | 4, 8, 12 or 16 cards                                            | 8       |
+| Questions            | Often (every 2–3 cards), Normal (3–5), Rarely (5–8)             | Normal  |
+| Question types       | Counts (how many times), Mixed (counts and which of four cards) | Counts  |
 
 Every card is followed by a 0.25 s blank. Roughly how many questions a round asks, with the first
 question after 8 cards:
@@ -62,16 +66,54 @@ question after 8 cards:
 
 <br clear="right">
 
+## Which-card questions
+
+<img src="screenshots/phone/light/which-card.png" width="180" align="right" alt="Four cards: which has been played the most?">
+
+With **Question types: Mixed**, about half the questions show four cards instead of one:
+
+| Question                                       | The right card            | The other three                 |
+| ---------------------------------------------- | ------------------------- | ------------------------------- |
+| Which of these cards has been played the most? | Played more than each one | Each played fewer times         |
+| Which of these cards hasn't been played yet?   | Not dealt so far          | Each dealt at least once so far |
+
+- Tap the card, or press 1 to 4 for the cards from left to right. A blind tap is right one time
+  in four.
+- Planned with everything else when the round starts: which questions show four cards, about
+  half; which of those ask "most" and which "not yet", about half each; and where the right card
+  sits, spread evenly over the four places, so always tapping the same place scores badly.
+- Only planned where the cards dealt by then allow one. Early on, "not yet" needs three cards
+  already played; late in a one-deck round, "most" needs three cards still unplayed. Where
+  neither fits, the question asks for a count.
+- None of the four is one of the last 2 cards dealt, the same as for counts.
+- After the answer, each card shows how many times it had been played.
+
+<br clear="right">
+
 ## Answering and scoring
 
 <img src="screenshots/phone/light/results.png" width="180" align="right" alt="Results: score, mistakes and every card in order">
 
 - You have 5 seconds. No answer, or an answer after the time is up, counts as wrong.
-- Only the exact count is right.
+- Only the exact count, or the one right card, is right.
 - The score is right answers out of all questions, as a whole percentage.
-- Mistakes are split into "said too few", "said too many" and "no answer".
-- The best score is kept for each combination of round rules.
+- Beside it, **skill** takes out luck: (score − chance) / (1 − chance), where chance is what
+  tapping at random would score on the same questions, 1 in 5 for a count and 1 in 4 for a
+  which-card question. A results line says what chance was for the round. 0% skill is no better
+  than tapping at random, 100% is every answer right, and below 0 is worse than random.
+- Mistakes are split into "said too few", "said too many", "wrong card" (in mixed rounds) and "no
+  answer".
+- The best score is kept for each combination of round rules, question types included. Best
+  scores saved before question types existed carry over as Counts.
 - Rounds that are stopped don't count.
+
+| Right answers | Questions              | Chance | Score | Skill |
+| ------------- | ---------------------- | ------ | ----- | ----- |
+| 12 of 12      | 12 counts              | 20%    | 100%  | 100%  |
+| 7 of 12       | 12 counts              | 20%    | 58%   | 48%   |
+| 3 of 12       | 12 counts              | 20%    | 25%   | 6%    |
+| 0 of 12       | 12 counts              | 20%    | 0%    | −25%  |
+| 7 of 12       | 6 counts, 6 which-card | 23%    | 58%   | 46%   |
 
 <br clear="right">
 
@@ -89,6 +131,8 @@ question after 8 cards:
 | Every random draw is secure            | Predicting the rest of the shoe from the first cards |
 | Answers 0 to 4 whatever the decks      | Narrowing the answer down from the number of buttons |
 | Right answers spread evenly            | Scoring well by always tapping the same number       |
+| The right card's place spread evenly   | Scoring well by always tapping the same card place   |
+| Skill beside the score                 | Mistaking lucky taps for memory                      |
 
 A browser can't stop someone writing cards on paper or reading the app's code. With no accounts
 and no leaderboard, that only fools the player. A public leaderboard would need a server that

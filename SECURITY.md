@@ -21,6 +21,8 @@ with credit to you, unless you prefer otherwise.
   origin only.
 - The optional Docker image runs nginx as an unprivileged user with a config it can't change,
   sends the Content Security Policy and other security headers on every response, is scanned
-  with Trivy and Grype and is signed with Cosign. See [docs/self-hosting.md](docs/self-hosting.md).
+  with Trivy and Grype and is signed with Cosign. Its optional monitoring keeps no IP addresses,
+  browsers or query strings, and can't reach the internet. See
+  [docs/self-hosting.md](docs/self-hosting.md).
 - Dependencies are pinned and updated by Renovate; CI runs CodeQL, dependency review, secret
   scanning and OpenSSF Scorecard.

@@ -4,7 +4,7 @@
  * unchanged, so late timers and double taps are harmless.
  *
  * ```text
- * ready ─deal─▶ showing ─endCard─▶ gap ─deal─▶ showing …
+ * ready ─shuffle─▶ shuffling ─deal─▶ showing ─endCard─▶ gap ─deal─▶ showing …
  *                  │                ▲
  *                  └─endCard─▶ asking ─answer/expireQuestion─▶ feedback ─continue─┘
  * any phase but finished ─stop─▶ stopped;  last card done ─▶ finished
@@ -45,6 +45,7 @@ interface RoundBase {
 
 export type RoundState =
   | (RoundBase & { readonly phase: 'ready' })
+  | (RoundBase & { readonly phase: 'shuffling' })
   | (RoundBase & { readonly phase: 'showing' })
   | (RoundBase & { readonly phase: 'gap' })
   | (RoundBase & { readonly phase: 'asking'; readonly question: Question })
@@ -82,9 +83,14 @@ export function startRound(config: RoundConfig, random: Random): RoundState {
   };
 }
 
+/** Shows the decks being shuffled before the first card. */
+export function beginShuffle(state: RoundState): RoundState {
+  return state.phase === 'ready' ? { ...base(state), phase: 'shuffling' } : state;
+}
+
 /** Puts the next card on screen. */
 export function dealNext(state: RoundState): RoundState {
-  if (state.phase !== 'ready' && state.phase !== 'gap') {
+  if (state.phase !== 'ready' && state.phase !== 'shuffling' && state.phase !== 'gap') {
     return state;
   }
   return { ...base(state), phase: 'showing', dealt: state.dealt + 1 };

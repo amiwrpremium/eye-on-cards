@@ -56,6 +56,9 @@ export const CARD_DISPLAY_MS: Readonly<Record<Speed, number>> = {
   fast: 800,
 };
 
+/** The shuffle shown before the first card, with its riffle sound. */
+export const SHUFFLE_MS = 1600;
+
 /** Blank pause between two cards, so repeated cards still look like new ones. */
 export const CARD_GAP_MS = 250;
 

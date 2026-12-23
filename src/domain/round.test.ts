@@ -7,6 +7,7 @@ import type { CardPicker } from './questions.ts';
 import { mulberry32, type Random } from './random.ts';
 import {
   answer,
+  beginShuffle,
   continueRound,
   correctCount,
   currentCard,
@@ -40,6 +41,7 @@ type Responder = (state: Extract<RoundState, { phase: 'asking' }>) => number | n
 function step(state: RoundState, random: Random, respond: Responder): RoundState {
   switch (state.phase) {
     case 'ready':
+    case 'shuffling':
     case 'gap': {
       return dealNext(state);
     }
@@ -88,6 +90,20 @@ describe('startRound', () => {
     expect(state.dealt).toBe(0);
     expect(state.answers).toEqual([]);
     expect(currentCard(state)).toBeNull();
+  });
+});
+
+describe('beginShuffle', () => {
+  test('shuffles before the first card, then deals', () => {
+    const shuffling = beginShuffle(startRound(ONE_DECK, mulberry32(1)));
+    expect(shuffling.phase).toBe('shuffling');
+    expect(shuffling.dealt).toBe(0);
+    expect(beginShuffle(shuffling)).toBe(shuffling);
+    expect(dealNext(shuffling).phase).toBe('showing');
+  });
+
+  test('can stop while shuffling', () => {
+    expect(stopRound(beginShuffle(startRound(ONE_DECK, mulberry32(1)))).phase).toBe('stopped');
   });
 });
 

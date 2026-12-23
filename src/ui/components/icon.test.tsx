@@ -31,7 +31,8 @@ describe('AppLogo', () => {
   test('shows the logo drawn from the app icon', () => {
     const { container } = render(<AppLogo />);
     const image = container.querySelector('img');
-    expect(image?.getAttribute('src')).toEndWith('/app-logo.png');
+    // A file path in tests, with backslashes on Windows.
+    expect(image?.getAttribute('src')).toMatch(/[/\\]app-logo\.png$/u);
     expect(image?.getAttribute('class')).toBe('app-logo');
   });
 

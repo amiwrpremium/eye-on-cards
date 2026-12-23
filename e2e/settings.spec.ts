@@ -18,6 +18,58 @@ test.describe('Settings', () => {
     );
   });
 
+  test('explains a setting behind its info button, until Escape or a press elsewhere', async ({
+    page,
+  }) => {
+    const speedTip = page.getByText(/How long each card stays on screen/);
+    await page.getByRole('button', { name: 'About Speed' }).click();
+    await expect(speedTip).toBeVisible();
+    await expect(page.getByRole('button', { name: 'About Speed' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await page.keyboard.press('Escape');
+    await expect(speedTip).toBeHidden();
+    await expect(page.getByRole('button', { name: 'About Speed' })).toBeFocused();
+
+    await page.getByRole('button', { name: 'About Theme' }).click();
+    await expect(page.getByText(/System follows your device/)).toBeVisible();
+    await page.getByRole('heading', { name: 'Settings' }).click();
+    await expect(page.getByText(/System follows your device/)).toBeHidden();
+  });
+
+  test('sets any card time with the speed slider and keeps it', async ({ page }) => {
+    const speed = page.getByRole('group', { name: /^Speed/ });
+    // Right is faster, like the buttons: one step right of 1.5 s is 1.4 s.
+    await speed.getByRole('slider', { name: 'Seconds per card' }).press('ArrowRight');
+    await expect(speed).toHaveAccessibleName('Speed · 1.4 s per card');
+    await expect(speed.getByRole('radio', { checked: true })).toHaveCount(0);
+    await page.reload();
+    await expect(speed).toHaveAccessibleName('Speed · 1.4 s per card');
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(page.getByRole('region', { name: 'Round rules' })).toContainText(
+      '1 deck · 1.4 s per card',
+    );
+    await expect(page.locator('.best-tile')).toContainText('—');
+  });
+
+  test('sets when questions start and how far apart they are with sliders', async ({ page }) => {
+    const first = page.getByRole('group', { name: /^First question after/ });
+    await first.getByRole('slider', { name: 'Cards before the first question' }).press('Home');
+    await expect(first).toHaveAccessibleName('First question after · 3 cards');
+
+    const questions = page.getByRole('group', { name: /^Questions ·/ });
+    await questions.getByRole('slider', { name: 'Most cards between questions' }).press('End');
+    await questions.getByRole('slider', { name: 'Fewest cards between questions' }).press('Home');
+    await expect(questions).toHaveAccessibleName('Questions · every 1–10 cards');
+    await expect(questions.getByRole('radio', { checked: true })).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(page.getByRole('region', { name: 'Round rules' })).toContainText(
+      'First question after 3 cards, then every 1–10 cards',
+    );
+  });
+
   test('mixes in which-card questions and keeps the choice', async ({ page }) => {
     const types = page.getByRole('group', { name: /^Question types/ });
     await expect(types).toHaveAccessibleName('Question types · how many times');

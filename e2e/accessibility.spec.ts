@@ -79,6 +79,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: 'Settings' }).click();
       await page.getByRole('switch', { name: /Four-color suits/ }).check();
       await expectNoViolations(page);
+      await page.getByRole('button', { name: 'About Speed' }).click();
+      await expectNoViolations(page);
     });
 
     test('Dealing', async ({ page }) => {
@@ -118,6 +120,9 @@ for (const scheme of ['light', 'dark'] as const) {
       await startRound(page);
       await playRound(page, { answerRight: (question) => question % 3 !== 0 });
       await expect(page.getByRole('heading', { name: 'Results' })).toBeFocused();
+      await expectNoViolationsWhileTicking(page);
+      await page.getByRole('button', { name: 'How scores work' }).click();
+      await expect(page.getByRole('dialog', { name: 'How scores work' })).toBeVisible();
       await expectNoViolationsWhileTicking(page);
     });
 

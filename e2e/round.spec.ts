@@ -38,6 +38,20 @@ test.describe('A round', () => {
     await expect(page.getByRole('status')).toContainText('Time ran out.');
   });
 
+  test('asks the first question as early as the slider says', async ({ page }) => {
+    await openHome(page, { clock: true });
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('slider', { name: 'Cards before the first question' }).press('Home');
+    await page.getByRole('button', { name: 'Back' }).click();
+    await startRound(page);
+    // Three cards at the normal speed, with a blank between each.
+    await page.clock.runFor(3 * TIMING.display + 2 * TIMING.gap);
+    await expect(
+      page.getByRole('heading', { name: 'How many times has this card been played?' }),
+    ).toBeVisible();
+    await expect(page.getByRole('banner')).toContainText('Card 3 of 52');
+  });
+
   test('scores a perfect round and saves the best score', async ({ page }) => {
     // A whole round is a few hundred clock steps; slower engines need the extra time.
     test.slow();
@@ -55,6 +69,14 @@ test.describe('A round', () => {
     await expect(
       page.getByRole('list', { name: 'Cards in the order dealt' }).getByRole('listitem'),
     ).toHaveCount(52 + questions);
+
+    await page.getByRole('button', { name: 'How scores work' }).click();
+    const help = page.getByRole('dialog', { name: 'How scores work' });
+    await expect(help).toContainText('Your score with luck taken out.');
+    // It opens at the top, on its title, rather than scrolled down to Got it.
+    await expect(help.getByRole('heading', { name: 'How scores work' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(help).toBeHidden();
 
     await page.getByRole('button', { name: 'Home' }).click();
     await expect(page.locator('.best-tile')).toContainText('100%');

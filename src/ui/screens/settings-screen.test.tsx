@@ -104,6 +104,33 @@ describe('SettingsScreen', () => {
     expect(within(group).getByRole('slider').getAttribute('aria-valuetext')).toBe('1.3 s per card');
   });
 
+  test('sets any number of cards before the first question with a slider', () => {
+    const props = renderSettings();
+    const group = screen.getByRole('group', { name: /^First question after/ });
+    const slider = within(group).getByRole<HTMLInputElement>('slider', {
+      name: 'Cards before the first question',
+    });
+    expect([slider.min, slider.max, slider.value]).toEqual(['3', '30', '8']);
+    expect(slider.getAttribute('aria-valuetext')).toBe('8 cards');
+    fireEvent.input(slider, { target: { value: '21' } });
+    expect(props.onChange).toHaveBeenLastCalledWith({
+      ...DEFAULT_SETTINGS,
+      round: { ...DEFAULT_SETTINGS.round, firstQuestion: 21 },
+    });
+  });
+
+  test('shows a custom first question in the legend, with no button chosen', () => {
+    renderSettings({
+      settings: { ...DEFAULT_SETTINGS, round: { ...DEFAULT_SETTINGS.round, firstQuestion: 21 } },
+    });
+    const group = screen.getByRole('group', { name: 'First question after · 21 cards' });
+    expect(
+      within(group)
+        .getAllByRole<HTMLInputElement>('radio')
+        .some((radio) => radio.checked),
+    ).toBe(false);
+  });
+
   test('changes the theme', () => {
     const props = renderSettings();
     fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));

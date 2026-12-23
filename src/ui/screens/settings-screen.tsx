@@ -7,6 +7,7 @@ import {
   CARD_MS_RANGE,
   DECK_OPTIONS,
   FIRST_QUESTION_OPTIONS,
+  FIRST_QUESTION_RANGE,
   FREQUENCY_OPTIONS,
   QUESTION_GAPS,
   QUESTION_MIX_OPTIONS,
@@ -101,7 +102,7 @@ const HELP = {
   speed:
     'How long each card stays on screen before the next one replaces it. The shorter, the harder. Pick a speed, or slide to any time from 5 seconds down to 0.3.',
   firstQuestion:
-    'How many cards are dealt before the first question. Much earlier, almost every answer would be 0.',
+    'How many cards are dealt before the first question. Much earlier, almost every answer would be 0. Pick one, or slide to any number from 3 to 30.',
   frequency:
     "How many cards are dealt between one question and the next. Each gap is picked at random in this range, so you can't tell when the next question is coming.",
   questionMix:
@@ -242,7 +243,20 @@ export function SettingsScreen({
                 onChange={(firstQuestion) => {
                   updateRound({ firstQuestion });
                 }}
-              />
+              >
+                <Slider
+                  label="Cards before the first question"
+                  min={FIRST_QUESTION_RANGE.min}
+                  max={FIRST_QUESTION_RANGE.max}
+                  step={FIRST_QUESTION_RANGE.step}
+                  value={round.firstQuestion}
+                  valueText={(value) => `${value} cards`}
+                  ends={[String(FIRST_QUESTION_RANGE.min), String(FIRST_QUESTION_RANGE.max)]}
+                  onChange={(firstQuestion) => {
+                    updateRound({ firstQuestion });
+                  }}
+                />
+              </SegmentedControl>
               <SegmentedControl
                 legend="Questions"
                 hint={gapHint(round)}

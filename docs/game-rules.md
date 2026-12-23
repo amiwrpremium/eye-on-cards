@@ -24,20 +24,29 @@ numbers live in [`src/domain/rules.ts`](../src/domain/rules.ts).
 
 <img src="screenshots/phone/light/settings.png" width="180" align="right" alt="The round rules in Settings">
 
-All five are in **Settings → Round**; Home shows a summary with a Change button. Best scores are
-kept separately for every combination.
+All five are in **Settings → Round**; Home shows a summary with a Change button. Each has an info
+button that explains it. Best scores are kept separately for every exact combination.
 
-| Rule                 | Choices                                                              | Default |
-| -------------------- | -------------------------------------------------------------------- | ------- |
-| Decks                | 1, 2, 3, 4                                                           | 1       |
-| Speed                | Very slow 4 s, Slow 2.5 s, Normal 1.5 s, Fast 0.8 s, Very fast 0.5 s | Normal  |
-| First question after | 4, 8, 12 or 16 cards                                                 | 8       |
-| Questions            | Often (every 2–3 cards), Normal (3–5), Rarely (5–8)                  | Normal  |
-| Question types       | Counts (how many times), Mixed (counts and which of four cards)      | Counts  |
+| Rule                 | Buttons                                                              | Slider                               | Default |
+| -------------------- | -------------------------------------------------------------------- | ------------------------------------ | ------- |
+| Decks                | 1, 2, 3, 4                                                           |                                      | 1       |
+| Speed                | Very slow 4 s, Slow 2.5 s, Normal 1.5 s, Fast 0.8 s, Very fast 0.5 s | 5 s down to 0.3 s, in steps of 0.1 s | Normal  |
+| First question after | 4, 8, 12 or 16 cards                                                 | 3 to 30 cards                        | 8       |
+| Questions            | Often (every 2–3 cards), Normal (3–5), Rarely (5–8)                  | Two handles, anywhere from 1 to 10   | Normal  |
+| Question types       | Counts (how many times), Mixed (counts and which of four cards)      |                                      | Counts  |
 
-The speed is how long each card stays on screen. Settings shows the seconds, with the name of the
-chosen speed beside "Speed". Every card is followed by a 0.25 s blank. Roughly how many questions
-a round asks, with the first question after 8 cards:
+The buttons are shortcuts; the sliders under them set any value, and then no button is chosen.
+
+- **Speed** is how long each card stays on screen. Settings shows the seconds on each button and
+  the chosen speed's name beside "Speed", or the exact time for a custom one. The slider runs like
+  the buttons: slow on the left, fast on the right. Every card is followed by a 0.25 s blank.
+- **First question after** starts at 3 cards: the last 2 dealt are never asked about, so fewer
+  would leave nothing played to ask about.
+- **Questions** sets the fewest and most cards between two questions; each gap is picked at random
+  between them. Dragging one handle past the other pushes it along. With both handles together,
+  every gap is the same, so the player knows when the next question is coming.
+
+Roughly how many questions a round asks, with the first question after 8 cards:
 
 | Decks | Cards | Often | Normal | Rarely |
 | ----- | ----- | ----- | ------ | ------ |
@@ -105,8 +114,11 @@ With **Question types: Mixed**, about half the questions show four cards instead
   than tapping at random, 100% is every answer right, and below 0 is worse than random.
 - Mistakes are split into "said too few", "said too many", "wrong card" (in mixed rounds) and "no
   answer".
-- The best score is kept for each combination of round rules, question types included. Best
-  scores saved before question types existed carry over as Counts.
+- The best score is kept for each exact combination of round rules, slider values included, so
+  1.3 s per card has its own best apart from 1.5 s. Best scores saved before the answers matched
+  the decks were measured differently, so they were cleared once.
+- **How scores work**, behind the lightbulb on the results screen and on How to play, explains
+  every number.
 - Rounds that are stopped don't count.
 
 | Decks | Right answers | Questions              | Chance | Score | Skill |

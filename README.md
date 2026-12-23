@@ -74,7 +74,10 @@ see [docs/self-hosting.md](docs/self-hosting.md).
 
 - No account, no tracking: settings and best scores stay on your device.
 - Choose the decks, the speed, when the first question comes, how often questions follow and
-  whether to mix in which-card questions.
+  whether to mix in which-card questions: with buttons, or any value with a slider. Every setting
+  explains itself behind an info button.
+- Answers go from 0 up to the number of decks, and a lightbulb on the results explains how every
+  score is worked out.
 - A skill score beside the raw score takes out what tapping at random would get.
 - A shuffle with a riffle sound, then sounds for every card and every answer, all made in the
   browser.
@@ -92,7 +95,7 @@ Screenshots of every screen, at phone and desktop size in both themes, are in
 ## How a round works
 
 1. All decks are shuffled into one pile, with a riffle on screen.
-2. Cards are dealt one by one: 2.5 s, 1.5 s or 0.8 s each, with a short blank in between.
+2. Cards are dealt one by one, from 5 s down to 0.3 s each, with a short blank in between.
 3. After the first few cards, and then every few cards at random, a card appears with a dashed
    border.
 4. Say how many times it has been played, from 0 up to the number of decks, since a card can't

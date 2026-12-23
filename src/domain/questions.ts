@@ -118,7 +118,8 @@ function facesPlayed(dealt: readonly Card[], answer: number): Card[] {
 
 /** Answers that some card could have after `dealt`. */
 export function possibleAnswers(dealt: readonly Card[], decks: DeckCount): number[] {
-  return answerOptions(decks).filter((answer) => facesPlayed(dealt, answer).length > 0);
+  const counts = new Set(facesToAskAbout(dealt).map((face) => face.count));
+  return answerOptions(decks).filter((answer) => counts.has(answer));
 }
 
 /** Wrong cards to set beside `right`: played fewer times for "most", played at all for "unplayed". */

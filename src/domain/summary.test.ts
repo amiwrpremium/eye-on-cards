@@ -65,6 +65,8 @@ describe('summarize', () => {
       questions: 5,
       correct: 2,
       percent: 40,
+      chancePercent: 20,
+      skill: 25,
       saidTooFew: 1,
       saidTooMany: 1,
       pickedWrongCard: 0,
@@ -84,11 +86,42 @@ describe('summarize', () => {
     });
   });
 
+  test.each([
+    [12, 12, 100],
+    [7, 12, 48],
+    [3, 12, 6],
+    [2, 10, 0],
+    [0, 12, -25],
+  ])('scores skill above blind guessing: %p of %p counts right is %p', (right, asked, skill) => {
+    const answers = Array.from({ length: asked }, (_, index) =>
+      entry(1, index < right ? 1 : 0, 1000),
+    );
+    expect(summarize({ config, answers })).toMatchObject({ chancePercent: 20, skill });
+  });
+
+  test('weighs each question by its own chance of a blind guess', () => {
+    // Chance: three which-card questions at 1 in 4 and one count at 1 in 5, 19 / 80 in all.
+    const answers = [whichEntry(3, 0), whichEntry(0, 3), whichEntry(1, 1), entry(2, 2, 900)];
+    expect(summarize({ config, answers })).toMatchObject({
+      percent: 50,
+      chancePercent: 24,
+      skill: 34,
+    });
+  });
+
+  test('never scores a skill of minus zero', () => {
+    // 10 right of 51 counts is a hair under what blind taps would get: -0.49%.
+    const answers = Array.from({ length: 51 }, (_, index) => entry(1, index < 10 ? 1 : 0, 900));
+    expect(Object.is(summarize({ config, answers }).skill, 0)).toBe(true);
+  });
+
   test('handles a round with no questions', () => {
     expect(summarize({ config, answers: [] })).toMatchObject({
       questions: 0,
       correct: 0,
       percent: 0,
+      chancePercent: 0,
+      skill: 0,
       averageAnswerMs: null,
       mistakes: [],
     });

@@ -25,29 +25,7 @@ function describeViolations(violations: readonly Violation[]): string[] {
   });
 }
 
-const TEXT_FILL_RULE = '*, *::before, *::after { -webkit-text-fill-color: currentcolor; }';
-
-/**
- * axe takes a text's color from -webkit-text-fill-color before color. WebKit
- * on Linux, in iPhone mode, reports that as black for text that inherits its
- * color, though it paints the right one. Declaring the default, currentcolor,
- * on every element makes it report the color on screen; nothing looks any
- * different. It goes in through the CSSOM, which the page's content security
- * policy allows.
- */
-async function reportPaintedTextColors(page: Page): Promise<void> {
-  await page.evaluate((rule) => {
-    if (document.adoptedStyleSheets.some((sheet) => sheet.cssRules[0]?.cssText.includes('fill'))) {
-      return;
-    }
-    const sheet = new CSSStyleSheet();
-    sheet.replaceSync(rule);
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-  }, TEXT_FILL_RULE);
-}
-
 async function expectNoViolations(page: Page): Promise<void> {
-  await reportPaintedTextColors(page);
   const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   expect(describeViolations(results.violations)).toEqual([]);
 }
@@ -58,7 +36,6 @@ async function expectNoViolations(page: Page): Promise<void> {
  * any question or feedback lasts.
  */
 async function expectNoViolationsWhileTicking(page: Page): Promise<void> {
-  await reportPaintedTextColors(page);
   const progress = { isDone: false };
   const scanning = (async () => {
     try {

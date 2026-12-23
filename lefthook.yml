@@ -30,6 +30,19 @@ pre-commit:
       glob: '*.{ts,tsx}'
       run: bun run typecheck
 
+    - name: typos
+      # Runs when typos is installed (`make bootstrap` installs it).
+      skip:
+        - run: '! command -v typos > /dev/null'
+      run: typos --force-exclude {staged_files}
+
+    - name: links
+      glob: '*.md'
+      # Runs when lychee is installed (`make bootstrap` installs it).
+      skip:
+        - run: '! command -v lychee > /dev/null'
+      run: lychee --offline {staged_files}
+
     - name: secrets
       # Runs when gitleaks is installed (`make bootstrap` installs it).
       skip:
@@ -53,5 +66,8 @@ pre-push:
     - name: type coverage
       run: bun run lint:types
 
-    - name: build and size budgets
-      run: bun run build && bun run size
+    - name: build, pages and size budgets
+      run: bun run build && bun run lint:html && bun run size
+
+    - name: known vulnerabilities
+      run: bun run lint:audit

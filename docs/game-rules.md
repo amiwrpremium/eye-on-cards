@@ -27,16 +27,17 @@ numbers live in [`src/domain/rules.ts`](../src/domain/rules.ts).
 All five are in **Settings → Round**; Home shows a summary with a Change button. Best scores are
 kept separately for every combination.
 
-| Rule                 | Choices                                                         | Default |
-| -------------------- | --------------------------------------------------------------- | ------- |
-| Decks                | 1, 2, 3, 4                                                      | 1       |
-| Speed                | Slow 2.5 s, Normal 1.5 s, Fast 0.8 s                            | Normal  |
-| First question after | 4, 8, 12 or 16 cards                                            | 8       |
-| Questions            | Often (every 2–3 cards), Normal (3–5), Rarely (5–8)             | Normal  |
-| Question types       | Counts (how many times), Mixed (counts and which of four cards) | Counts  |
+| Rule                 | Choices                                                              | Default |
+| -------------------- | -------------------------------------------------------------------- | ------- |
+| Decks                | 1, 2, 3, 4                                                           | 1       |
+| Speed                | Very slow 4 s, Slow 2.5 s, Normal 1.5 s, Fast 0.8 s, Very fast 0.5 s | Normal  |
+| First question after | 4, 8, 12 or 16 cards                                                 | 8       |
+| Questions            | Often (every 2–3 cards), Normal (3–5), Rarely (5–8)                  | Normal  |
+| Question types       | Counts (how many times), Mixed (counts and which of four cards)      | Counts  |
 
-Every card is followed by a 0.25 s blank. Roughly how many questions a round asks, with the first
-question after 8 cards:
+The speed is how long each card stays on screen. Settings shows the seconds, with the name of the
+chosen speed beside "Speed". Every card is followed by a 0.25 s blank. Roughly how many questions
+a round asks, with the first question after 8 cards:
 
 | Decks | Cards | Often | Normal | Rarely |
 | ----- | ----- | ----- | ------ | ------ |

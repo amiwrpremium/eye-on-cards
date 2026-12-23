@@ -6,6 +6,7 @@ anchore
 appinstalled
 autorun
 beforeinstallprompt
+buildx
 bunfig
 bunx
 codacy
@@ -17,8 +18,10 @@ dbaeumer
 esbenp
 eslintcache
 evilmartians
+fastcgi
 fontsource
 gitleaks
+healthz
 htmlvalidate
 inlined
 inlines
@@ -36,9 +39,12 @@ misconfig
 mulberry
 navigations
 nojekyll
+nopush
+nosniff
 ossf
 oxipng
 pagehide
+pids
 preact
 precache
 precached
@@ -50,6 +56,7 @@ resvg
 rhysd
 rseidelsohn
 sarif
+scgi
 schemafile
 seedable
 shellcheck
@@ -58,11 +65,15 @@ squircles
 statechange
 stylelint
 stylelintcache
+timedout
+tmpfs
+tolower
 treosh
 trufflesecurity
 tsbuildinfo
 unsanitized
 updatefound
+uwsgi
 visibilitychange
 wdth
 webmanifest

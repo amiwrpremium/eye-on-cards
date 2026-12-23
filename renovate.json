@@ -26,16 +26,9 @@
       "automerge": true
     },
     {
-      "description": "Major updates wait for a person.",
-      "matchUpdateTypes": ["major"],
-      "automerge": false,
-      "addLabels": ["major"]
-    },
-    {
       "description": "Keep GitHub Actions pinned to commits and update them together.",
       "matchManagers": ["github-actions"],
-      "groupName": "GitHub Actions",
-      "automerge": true
+      "groupName": "GitHub Actions"
     },
     {
       "description": "Update the linting stack in one pull request.",
@@ -57,6 +50,12 @@
       "matchPackageNames": ["typescript"],
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Major updates wait for a person.",
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "addLabels": ["major"]
     }
   ],
   "platformAutomerge": true,

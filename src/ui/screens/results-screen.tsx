@@ -9,7 +9,7 @@ import { countUp } from '../animation.ts';
 import { Icon } from '../components/icon.tsx';
 import { PlayingCard } from '../components/playing-card.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
-import { configLabel, formatSeconds, percentLabel, timesLabel } from '../format.ts';
+import { configLabel, formatSeconds, percentLabel, skillLabel, timesLabel } from '../format.ts';
 import { useDocumentTitle, useFocusOnMount } from '../hooks.ts';
 import { givenText, timesAt } from '../question-text.ts';
 
@@ -120,13 +120,24 @@ export function ResultsScreen({
       />
       <main class="screen__main results">
         <section class="score" aria-label="Score">
-          <div class="score__percent">
-            <span aria-hidden="true">{shownPercent}%</span>
-            <span class="visually-hidden">{summary.percent}%</span>
+          <div class="score__figures">
+            <div class="score__percent">
+              <span aria-hidden="true">{shownPercent}%</span>
+              <span class="visually-hidden">{summary.percent}%</span>
+            </div>
+            {/* The label comes first for screen readers and shows under the number. */}
+            <div class="score__skill">
+              <span class="score__skill-label">Skill</span>
+              <span class="score__skill-value">{skillLabel(summary.skill)}</span>
+            </div>
           </div>
           <div class="score__count">
             {summary.correct} of {summary.questions} correct
           </div>
+          <p class="score__explain">
+            Skill takes out luck: tapping at random gets about {summary.chancePercent}% right, which
+            is 0 skill.
+          </p>
           <div class="score__chips">
             <span class="chip chip--label">{configLabel(summary.config)}</span>
             <span class={`chip chip--label${isNewBest ? ' chip--highlight' : ''}`}>

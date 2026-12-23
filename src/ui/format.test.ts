@@ -11,6 +11,7 @@ import {
   questionsSummary,
   formatSeconds,
   percentLabel,
+  skillLabel,
   speedHint,
   speedLabel,
   timesLabel,
@@ -104,6 +105,10 @@ describe('format', () => {
 
   test('times', () => {
     expect([timesLabel(0), timesLabel(1), timesLabel(2)]).toEqual(['0 times', '1 time', '2 times']);
+  });
+
+  test('skill', () => {
+    expect([skillLabel(47), skillLabel(0), skillLabel(-12)]).toEqual(['47%', '0%', '−12%']);
   });
 
   test('percent', () => {

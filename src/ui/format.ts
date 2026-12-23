@@ -85,6 +85,11 @@ export function timesLabel(count: number): string {
   return count === 1 ? '1 time' : `${count} times`;
 }
 
+/** "47%", or "−12%" with a true minus sign when below what blind taps would score. */
+export function skillLabel(skill: number): string {
+  return skill < 0 ? `−${-skill}%` : `${skill}%`;
+}
+
 /** "84%", or a dash when there is no score yet. */
 export function percentLabel(percent: number | null): string {
   return percent === null ? '—' : `${percent}%`;

@@ -5,6 +5,12 @@
   gap: var(--space-1);
 }
 
+.score__figures {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
 .score__percent {
   font-size: 3.5625rem;
   font-weight: 400;
@@ -13,9 +19,38 @@
   font-variant-numeric: tabular-nums;
 }
 
+.score__skill {
+  display: flex;
+  flex-direction: column-reverse;
+  padding-left: var(--space-5);
+  border-left: 1px solid var(--color-outline-variant);
+}
+
+.score__skill-value {
+  font-size: 2rem;
+  line-height: 2.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.score__skill-label {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1rem;
+}
+
 .score__count {
   font-size: 1rem;
   font-weight: 500;
+}
+
+.score__explain {
+  max-width: 320px;
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
 }
 
 .score__chips {

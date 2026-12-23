@@ -88,8 +88,23 @@ describe('ResultsScreen', () => {
     expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Results' }));
     expect(screen.getByRole('region', { name: 'Score' }).textContent).toContain('33%');
     expect(screen.getByText('1 of 3 correct')).toBeDefined();
+    expect(screen.getByText('Skill').nextElementSibling?.textContent).toBe('17%');
+    expect(screen.getByText(/^Skill takes out luck/).textContent).toBe(
+      'Skill takes out luck: tapping at random gets about 20% right, which is 0 skill.',
+    );
     expect(screen.getByText('2 decks · Fast')).toBeDefined();
     expect(screen.getByText('Best 90%')).toBeDefined();
+  });
+
+  test('shows a skill below zero with a minus sign', () => {
+    renderResults([entry(1, 1, 0), entry(2, 1, 0), entry(3, 2, null)]);
+    expect(screen.getByText('Skill').nextElementSibling?.textContent).toBe('−25%');
+  });
+
+  test('weighs which-card questions at 1 in 4', () => {
+    renderResults([whichEntry(1, 'most', 1), whichEntry(2, 'unplayed', 1)]);
+    expect(screen.getByText(/^Skill takes out luck/).textContent).toContain('about 25% right');
+    expect(screen.getByText('Skill').nextElementSibling?.textContent).toBe('100%');
   });
 
   test('celebrates a new best', () => {

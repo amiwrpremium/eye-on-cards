@@ -11,12 +11,15 @@ import packageJson from '../package.json' with { type: 'json' };
 
 const isDryRun = (process.env['DRY_RUN'] ?? '') !== '';
 
-/** Required checks: job names from the CI, Lint, CodeQL and Pull request workflows. */
+/** Required checks: job names from the CI, Lint, CodeQL, Docker and Pull request workflows. */
 export const REQUIRED_CHECKS = [
   'CI passed',
   'Lint',
   'Analyze (javascript-typescript)',
   'Analyze (actions)',
+  'Dockerfile and Compose file',
+  'Docker image works (amd64)',
+  'Docker image works (arm64)',
   'Title follows Conventional Commits',
 ] as const;
 

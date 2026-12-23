@@ -44,14 +44,26 @@ describe('format', () => {
       'every 5–8 cards',
     ]);
     expect(
-      questionsSummary({ decks: 1, speed: 'normal', firstQuestion: 12, frequency: 'rarely' }),
+      questionsSummary({
+        decks: 1,
+        speed: 'normal',
+        firstQuestion: 12,
+        frequency: 'rarely',
+        questionMix: 'counts',
+      }),
     ).toBe('First question after 12 cards, then every 5–8 cards');
   });
 
   test('round config', () => {
-    expect(configLabel({ decks: 2, speed: 'fast', firstQuestion: 8, frequency: 'normal' })).toBe(
-      '2 decks · Fast',
-    );
+    expect(
+      configLabel({
+        decks: 2,
+        speed: 'fast',
+        firstQuestion: 8,
+        frequency: 'normal',
+        questionMix: 'counts',
+      }),
+    ).toBe('2 decks · Fast');
   });
 
   test.each([

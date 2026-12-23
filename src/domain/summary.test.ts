@@ -4,7 +4,13 @@ import type { AnswerRecord } from './round.ts';
 import type { RoundConfig } from './rules.ts';
 import { percentOf, summarize } from './summary.ts';
 
-const config: RoundConfig = { decks: 2, speed: 'fast', firstQuestion: 8, frequency: 'normal' };
+const config: RoundConfig = {
+  decks: 2,
+  speed: 'fast',
+  firstQuestion: 8,
+  frequency: 'normal',
+  questionMix: 'counts',
+};
 
 function entry(correct: number, given: number | null, answerMs: number | null): AnswerRecord {
   return { position: 8, card: { rank: '7', suit: 'hearts' }, correct, given, answerMs };

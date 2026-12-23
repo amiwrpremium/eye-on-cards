@@ -70,7 +70,13 @@ describe('App', () => {
       ...DEFAULT_SETTINGS,
       theme: 'dark',
       fourColorSuits: true,
-      round: { decks: 2, speed: 'slow', firstQuestion: 8, frequency: 'normal' },
+      round: {
+        decks: 2,
+        speed: 'slow',
+        firstQuestion: 8,
+        frequency: 'normal',
+        questionMix: 'counts',
+      },
     });
     renderApp(services);
     expect(document.documentElement.dataset['theme']).toBe('dark');
@@ -113,6 +119,7 @@ describe('App', () => {
       speed: 'slow',
       firstQuestion: 16,
       frequency: 'often',
+      questionMix: 'counts',
     });
   });
 

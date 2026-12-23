@@ -3,6 +3,7 @@ import {
   isDeckCount,
   isFirstQuestion,
   isFrequency,
+  isQuestionMix,
   isSpeed,
   type RoundConfig,
 } from './rules.ts';
@@ -54,7 +55,7 @@ function parseRoundConfig(value: unknown): RoundConfig {
   if (typeof value !== 'object' || value === null) {
     return DEFAULT_ROUND_CONFIG;
   }
-  const { decks, speed, firstQuestion, frequency } = value as Record<string, unknown>;
+  const { decks, speed, firstQuestion, frequency, questionMix } = value as Record<string, unknown>;
   return {
     decks: isDeckCount(decks) ? decks : DEFAULT_ROUND_CONFIG.decks,
     speed: isSpeed(speed) ? speed : DEFAULT_ROUND_CONFIG.speed,
@@ -62,6 +63,7 @@ function parseRoundConfig(value: unknown): RoundConfig {
       ? firstQuestion
       : DEFAULT_ROUND_CONFIG.firstQuestion,
     frequency: isFrequency(frequency) ? frequency : DEFAULT_ROUND_CONFIG.frequency,
+    questionMix: isQuestionMix(questionMix) ? questionMix : DEFAULT_ROUND_CONFIG.questionMix,
   };
 }
 

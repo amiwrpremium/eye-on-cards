@@ -17,7 +17,13 @@ import { ServicesContext } from '../services.tsx';
 import { PlayScreen, type PlayScreenProps } from './play-screen.tsx';
 
 const SEED = 7;
-const ONE_DECK: RoundConfig = { decks: 1, speed: 'normal', firstQuestion: 8, frequency: 'normal' };
+const ONE_DECK: RoundConfig = {
+  decks: 1,
+  speed: 'normal',
+  firstQuestion: 8,
+  frequency: 'normal',
+  questionMix: 'counts',
+};
 const DISPLAY = CARD_DISPLAY_MS.normal;
 /** From opening the screen: the shuffle, then eight cards and the gaps between them. */
 const FIRST_QUESTION_AT = SHUFFLE_MS + 8 * DISPLAY + 7 * CARD_GAP_MS;
@@ -244,7 +250,13 @@ describe('PlayScreen', () => {
   });
 
   test('offers the same five answers whatever the decks', async () => {
-    const { advance } = setup({ decks: 2, speed: 'normal', firstQuestion: 8, frequency: 'normal' });
+    const { advance } = setup({
+      decks: 2,
+      speed: 'normal',
+      firstQuestion: 8,
+      frequency: 'normal',
+      questionMix: 'counts',
+    });
     await advance(FIRST_QUESTION_AT);
     expect(screen.getAllByRole('button', { name: /^Played/ })).toHaveLength(5);
     expect(screen.getByText('4', { selector: 'kbd' })).toBeDefined();
@@ -256,6 +268,7 @@ describe('PlayScreen', () => {
       speed: 'fast',
       firstQuestion: 8,
       frequency: 'normal',
+      questionMix: 'counts',
     });
     for (
       let step = 0;

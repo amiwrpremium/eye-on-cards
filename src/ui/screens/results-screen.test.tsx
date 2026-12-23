@@ -23,7 +23,13 @@ function finishedRound(answers: readonly AnswerRecord[]): RoundState {
   const shoe: Card[] = [SEVEN, QUEEN, SEVEN];
   return {
     phase: 'finished',
-    config: { decks: 2, speed: 'fast', firstQuestion: 8, frequency: 'normal' },
+    config: {
+      decks: 2,
+      speed: 'fast',
+      firstQuestion: 8,
+      frequency: 'normal',
+      questionMix: 'counts',
+    },
     shoe,
     schedule: answers.map((answer) => answer.position),
     plan: answers.map((answer) => answer.correct),

@@ -9,6 +9,7 @@ import {
   QUESTION_GAPS,
   isFirstQuestion,
   isFrequency,
+  isQuestionMix,
   questionSchedule,
   SPEED_OPTIONS,
   isAnswerChoice,
@@ -17,12 +18,13 @@ import {
 } from './rules.ts';
 
 describe('rules', () => {
-  test('defaults to one deck at normal speed', () => {
+  test('defaults to one deck at normal speed, asking counts only', () => {
     expect(DEFAULT_ROUND_CONFIG).toEqual({
       decks: 1,
       speed: 'normal',
       firstQuestion: 8,
       frequency: 'normal',
+      questionMix: 'counts',
     });
   });
 
@@ -75,6 +77,13 @@ describe('isFirstQuestion and isFrequency', () => {
     expect([0, 6, '8', null].some((value) => isFirstQuestion(value))).toBe(false);
     expect(['often', 'normal', 'rarely'].every((value) => isFrequency(value))).toBe(true);
     expect(['never', 1, null].some((value) => isFrequency(value))).toBe(false);
+  });
+});
+
+describe('isQuestionMix', () => {
+  test('accepts counts only or mixed', () => {
+    expect(['counts', 'mixed'].every((value) => isQuestionMix(value))).toBe(true);
+    expect(['which', 'Mixed', '', null, 1].some((value) => isQuestionMix(value))).toBe(false);
   });
 });
 

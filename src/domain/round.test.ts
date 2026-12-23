@@ -22,7 +22,13 @@ import {
 } from './round.ts';
 import { ANSWER_TIME_MS, DECK_OPTIONS, type RoundConfig } from './rules.ts';
 
-const ONE_DECK: RoundConfig = { decks: 1, speed: 'normal', firstQuestion: 8, frequency: 'normal' };
+const ONE_DECK: RoundConfig = {
+  decks: 1,
+  speed: 'normal',
+  firstQuestion: 8,
+  frequency: 'normal',
+  questionMix: 'counts',
+};
 const ACE: Card = { rank: 'A', suit: 'spades' };
 const fixedPicker: CardPicker = () => ({ card: ACE, answer: 0 });
 
@@ -80,7 +86,7 @@ function playThrough(config: RoundConfig, seed: number, respond: Responder): Rou
 describe('startRound', () => {
   test('shuffles the shoe and plans questions without dealing', () => {
     const state = startRound(
-      { decks: 2, speed: 'fast', firstQuestion: 8, frequency: 'normal' },
+      { decks: 2, speed: 'fast', firstQuestion: 8, frequency: 'normal', questionMix: 'counts' },
       mulberry32(1),
     );
     expect(state.phase).toBe('ready');

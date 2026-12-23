@@ -1,7 +1,8 @@
 /**
  * The rules of a round. Players choose the decks, the speed, when the first
- * question comes and how often questions follow; every other number is fixed
- * here. Best scores are kept per combination, so they stay comparable.
+ * question comes, how often questions follow and which kinds are asked; every
+ * other number is fixed here. Best scores are kept per combination, so they
+ * stay comparable.
  * @module
  */
 
@@ -35,11 +36,22 @@ export const QUESTION_GAPS: Readonly<
   rarely: { min: 5, max: 8 },
 };
 
+/**
+ * Which questions a round asks: only "how many times has this card been
+ * played?", or those mixed with "which of these four cards …?".
+ */
+export const QUESTION_MIX_OPTIONS = ['counts', 'mixed'] as const;
+export type QuestionMix = (typeof QUESTION_MIX_OPTIONS)[number];
+
+/** Cards offered by a which-card question. A blind tap is right one time in four. */
+export const WHICH_CARD_CHOICES = 4;
+
 export interface RoundConfig {
   readonly decks: DeckCount;
   readonly speed: Speed;
   readonly firstQuestion: FirstQuestion;
   readonly frequency: Frequency;
+  readonly questionMix: QuestionMix;
 }
 
 export const DEFAULT_ROUND_CONFIG: RoundConfig = {
@@ -47,6 +59,7 @@ export const DEFAULT_ROUND_CONFIG: RoundConfig = {
   speed: 'normal',
   firstQuestion: 8,
   frequency: 'normal',
+  questionMix: 'counts',
 };
 
 /** How long each card stays on screen. */
@@ -101,4 +114,8 @@ export function isFirstQuestion(value: unknown): value is FirstQuestion {
 
 export function isFrequency(value: unknown): value is Frequency {
   return FREQUENCY_OPTIONS.includes(value as Frequency);
+}
+
+export function isQuestionMix(value: unknown): value is QuestionMix {
+  return QUESTION_MIX_OPTIONS.includes(value as QuestionMix);
 }

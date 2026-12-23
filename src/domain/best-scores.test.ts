@@ -4,7 +4,13 @@ import { SCORE_KEYS, bestFor, parseBestScores, recordScore, scoreKey } from './b
 import { DEFAULT_ROUND_CONFIG, type RoundConfig } from './rules.ts';
 
 const STANDARD: RoundConfig = DEFAULT_ROUND_CONFIG;
-const HARD: RoundConfig = { decks: 4, speed: 'fast', firstQuestion: 16, frequency: 'often' };
+const HARD: RoundConfig = {
+  decks: 4,
+  speed: 'fast',
+  firstQuestion: 16,
+  frequency: 'often',
+  questionMix: 'counts',
+};
 
 describe('scoreKey', () => {
   test('combines every round rule', () => {

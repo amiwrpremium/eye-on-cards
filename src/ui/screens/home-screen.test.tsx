@@ -5,7 +5,13 @@ import { HomeScreen, type HomeScreenProps } from './home-screen.tsx';
 
 function renderHome(overrides: Partial<HomeScreenProps> = {}): HomeScreenProps {
   const props: HomeScreenProps = {
-    round: { decks: 1, speed: 'normal', firstQuestion: 8, frequency: 'normal' },
+    round: {
+      decks: 1,
+      speed: 'normal',
+      firstQuestion: 8,
+      frequency: 'normal',
+      questionMix: 'counts',
+    },
     bestScores: { '1-normal-8-normal': 84 },
     theme: 'light',
     onEditRules: mock(),
@@ -36,7 +42,15 @@ describe('HomeScreen', () => {
   });
 
   test('shows a dash when there is no best score yet for these rules', () => {
-    renderHome({ round: { decks: 4, speed: 'fast', firstQuestion: 16, frequency: 'often' } });
+    renderHome({
+      round: {
+        decks: 4,
+        speed: 'fast',
+        firstQuestion: 16,
+        frequency: 'often',
+        questionMix: 'counts',
+      },
+    });
     expect(screen.getByText('—')).toBeDefined();
     expect(screen.getByRole('region', { name: 'Round rules' }).textContent).toContain(
       '4 decks · Fast · 0.8 s per card',

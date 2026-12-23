@@ -74,8 +74,17 @@ describe('answerOptions', () => {
 });
 
 describe('choiceCount', () => {
-  test('offers five counts or four cards', () => {
-    expect([choiceCount('count'), choiceCount('most'), choiceCount('unplayed')]).toEqual([5, 4, 4]);
+  test.each([
+    [1, 2],
+    [2, 3],
+    [3, 4],
+    [4, 5],
+  ] as const)('offers a count from 0 to the number of decks: %p decks, %p answers', (decks, n) => {
+    expect(choiceCount('count', decks)).toBe(n);
+  });
+
+  test('offers four cards whatever the decks', () => {
+    expect([choiceCount('most', 1), choiceCount('unplayed', 4)]).toEqual([4, 4]);
   });
 });
 
@@ -89,14 +98,16 @@ describe('isAnswerFor', () => {
     answer: 0,
   };
 
-  test('takes counts 0 to 4 for a count question', () => {
-    expect([0, 1, 2, 3, 4].every((given) => isAnswerFor(count, given))).toBe(true);
-    expect([-1, 5, 0.5, NaN].some((given) => isAnswerFor(count, given))).toBe(false);
+  test('takes counts from 0 to the number of decks for a count question', () => {
+    expect([0, 1, 2, 3, 4].every((given) => isAnswerFor(count, given, 4))).toBe(true);
+    expect([-1, 5, 0.5, NaN].some((given) => isAnswerFor(count, given, 4))).toBe(false);
+    expect([0, 1].every((given) => isAnswerFor(count, given, 1))).toBe(true);
+    expect(isAnswerFor(count, 2, 1)).toBe(false);
   });
 
   test('takes the places of the four cards for a which-card question', () => {
-    expect([0, 1, 2, 3].every((given) => isAnswerFor(which, given))).toBe(true);
-    expect([-1, 4, 0.5, NaN, Infinity].some((given) => isAnswerFor(which, given))).toBe(false);
+    expect([0, 1, 2, 3].every((given) => isAnswerFor(which, given, 1))).toBe(true);
+    expect([-1, 4, 0.5, NaN, Infinity].some((given) => isAnswerFor(which, given, 1))).toBe(false);
   });
 });
 

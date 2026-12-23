@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
-  ANSWER_CHOICES,
   CARD_DISPLAY_MS,
   DECK_OPTIONS,
   DEFAULT_ROUND_CONFIG,
@@ -61,13 +60,16 @@ describe('isDeckCount', () => {
 });
 
 describe('isAnswerChoice', () => {
-  test('accepts 0 to 4 whatever the decks', () => {
-    expect([0, 1, 2, 3, 4].every((value) => isAnswerChoice(value))).toBe(true);
-    expect([-1, 5, 0.5, NaN].some((value) => isAnswerChoice(value))).toBe(false);
+  test('accepts 0 and 1 with one deck', () => {
+    expect([0, 1].every((value) => isAnswerChoice(value, 1))).toBe(true);
+    expect([-1, 2, 4, 0.5, NaN].some((value) => isAnswerChoice(value, 1))).toBe(false);
   });
 
-  test('reaches the highest possible count, the most decks', () => {
-    expect(Math.max(...ANSWER_CHOICES)).toBe(Math.max(...DECK_OPTIONS));
+  test.each(DECK_OPTIONS)('accepts 0 up to %p, the number of decks', (decks) => {
+    expect(isAnswerChoice(decks, decks)).toBe(true);
+    expect(isAnswerChoice(decks + 1, decks)).toBe(false);
+    expect(isAnswerChoice(0, decks)).toBe(true);
+    expect(isAnswerChoice(-1, decks)).toBe(false);
   });
 });
 

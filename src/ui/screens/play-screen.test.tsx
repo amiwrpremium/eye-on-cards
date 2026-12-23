@@ -162,13 +162,7 @@ describe('PlayScreen', () => {
     ).toBeDefined();
     expect(
       screen.getAllByRole('button', { name: /^Played/ }).map((button) => button.textContent),
-    ).toEqual([
-      'Played 0 times',
-      'Played 1 time',
-      'Played 2 times',
-      'Played 3 times',
-      'Played 4 times',
-    ]);
+    ).toEqual(['Played 0 times', 'Played 1 time']);
     expect(screen.getByText('5 s')).toBeDefined();
     expect(screen.getByText('First question')).toBeDefined();
     expect(screen.getByRole('status').textContent).toMatch(
@@ -254,6 +248,8 @@ describe('PlayScreen', () => {
     const { advance } = setup();
     await advance(FIRST_QUESTION_AT);
     fireEvent.keyDown(document, { key: '7' });
+    // One deck: a card can be played at most once, so 2 isn't an answer.
+    fireEvent.keyDown(document, { key: '2' });
     fireEvent.keyDown(document, { key: '1', ctrlKey: true });
     fireEvent.keyDown(document, { key: '1', metaKey: true });
     fireEvent.keyDown(document, { key: '1', altKey: true });
@@ -295,18 +291,23 @@ describe('PlayScreen', () => {
     expect(props.onExit).toHaveBeenCalledTimes(2);
   });
 
-  test('offers the same five answers whatever the decks', async () => {
-    const { advance } = setup({
-      decks: 2,
-      speed: 'normal',
-      firstQuestion: 8,
-      frequency: 'normal',
-      questionMix: 'counts',
-    });
-    await advance(FIRST_QUESTION_AT);
-    expect(screen.getAllByRole('button', { name: /^Played/ })).toHaveLength(5);
-    expect(screen.getByText('4', { selector: 'kbd' })).toBeDefined();
-  });
+  test.each([1, 2, 3, 4] as const)(
+    'offers counts from 0 up to the number of decks: %p',
+    async (decks) => {
+      const { advance } = setup({
+        decks,
+        speed: 'normal',
+        firstQuestion: 8,
+        frequency: 'normal',
+        questionMix: 'counts',
+      });
+      await advance(FIRST_QUESTION_AT);
+      const buttons = screen.getAllByRole('button', { name: /^Played/ });
+      expect(buttons).toHaveLength(decks + 1);
+      expect(buttons.at(-1)?.textContent).toBe(`Played ${decks} ${decks === 1 ? 'time' : 'times'}`);
+      expect(screen.getByText(String(decks), { selector: 'kbd' })).toBeDefined();
+    },
+  );
 
   test('plays a whole round and reports the result', async () => {
     const { advance, expected, props } = setup({

@@ -1,6 +1,6 @@
 import { choiceCount } from './questions.ts';
 import { isCorrect, type AnswerRecord, type RoundState } from './round.ts';
-import { ANSWER_CHOICES, WHICH_CARD_CHOICES, type RoundConfig } from './rules.ts';
+import { DECK_OPTIONS, WHICH_CARD_CHOICES, type RoundConfig } from './rules.ts';
 
 export interface RoundSummary {
   readonly config: RoundConfig;
@@ -34,15 +34,26 @@ export function percentOf(part: number, whole: number): number {
   return whole === 0 ? 0 : Math.round((part * 100) / whole);
 }
 
-/** A blind tap is right 1 time in 5 or 1 in 4; counting in twentieths keeps every sum exact. */
-const CHANCE_UNITS = ANSWER_CHOICES.length * WHICH_CARD_CHOICES;
+function greatestCommonDivisor(a: number, b: number): number {
+  return b === 0 ? a : greatestCommonDivisor(b, a % b);
+}
+
+/**
+ * A blind tap is right 1 time in 2 to 5, with 1 to 4 decks, or 1 in 4 on a
+ * which-card question. Counting in sixtieths, the least number all of these
+ * divide, keeps every sum exact.
+ */
+const CHANCE_UNITS = [
+  ...DECK_OPTIONS.map((decks) => choiceCount('count', decks)),
+  WHICH_CARD_CHOICES,
+].reduce((units, choices) => (units * choices) / greatestCommonDivisor(units, choices), 1);
 
 export function summarize(state: Pick<RoundState, 'config' | 'answers'>): RoundSummary {
   const { answers } = state;
   const correct = answers.filter((entry) => isCorrect(entry)).length;
-  // What random taps would earn, and every answer right, both in twentieths of an answer.
+  // What random taps would earn, and every answer right, both in sixtieths of an answer.
   const byChance = answers.reduce(
-    (sum, entry) => sum + CHANCE_UNITS / choiceCount(entry.question.kind),
+    (sum, entry) => sum + CHANCE_UNITS / choiceCount(entry.question.kind, state.config.decks),
     0,
   );
   const all = answers.length * CHANCE_UNITS;

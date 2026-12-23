@@ -45,8 +45,9 @@ function finishedRound(answers: readonly AnswerRecord[]): RoundState {
   const isMixed = answers.some((answer) => answer.question.kind !== 'count');
   return {
     phase: 'finished',
+    // Four decks: a count offers 0 to 4, so a blind tap is right 1 time in 5.
     config: {
-      decks: 2,
+      decks: 4,
       speed: 'fast',
       firstQuestion: 8,
       frequency: 'normal',
@@ -92,7 +93,7 @@ describe('ResultsScreen', () => {
     expect(screen.getByText(/^Skill takes out luck/).textContent).toBe(
       'Skill takes out luck: tapping at random gets about 20% right, which is 0 skill.',
     );
-    expect(screen.getByText('2 decks · Fast')).toBeDefined();
+    expect(screen.getByText('4 decks · Fast')).toBeDefined();
     expect(screen.getByText('Best 90%')).toBeDefined();
   });
 

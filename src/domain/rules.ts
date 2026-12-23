@@ -9,13 +9,6 @@
 export const DECK_OPTIONS = [1, 2, 3, 4] as const;
 export type DeckCount = (typeof DECK_OPTIONS)[number];
 
-/**
- * Every question offers the same answers, whatever the number of decks, so
- * the buttons don't give the deck count away and a blind tap is right only
- * one time in five.
- */
-export const ANSWER_CHOICES = [0, 1, 2, 3, 4] as const;
-
 export const SPEED_OPTIONS = ['verySlow', 'slow', 'normal', 'fast', 'veryFast'] as const;
 export type Speed = (typeof SPEED_OPTIONS)[number];
 
@@ -98,8 +91,13 @@ export function questionSchedule(config: RoundConfig): QuestionSchedule {
   return { firstAfter: config.firstQuestion, minGap: gap.min, maxGap: gap.max };
 }
 
-export function isAnswerChoice(value: number): boolean {
-  return ANSWER_CHOICES.includes(value as (typeof ANSWER_CHOICES)[number]);
+/**
+ * A count question offers 0 up to the number of decks, since a card can't be
+ * played more times than there are decks. A blind tap is right one time in
+ * decks + 1: one in two with one deck, one in five with four.
+ */
+export function isAnswerChoice(value: number, decks: DeckCount): boolean {
+  return Number.isSafeInteger(value) && value >= 0 && value <= decks;
 }
 
 export function isDeckCount(value: unknown): value is DeckCount {

@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 import { RoundController, type FeedbackOptions } from '../../application/round-controller.ts';
 import { cardKey, cardName } from '../../domain/cards.ts';
-import type { Question } from '../../domain/questions.ts';
+import { answerOptions, type Question } from '../../domain/questions.ts';
 import {
   correctCount,
   currentCard,
@@ -13,7 +13,6 @@ import {
   type RoundState,
 } from '../../domain/round.ts';
 import {
-  ANSWER_CHOICES,
   ANSWER_TIME_MS,
   SHUFFLE_MS,
   type DeckCount,
@@ -119,7 +118,7 @@ function scoreLine(state: RoundState): string {
     : `Questions start after ${state.config.firstQuestion} cards`;
 }
 
-/** The number key that picks each answer: 0–4 for counts, 1–4 for the cards, left to right. */
+/** The number key that picks each answer: the count itself, or 1–4 for the cards, left to right. */
 function keyFor(question: Question, value: number): number {
   return question.kind === 'count' ? value : value + 1;
 }
@@ -136,9 +135,14 @@ interface AnswerOption {
   readonly content: ComponentChildren;
 }
 
-function answerButtonsFor(question: Question, isAnswered: boolean): readonly AnswerOption[] {
+/** Counts go from 0 up to the number of decks: a card can't be played more often than that. */
+function answerButtonsFor(
+  question: Question,
+  decks: DeckCount,
+  isAnswered: boolean,
+): readonly AnswerOption[] {
   if (question.kind === 'count') {
-    return ANSWER_CHOICES.map((value) => ({
+    return answerOptions(decks).map((value) => ({
       value,
       key: String(value),
       content: (
@@ -179,11 +183,12 @@ function answerClass(value: number, record: AnswerRecord | null): string {
 
 interface AnswerButtonsProps {
   readonly question: Question;
+  readonly decks: DeckCount;
   readonly record: AnswerRecord | null;
   readonly onAnswer: (given: number) => void;
 }
 
-function AnswerButtons({ question, record, onAnswer }: AnswerButtonsProps): JSX.Element {
+function AnswerButtons({ question, decks, record, onAnswer }: AnswerButtonsProps): JSX.Element {
   const wrongButton = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     if (record !== null && !isCorrect(record)) {
@@ -191,7 +196,7 @@ function AnswerButtons({ question, record, onAnswer }: AnswerButtonsProps): JSX.
     }
   }, [record]);
 
-  const options = answerButtonsFor(question, record !== null);
+  const options = answerButtonsFor(question, decks, record !== null);
   return (
     <div
       class={`answers${question.kind === 'count' ? '' : ' answers--cards'}`}
@@ -221,8 +226,13 @@ function AnswerButtons({ question, record, onAnswer }: AnswerButtonsProps): JSX.
   );
 }
 
-function KeyHint({ question }: { readonly question: Question }): JSX.Element {
-  const last = question.kind === 'count' ? (ANSWER_CHOICES.at(-1) ?? 0) : question.cards.length;
+interface KeyHintProps {
+  readonly question: Question;
+  readonly decks: DeckCount;
+}
+
+function KeyHint({ question, decks }: KeyHintProps): JSX.Element {
+  const last = question.kind === 'count' ? decks : question.cards.length;
   return (
     <span class="play__keys">
       {' '}
@@ -456,6 +466,7 @@ export function PlayScreen({
 
               <AnswerButtons
                 question={state.question}
+                decks={state.config.decks}
                 record={state.phase === 'feedback' ? state.record : null}
                 onAnswer={answer}
               />
@@ -463,7 +474,7 @@ export function PlayScreen({
               {state.phase === 'asking' ? (
                 <p class="play__note">
                   No answer in {formatDuration(ANSWER_TIME_MS)} counts as wrong.
-                  <KeyHint question={state.question} />
+                  <KeyHint question={state.question} decks={state.config.decks} />
                 </p>
               ) : (
                 <button

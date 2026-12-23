@@ -154,7 +154,7 @@ function record(
  * the time limit counts as no answer.
  */
 export function answer(state: RoundState, given: number, answerMs: number): RoundState {
-  if (state.phase !== 'asking' || !isAnswerFor(state.question, given)) {
+  if (state.phase !== 'asking' || !isAnswerFor(state.question, given, state.config.decks)) {
     return state;
   }
   if (answerMs >= ANSWER_TIME_MS) {

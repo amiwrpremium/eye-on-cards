@@ -9,7 +9,6 @@
 import { cardKey, createDeck, type Card, type CardKey } from './cards.ts';
 import { pickOne, type Random } from './random.ts';
 import {
-  ANSWER_CHOICES,
   RECENT_CARDS_SKIPPED,
   WHICH_CARD_CHOICES,
   isAnswerChoice,
@@ -67,14 +66,14 @@ const ALL_FACES = createDeck();
 const PLACES: readonly number[] = Array.from({ length: WHICH_CARD_CHOICES }, (_, index) => index);
 
 /** How many answers a question offers. A blind tap is right one time in this many. */
-export function choiceCount(kind: QuestionKind): number {
-  return kind === 'count' ? ANSWER_CHOICES.length : WHICH_CARD_CHOICES;
+export function choiceCount(kind: QuestionKind, decks: DeckCount): number {
+  return kind === 'count' ? answerOptions(decks).length : WHICH_CARD_CHOICES;
 }
 
 /** Whether `given` is one of the question's answers: a count, or the place of a card. */
-export function isAnswerFor(question: Question, given: number): boolean {
+export function isAnswerFor(question: Question, given: number, decks: DeckCount): boolean {
   if (question.kind === 'count') {
-    return isAnswerChoice(given);
+    return isAnswerChoice(given, decks);
   }
   return Number.isSafeInteger(given) && given >= 0 && given < question.cards.length;
 }

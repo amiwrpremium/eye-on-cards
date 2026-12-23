@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 
 import type { AnswerRecord } from './round.ts';
-import type { RoundConfig } from './rules.ts';
+import type { DeckCount, RoundConfig } from './rules.ts';
 import { percentOf, summarize } from './summary.ts';
 
+// Four decks: a count offers 0 to 4, so a blind tap is right 1 time in 5.
 const config: RoundConfig = {
-  decks: 2,
+  decks: 4,
   speed: 'fast',
   firstQuestion: 8,
   frequency: 'normal',
@@ -97,6 +98,35 @@ describe('summarize', () => {
       entry(1, index < right ? 1 : 0, 1000),
     );
     expect(summarize({ config, answers })).toMatchObject({ chancePercent: 20, skill });
+  });
+
+  test.each([
+    [1, 50],
+    [2, 33],
+    [3, 25],
+    [4, 20],
+  ] as const)('with %p decks, blind taps get %p% of counts right', (decks: DeckCount, chance) => {
+    const answers = Array.from({ length: 6 }, () => entry(1, 1, 1000));
+    expect(summarize({ config: { ...config, decks }, answers }).chancePercent).toBe(chance);
+  });
+
+  test('takes out the one-in-two chance of a single deck: 6 of 8 right is 50 skill', () => {
+    const answers = Array.from({ length: 8 }, (_, index) => entry(1, index < 6 ? 1 : 0, 1000));
+    expect(summarize({ config: { ...config, decks: 1 }, answers })).toMatchObject({
+      percent: 75,
+      chancePercent: 50,
+      skill: 50,
+    });
+  });
+
+  test('counts in units every chance divides, so three decks and four cards add up exactly', () => {
+    // A count at 1 in 4 with three decks, and a which-card question at 1 in 4: chance is 25%.
+    const answers = [entry(1, 1, 900), whichEntry(0, 1)];
+    expect(summarize({ config: { ...config, decks: 3 }, answers })).toMatchObject({
+      percent: 50,
+      chancePercent: 25,
+      skill: 33,
+    });
   });
 
   test('weighs each question by its own chance of a blind guess', () => {

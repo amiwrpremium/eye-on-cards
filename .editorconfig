@@ -20,6 +20,10 @@ indent_size = unset
 # Make requires tabs before recipe lines.
 indent_style = tab
 
+[*.alloy]
+# Alloy's formatter (alloy fmt) indents with tabs.
+indent_style = tab
+
 [*.{png,webp,ico,woff2}]
 charset = unset
 end_of_line = unset

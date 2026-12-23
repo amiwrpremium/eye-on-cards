@@ -15,6 +15,7 @@ remote() { "${CHECK[@]}" --schemafile "$@"; }
 
 builtin vendor.github-workflows .github/workflows/*.yml
 builtin vendor.github-actions .github/actions/*/action.yml
+builtin vendor.compose-spec compose.yaml
 remote https://docs.renovatebot.com/renovate-schema.json renovate.json
 remote https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json \
   release-please-config.json

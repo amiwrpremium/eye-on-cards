@@ -8,6 +8,7 @@ src/styles/fonts/
 
 # Test output
 coverage/
+junit.xml
 test-results/
 playwright-report/
 blob-report/

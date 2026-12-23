@@ -1,0 +1,18 @@
+# Coverage must stay at 100%, so any drop fails the check.
+coverage:
+  status:
+    project:
+      default:
+        target: 100%
+    patch:
+      default:
+        target: 100%
+
+comment:
+  layout: condensed_header, diff, files
+  require_changes: true
+
+ignore:
+  - e2e/**
+  - scripts/**
+  - test/**

@@ -43,7 +43,8 @@
     "lint:unused": "knip && knip --production",
     "size": "size-limit",
     "check": "bun run lint && bun run lint:css && bun run lint:md && bun run lint:spelling && bun run lint:editorconfig && bun run lint:unused && bun run format:check && bun run typecheck && bun run test:coverage && bun run build && bun run size",
-    "screenshots": "playwright test -c playwright.screenshots.config.ts"
+    "screenshots": "playwright test -c playwright.screenshots.config.ts",
+    "test:ci": "bun test --coverage --reporter=junit --reporter-outfile=junit.xml"
   },
   "engines": {
     "bun": ">=1.4.5"

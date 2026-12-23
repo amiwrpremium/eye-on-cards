@@ -1,0 +1,8 @@
+# Files Codacy should not grade: generated output, images and test fixtures.
+exclude_paths:
+  - bun.lock
+  - CHANGELOG.md
+  - coverage/**
+  - dist/**
+  - docs/screenshots/**
+  - public/icons/**

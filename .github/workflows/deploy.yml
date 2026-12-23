@@ -12,6 +12,7 @@ on:
       hashes:
         description: Base64 SHA-256 checksums of the release files, for SLSA provenance.
         value: ${{ jobs.build.outputs.hashes }}
+  # By hand: build the chosen branch and publish it to Pages, without release files.
   workflow_dispatch:
 
 permissions: {}

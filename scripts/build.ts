@@ -104,8 +104,7 @@ async function writeHead(themeScript: string): Promise<void> {
   const head = [
     `<meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(sha256(themeScript, 'base64'))}">`,
     '<link rel="manifest" href="./manifest.webmanifest">',
-    '<link rel="icon" href="./icons/favicon.svg" type="image/svg+xml">',
-    '<link rel="icon" href="./icons/favicon-32.png" sizes="32x32" type="image/png">',
+    '<link rel="icon" href="./icons/favicon.ico" sizes="16x16 32x32 48x48 64x64">',
     '<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">',
     '<link rel="preload" href="./assets/fonts/roboto-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>',
     `<script>${themeScript}</script>`,

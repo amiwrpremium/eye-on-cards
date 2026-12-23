@@ -3,18 +3,20 @@ import type { JSX } from 'preact';
 import { choiceCount } from '../../domain/questions.ts';
 import {
   ANSWER_TIME_MS,
-  DECK_OPTIONS,
+  DECK_RANGE,
   RECENT_CARDS_SKIPPED,
   WHICH_CARD_CHOICES,
 } from '../../domain/rules.ts';
 import { deckLabel, formatDuration } from '../format.ts';
 
-/** "1 in 2 with 1 deck, 1 in 3 with 2 decks, 1 in 4 with 3 decks and 1 in 5 with 4 decks" */
+function countChance(decks: number): string {
+  return `1 in ${choiceCount('count', decks)} with ${deckLabel(decks)}`;
+}
+
+/** "1 in 2 with 1 deck, 1 in 3 with 2 decks and so on, up to 1 in 9 with 8 decks" */
 function countChances(): string {
-  const chances = DECK_OPTIONS.map(
-    (decks) => `1 in ${choiceCount('count', decks)} with ${deckLabel(decks)}`,
-  );
-  return `${chances.slice(0, -1).join(', ')} and ${chances.at(-1) ?? ''}`;
+  const { min, max } = DECK_RANGE;
+  return `${countChance(min)}, ${countChance(min + 1)} and so on, up to ${countChance(max)}`;
 }
 
 /** How every number on the results screen is worked out. */

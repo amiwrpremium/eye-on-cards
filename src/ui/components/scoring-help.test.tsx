@@ -23,7 +23,7 @@ describe('ScoringHelp', () => {
   test('gives the chance of a blind tap for every number of decks', () => {
     render(<ScoringHelp />);
     expect(screen.getByText(/Tapping at random/).textContent).toContain(
-      'on a count, 1 in 2 with 1 deck, 1 in 3 with 2 decks, 1 in 4 with 3 decks and 1 in 5 with 4 decks; on a which-card question, 1 in 4.',
+      'on a count, 1 in 2 with 1 deck, 1 in 3 with 2 decks and so on, up to 1 in 9 with 8 decks; on a which-card question, 1 in 4.',
     );
   });
 

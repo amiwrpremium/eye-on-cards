@@ -68,6 +68,47 @@
   background: var(--color-surface-variant);
 }
 
+.icon-button--small {
+  width: 40px;
+  height: 40px;
+}
+
+/* Toggletip: an info button that shows a short explanation below it */
+
+.toggletip {
+  position: relative;
+  display: inline-block;
+}
+
+/* An open tip stays above the controls that follow it, info buttons included. */
+.toggletip.toggletip--open {
+  z-index: 20;
+}
+
+.toggletip__button[aria-expanded='true'] {
+  color: var(--color-primary);
+}
+
+.toggletip__bubble {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% - 2px);
+  right: 4px;
+  display: block;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 64px));
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-snackbar);
+  box-shadow: var(--card-shadow);
+  color: var(--color-on-snackbar);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+  text-align: left;
+  white-space: normal;
+}
+
 /* Top app bar */
 
 .top-bar {

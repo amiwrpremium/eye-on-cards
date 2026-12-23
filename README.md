@@ -124,7 +124,7 @@ browsers. Every `make` command runs a script from `package.json`.
 | `make size`        | Builds, then checks the size budgets                                              |
 | `make lighthouse`  | Lighthouse audit of the production build                                          |
 | `make screenshots` | Redraws the screenshots in `docs/screenshots`                                     |
-| `make icons`       | Redraws the app icons                                                             |
+| `make icons`       | Redraws the app icons from `assets/app-icon.png`                                  |
 | `make github`      | Applies repository settings and rules with `gh api` (`github-dry-run` to preview) |
 | `make clean`       | Deletes build and test output                                                     |
 

@@ -121,7 +121,7 @@ jobs:
           retention-days: 14
 
   build:
-    name: Build and size
+    name: Build, pages and size
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -136,6 +136,8 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: bun run build
+      - name: Validate the built pages
+        run: bun run lint:html
       - name: Check size budgets
         run: bun run size
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -238,6 +240,7 @@ jobs:
         uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
           advanced-security: false
+          # renovate: datasource=github-releases depName=zizmorcore/zizmor extractVersion=^v(?<version>.+)$
           version: 1.26.1
 
   ci-passed:

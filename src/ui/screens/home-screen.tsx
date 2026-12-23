@@ -102,6 +102,25 @@ export function HomeScreen({
         </section>
 
         <div class="home__footer">
+          <div class="tile best-tile">
+            <div class="best-tile__text">
+              <span class="best-tile__label">Best score</span>
+              <span class="best-tile__combo">With these rules</span>
+            </div>
+            <span class="best-tile__value">{percentLabel(bestFor(bestScores, round))}</span>
+          </div>
+
+          <div class="home__actions">
+            <button type="button" class="button button--filled button--large" onClick={onStart}>
+              <Icon name="play" size={20} />
+              Start round
+            </button>
+            <button type="button" class="button button--text" onClick={onOpenHowTo}>
+              How to play
+            </button>
+          </div>
+
+          {/* Last, so Start round stays on screen on short phones. */}
           {installOffer !== undefined && (
             <section class="install-card" aria-labelledby="install-title">
               <AppLogo size={40} />
@@ -132,24 +151,6 @@ export function HomeScreen({
               </div>
             </section>
           )}
-
-          <div class="tile best-tile">
-            <div class="best-tile__text">
-              <span class="best-tile__label">Best score</span>
-              <span class="best-tile__combo">With these rules</span>
-            </div>
-            <span class="best-tile__value">{percentLabel(bestFor(bestScores, round))}</span>
-          </div>
-
-          <div class="home__actions">
-            <button type="button" class="button button--filled button--large" onClick={onStart}>
-              <Icon name="play" size={20} />
-              Start round
-            </button>
-            <button type="button" class="button button--text" onClick={onOpenHowTo}>
-              How to play
-            </button>
-          </div>
         </div>
       </main>
     </div>

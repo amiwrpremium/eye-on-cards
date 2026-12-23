@@ -213,6 +213,15 @@ export default defineConfig(
   },
 
   {
+    // Declarations of imported files describe a default export; they can't name it.
+    name: 'project/declarations',
+    files: ['**/*.d.ts'],
+    rules: {
+      'import-x/no-default-export': 'off',
+    },
+  },
+
+  {
     name: 'project/node',
     files: ['scripts/**/*.ts', '*.config.{js,ts}', 'eslint.config.js'],
     languageOptions: { globals: { ...globals.node, Bun: 'readonly' } },

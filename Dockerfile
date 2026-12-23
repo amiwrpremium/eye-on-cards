@@ -33,6 +33,8 @@ RUN bun run build \
 # 2. Serve it with the official nginx image, run as its unprivileged nginx user.
 FROM nginx:1.30.9-alpine-slim@sha256:2192246648c6f5e77d39051cc572201eca0eb006a4bad0347eeab4768415b682 AS nginx-slim
 FROM nginx:1.30.9-alpine-otel@sha256:9f3fd297efb9e047fc24fbef40628e1e525e9e6a22fffcb769111e3f3032c99e AS nginx-otel
+# One of the two stages just above, each pinned by digest. hadolint takes it for an unpinned image.
+# hadolint ignore=DL3006
 FROM nginx-${NGINX_VARIANT}
 
 LABEL org.opencontainers.image.title="Eye on Cards" \

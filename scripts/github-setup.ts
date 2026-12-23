@@ -23,9 +23,8 @@ export const REQUIRED_CHECKS = [
   'Title follows Conventional Commits',
 ] as const;
 
-/** GitHub's role id for repository admins, and the GitHub Actions app id. */
+/** GitHub's role id for repository admins. */
 const ADMIN_ROLE_ID = 5;
-const GITHUB_ACTIONS_APP_ID = 15_368;
 
 export const LABELS: readonly { name: string; color: string; description: string }[] = [
   { name: 'dependencies', color: '0366d6', description: 'Dependency updates' },
@@ -186,7 +185,9 @@ async function main(): Promise<void> {
     ],
   });
 
-  step('Tag rules for v*: only releases create tags; none can be moved or deleted');
+  // Releases tag with RELEASE_PLEASE_TOKEN, which acts as the owner, an admin. A personal
+  // repository can't exempt the GitHub Actions app itself, only an organization can.
+  step('Tag rules for v*: only admins and releases create tags; none can be moved or deleted');
   await applyRuleset(repository, {
     name: 'Protect release tags',
     target: 'tag',
@@ -194,7 +195,6 @@ async function main(): Promise<void> {
     conditions: { ref_name: { include: ['refs/tags/v*'], exclude: [] } },
     bypass_actors: [
       { actor_id: ADMIN_ROLE_ID, actor_type: 'RepositoryRole', bypass_mode: 'always' },
-      { actor_id: GITHUB_ACTIONS_APP_ID, actor_type: 'Integration', bypass_mode: 'always' },
     ],
     rules: [{ type: 'creation' }, { type: 'update' }, { type: 'deletion' }],
   });

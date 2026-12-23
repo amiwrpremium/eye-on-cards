@@ -8,6 +8,8 @@
     "\\.png$",
     "\\.woff2$",
     "^CHANGELOG\\.md$",
-    "^src/styles/fonts/"
+    "^src/styles/fonts/",
+    "^\\.stryker-tmp/",
+    "^reports/"
   ]
 }

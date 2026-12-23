@@ -6,3 +6,5 @@ blob-report/
 .lighthouseci/
 bun.lock
 CHANGELOG.md
+.stryker-tmp/
+reports/

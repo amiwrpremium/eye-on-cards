@@ -16,5 +16,6 @@
     "e2e/**/*.ts"
   ],
   "ignoreDependencies": ["@fontsource-variable/roboto"],
-  "ignoreExportsUsedInFile": true
+  "ignoreExportsUsedInFile": true,
+  "ignore": [".stryker-tmp/**"]
 }

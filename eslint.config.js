@@ -24,6 +24,8 @@ export default defineConfig(
     'playwright-report/',
     'blob-report/',
     '.lighthouseci/',
+    '.stryker-tmp/',
+    'reports/',
   ]),
 
   js.configs.recommended,

@@ -220,7 +220,8 @@ export function ResultsScreen({
         }}
       >
         <Icon name="lightbulb" size={32} class="dialog__icon" />
-        <h2 class="dialog__title" id="scoring-help-title">
+        {/* Focus starts on the title, so the explanation opens at its top, not at Got it. */}
+        <h2 class="dialog__title" id="scoring-help-title" tabIndex={-1} autofocus>
           How scores work
         </h2>
         {/* Only while open, so the results' own labels aren't repeated in the page. */}

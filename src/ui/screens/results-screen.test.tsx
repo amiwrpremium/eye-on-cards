@@ -234,6 +234,9 @@ describe('ResultsScreen', () => {
     const dialog = screen.getByRole<HTMLDialogElement>('dialog', { name: 'How scores work' });
     expect(dialog.open).toBe(true);
     expect(within(dialog).getByText(/Your score with luck taken out/)).toBeDefined();
+    expect(
+      within(dialog).getByRole('heading', { name: 'How scores work' }).hasAttribute('autofocus'),
+    ).toBe(true);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Got it' }));
     expect(dialog.open).toBe(false);
     expect(screen.queryByText(/Your score with luck taken out/)).toBeNull();

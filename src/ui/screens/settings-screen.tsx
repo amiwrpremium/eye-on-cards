@@ -77,7 +77,7 @@ const QUESTION_MIX_SEGMENTS = QUESTION_MIX_OPTIONS.map((mix) => ({
 /** What each setting does, behind its info button. */
 const HELP = {
   decks:
-    'How many 52-card decks are shuffled together. With more decks, each card can be played more than once, so there is more to keep track of.',
+    'How many 52-card decks are shuffled together. A card can be played once per deck, so the answers go from 0 up to the number of decks.',
   speed:
     'How long each card stays on screen before the next one replaces it. The shorter, the harder.',
   firstQuestion:

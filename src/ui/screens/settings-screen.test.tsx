@@ -72,6 +72,38 @@ describe('SettingsScreen', () => {
     expect(screen.getByText(text)).toBeDefined();
   });
 
+  test('sets any card time with the speed slider, slow on the left', () => {
+    const props = renderSettings();
+    const slider = within(
+      screen.getByRole('group', { name: /^Speed/ }),
+    ).getByRole<HTMLInputElement>('slider', { name: 'Seconds per card' });
+    expect(slider.getAttribute('aria-valuetext')).toBe('1.5 s per card');
+    // The far right is the fastest time, the far left the slowest.
+    fireEvent.input(slider, { target: { value: slider.max } });
+    expect(props.onChange).toHaveBeenLastCalledWith({
+      ...DEFAULT_SETTINGS,
+      round: { ...DEFAULT_SETTINGS.round, cardMs: 300 },
+    });
+    fireEvent.input(slider, { target: { value: slider.min } });
+    expect(props.onChange).toHaveBeenLastCalledWith({
+      ...DEFAULT_SETTINGS,
+      round: { ...DEFAULT_SETTINGS.round, cardMs: 5000 },
+    });
+  });
+
+  test('shows a custom card time in the legend, with no speed button chosen', () => {
+    renderSettings({
+      settings: { ...DEFAULT_SETTINGS, round: { ...DEFAULT_SETTINGS.round, cardMs: 1300 } },
+    });
+    const group = screen.getByRole('group', { name: 'Speed · 1.3 s per card' });
+    expect(
+      within(group)
+        .getAllByRole<HTMLInputElement>('radio')
+        .some((radio) => radio.checked),
+    ).toBe(false);
+    expect(within(group).getByRole('slider').getAttribute('aria-valuetext')).toBe('1.3 s per card');
+  });
+
   test('changes the theme', () => {
     const props = renderSettings();
     fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));

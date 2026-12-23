@@ -4,6 +4,7 @@ import { useState } from 'preact/hooks';
 import type { Card } from '../../domain/cards.ts';
 import {
   CARD_DISPLAY_MS,
+  CARD_MS_RANGE,
   DECK_OPTIONS,
   FIRST_QUESTION_OPTIONS,
   FREQUENCY_OPTIONS,
@@ -20,6 +21,7 @@ import { Icon } from '../components/icon.tsx';
 import { ManualInstallSteps } from '../components/install-steps.tsx';
 import { PlayingCard } from '../components/playing-card.tsx';
 import { SegmentedControl } from '../components/segmented-control.tsx';
+import { Slider } from '../components/slider.tsx';
 import { ToggleRow } from '../components/toggle-row.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
 import {
@@ -66,6 +68,19 @@ const SPEED_SEGMENTS = SPEED_OPTIONS.map((speed) => ({
   label: speedSeconds(CARD_DISPLAY_MS[speed]),
   accessibleName: `${speedName(speed)}, ${speedHint(CARD_DISPLAY_MS[speed])}`,
 }));
+/**
+ * The speed slider runs like the buttons, slow on the left and fast on the
+ * right, so its value is the card time turned around.
+ */
+function speedSliderValue(cardMs: number): number {
+  return CARD_MS_RANGE.min + CARD_MS_RANGE.max - cardMs;
+}
+
+/** "Normal" for a speed button's time, or the exact time when the slider set it. */
+function speedHintFor(cardMs: number): string {
+  return speedFor(cardMs) === null ? speedHint(cardMs) : speedLabel(cardMs);
+}
+
 const FIRST_QUESTION_SEGMENTS = FIRST_QUESTION_OPTIONS.map((cards) => ({
   value: cards,
   label: String(cards),
@@ -84,7 +99,7 @@ const HELP = {
   decks:
     'How many 52-card decks are shuffled together. A card can be played once per deck, so the answers go from 0 up to the number of decks.',
   speed:
-    'How long each card stays on screen before the next one replaces it. The shorter, the harder.',
+    'How long each card stays on screen before the next one replaces it. The shorter, the harder. Pick a speed, or slide to any time from 5 seconds down to 0.3.',
   firstQuestion:
     'How many cards are dealt before the first question. Much earlier, almost every answer would be 0.',
   frequency:
@@ -192,7 +207,7 @@ export function SettingsScreen({
               />
               <SegmentedControl
                 legend="Speed"
-                hint={speedLabel(round.cardMs)}
+                hint={speedHintFor(round.cardMs)}
                 help={HELP.speed}
                 name="speed"
                 options={SPEED_SEGMENTS}
@@ -200,7 +215,20 @@ export function SettingsScreen({
                 onChange={(speed) => {
                   updateRound({ cardMs: CARD_DISPLAY_MS[speed] });
                 }}
-              />
+              >
+                <Slider
+                  label="Seconds per card"
+                  min={CARD_MS_RANGE.min}
+                  max={CARD_MS_RANGE.max}
+                  step={CARD_MS_RANGE.step}
+                  value={speedSliderValue(round.cardMs)}
+                  valueText={(value) => speedHint(speedSliderValue(value))}
+                  ends={[speedSeconds(CARD_MS_RANGE.max), speedSeconds(CARD_MS_RANGE.min)]}
+                  onChange={(value) => {
+                    updateRound({ cardMs: speedSliderValue(value) });
+                  }}
+                />
+              </SegmentedControl>
               <SegmentedControl
                 legend="First question after"
                 hint={`${round.firstQuestion} cards`}

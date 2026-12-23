@@ -7,6 +7,11 @@ on:
 
 permissions: {}
 
+# A run started by hand replaces one still going, instead of both running at once.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
 jobs:
   stryker:
     name: Stryker

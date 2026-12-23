@@ -1,5 +1,13 @@
 # Eye on Cards
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.webp">
+  <img alt="Eye on Cards — train your card memory" src="./assets/banner-dark.webp" width="1200">
+</picture>
+
+<br /><br />
+
 <!-- Build and security -->
 
 [![CI](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/ci.yml/badge.svg)](https://github.com/amiwrpremium/eye-on-cards/actions/workflows/ci.yml)

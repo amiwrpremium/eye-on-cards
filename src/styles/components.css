@@ -130,6 +130,7 @@
   flex: 1;
   min-width: 0;
   cursor: pointer;
+  container-type: inline-size;
 }
 
 .segmented__option + .segmented__option {
@@ -152,7 +153,15 @@
   gap: 6px;
   font-size: 0.875rem;
   font-weight: 500;
+  white-space: nowrap;
   transition: background-color 150ms ease;
+}
+
+/* Five segments on a small phone: the fill alone marks the choice, so drop the check. */
+@container (width < 56px) {
+  .segmented__label svg {
+    display: none;
+  }
 }
 
 .segmented__input:checked + .segmented__label {

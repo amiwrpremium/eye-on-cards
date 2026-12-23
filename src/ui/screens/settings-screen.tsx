@@ -10,6 +10,7 @@ import {
   FIRST_QUESTION_RANGE,
   FREQUENCY_OPTIONS,
   QUESTION_GAPS,
+  QUESTION_GAP_RANGE,
   QUESTION_MIX_OPTIONS,
   SPEED_OPTIONS,
   frequencyFor,
@@ -21,6 +22,7 @@ import { Dialog } from '../components/dialog.tsx';
 import { Icon } from '../components/icon.tsx';
 import { ManualInstallSteps } from '../components/install-steps.tsx';
 import { PlayingCard } from '../components/playing-card.tsx';
+import { RangeSlider } from '../components/range-slider.tsx';
 import { SegmentedControl } from '../components/segmented-control.tsx';
 import { Slider } from '../components/slider.tsx';
 import { ToggleRow } from '../components/toggle-row.tsx';
@@ -104,7 +106,7 @@ const HELP = {
   firstQuestion:
     'How many cards are dealt before the first question. Much earlier, almost every answer would be 0. Pick one, or slide to any number from 3 to 30.',
   frequency:
-    "How many cards are dealt between one question and the next. Each gap is picked at random in this range, so you can't tell when the next question is coming.",
+    "How many cards are dealt between one question and the next. Each gap is picked at random in this range, so you can't tell when the next question is coming. Pick one, or drag the two ends anywhere from 1 to 10 cards. With both ends together, every gap is the same.",
   questionMix:
     "Counts asks how many times a card has been played. Mixed also shows four cards and asks which was played the most, or which hasn't been played yet.",
   theme: 'Light or dark. System follows your device, and changes when it does.',
@@ -268,7 +270,21 @@ export function SettingsScreen({
                   const { min, max } = QUESTION_GAPS[frequency];
                   updateRound({ minGap: min, maxGap: max });
                 }}
-              />
+              >
+                <RangeSlider
+                  labels={['Fewest cards between questions', 'Most cards between questions']}
+                  min={QUESTION_GAP_RANGE.min}
+                  max={QUESTION_GAP_RANGE.max}
+                  step={QUESTION_GAP_RANGE.step}
+                  low={round.minGap}
+                  high={round.maxGap}
+                  valueText={(value) => (value === 1 ? '1 card' : `${value} cards`)}
+                  ends={[String(QUESTION_GAP_RANGE.min), String(QUESTION_GAP_RANGE.max)]}
+                  onChange={(minGap, maxGap) => {
+                    updateRound({ minGap, maxGap });
+                  }}
+                />
+              </SegmentedControl>
               <SegmentedControl
                 legend="Question types"
                 hint={questionMixHint(round.questionMix)}

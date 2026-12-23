@@ -131,6 +131,46 @@ describe('SettingsScreen', () => {
     ).toBe(false);
   });
 
+  test('sets any range of cards between questions with two handles', () => {
+    const props = renderSettings();
+    const group = screen.getByRole('group', { name: /^Questions ·/ });
+    const fewest = within(group).getByRole<HTMLInputElement>('slider', {
+      name: 'Fewest cards between questions',
+    });
+    const most = within(group).getByRole<HTMLInputElement>('slider', {
+      name: 'Most cards between questions',
+    });
+    expect([fewest.value, most.value]).toEqual(['3', '5']);
+    expect(fewest.getAttribute('aria-valuetext')).toBe('3 cards');
+    fireEvent.input(most, { target: { value: '10' } });
+    expect(props.onChange).toHaveBeenLastCalledWith({
+      ...DEFAULT_SETTINGS,
+      round: { ...DEFAULT_SETTINGS.round, minGap: 3, maxGap: 10 },
+    });
+    fireEvent.input(fewest, { target: { value: '1' } });
+    expect(props.onChange).toHaveBeenLastCalledWith({
+      ...DEFAULT_SETTINGS,
+      round: { ...DEFAULT_SETTINGS.round, minGap: 1, maxGap: 5 },
+    });
+  });
+
+  test('says a single card for a gap of 1', () => {
+    renderSettings({
+      settings: { ...DEFAULT_SETTINGS, round: { ...DEFAULT_SETTINGS.round, minGap: 1, maxGap: 1 } },
+    });
+    const group = screen.getByRole('group', { name: 'Questions · after every card' });
+    expect(
+      within(group)
+        .getAllByRole('slider')
+        .map((slider) => slider.getAttribute('aria-valuetext')),
+    ).toEqual(['1 card', '1 card']);
+    expect(
+      within(group)
+        .getAllByRole<HTMLInputElement>('radio')
+        .some((radio) => radio.checked),
+    ).toBe(false);
+  });
+
   test('changes the theme', () => {
     const props = renderSettings();
     fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { RIFFLE_CLICKS } from '../src/infrastructure/web-audio-sound.ts';
 import { TIMING, openHome, startRound } from './support/game.ts';
 
 /**
@@ -73,14 +74,18 @@ async function soundLog(page: Page): Promise<string[]> {
 }
 
 test.describe('Sound', () => {
-  test('plays a sound for every dealt card and for the answer', async ({ page }) => {
+  test('riffles for the shuffle, then plays a sound for every card and answer', async ({
+    page,
+  }) => {
     await recordSounds(page);
     await openHome(page, { clock: true });
     await startRound(page);
-    expect(await soundLog(page)).toEqual(['noise']);
+    // The riffle's clicks and closing sweep, then the first card.
+    const riffleAndDeal = RIFFLE_CLICKS + 2;
+    expect(await soundLog(page)).toEqual(Array.from({ length: riffleAndDeal }, () => 'noise'));
 
     await page.clock.runFor(TIMING.display + TIMING.gap);
-    expect(await soundLog(page)).toEqual(['noise', 'noise']);
+    expect(await soundLog(page)).toHaveLength(riffleAndDeal + 1);
 
     await page.clock.runFor(TIMING.firstQuestion);
     await page

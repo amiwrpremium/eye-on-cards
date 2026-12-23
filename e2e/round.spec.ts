@@ -68,6 +68,8 @@ test.describe('A round', () => {
     await startRound(page);
     await playRound(page);
     await page.getByRole('button', { name: 'Play again' }).click();
+    await expect(page.getByRole('banner')).toContainText('Shuffling');
+    await page.clock.runFor(TIMING.shuffle);
     await expect(page.getByRole('banner')).toContainText('Card 1 of 52');
   });
 });

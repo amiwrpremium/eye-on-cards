@@ -5,10 +5,12 @@ import {
   CARD_DISPLAY_MS,
   CARD_GAP_MS,
   DEFAULT_ROUND_CONFIG,
+  SHUFFLE_MS,
 } from '../../src/domain/rules.ts';
 
 /** Timings of a Normal-speed round, taken from the game rules. */
 export const TIMING = {
+  shuffle: SHUFFLE_MS,
   display: CARD_DISPLAY_MS.normal,
   gap: CARD_GAP_MS,
   answer: ANSWER_TIME_MS,
@@ -57,13 +59,15 @@ export async function chooseRound(page: Page, decks: 1 | 2 | 3 | 4, speed: Speed
   await expect(page.getByRole('button', { name: 'Start round' })).toBeVisible();
 }
 
+/** Starts a round and waits through the shuffle, until the first card is on screen. */
 export async function startRound(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Start round' }).click();
   await expect(page.getByRole('button', { name: 'End round' })).toBeVisible();
   if (pagesWithClock.has(page)) {
-    // Let the screen's effects (key handlers, the leave guard) attach.
-    await page.clock.runFor(SETTLE_MS);
+    // Let the screen's effects attach, then finish the shuffle.
+    await page.clock.runFor(SETTLE_MS + SHUFFLE_MS);
   }
+  await expect(page.getByRole('banner')).toContainText('Card 1 of');
 }
 
 function playedLabel(count: number): string {

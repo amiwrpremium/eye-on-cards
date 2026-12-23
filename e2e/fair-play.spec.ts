@@ -14,7 +14,7 @@ test.describe('Fair play', () => {
 
     await dialog.getByRole('button', { name: 'New round' }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole('banner')).toContainText('Card 1 of 52');
+    await expect(page.getByRole('banner')).toContainText('Shuffling');
   });
 
   test('stops the round when the tab is hidden', async ({ page }) => {

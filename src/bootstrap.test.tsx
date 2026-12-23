@@ -37,7 +37,7 @@ describe('bootstrap', () => {
     await act(() => {
       fireEvent.click(screen.getByRole('button', { name: 'Start round' }));
     });
-    expect(screen.getByRole('banner').textContent).toContain('Card 1 of 52');
+    expect(screen.getByRole('banner').textContent).toContain('Shuffling');
   });
 
   test('knows when it runs as an installed app', async () => {

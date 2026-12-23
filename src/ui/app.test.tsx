@@ -179,7 +179,7 @@ describe('App', () => {
     const unlocked = services.sound.unlocked;
     fireEvent.click(screen.getByRole('button', { name: 'Play again' }));
     expect(location.hash).toBe('#/play');
-    expect(screen.getByRole('banner').textContent).toContain('Card 1 of 52');
+    expect(screen.getByRole('banner').textContent).toContain('Shuffling');
     expect(services.sound.unlocked).toBe(unlocked + 1);
   });
 
@@ -246,7 +246,7 @@ describe('App', () => {
       dispatchEvent(new Event('blur'));
     });
     fireEvent.click(screen.getByRole('button', { name: 'New round' }));
-    expect(screen.getByRole('banner').textContent).toContain('Card 1 of 52');
+    expect(screen.getByRole('banner').textContent).toContain('Shuffling');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 

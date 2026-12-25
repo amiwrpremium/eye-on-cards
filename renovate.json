@@ -31,6 +31,11 @@
   ],
   "packageRules": [
     {
+      "description": "The SLSA generator has to be called by tag for its provenance to verify, so never pin it to a commit.",
+      "matchPackageNames": ["slsa-framework/slsa-github-generator"],
+      "pinDigests": false
+    },
+    {
       "description": "Merge minor, patch, pin and digest updates by themselves once checks pass.",
       "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
       "automerge": true

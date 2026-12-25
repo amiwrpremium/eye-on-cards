@@ -2,8 +2,16 @@ name: Mutation testing
 
 on:
   schedule:
+    # Weekly: only the mutants in code that changed since the last run.
     - cron: '7 5 * * 0'
+    # Monthly: every mutant, so no old result outlives a change it depended on.
+    - cron: '17 5 1 * *'
   workflow_dispatch:
+    inputs:
+      full:
+        description: Test every mutant, not only those in code that changed.
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -28,8 +36,36 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+      # The last run's results are reused only while the tests and the Stryker
+      # settings are exactly the same: Stryker can't tell which test covers
+      # which line, so any change to them starts afresh. The game rules have no
+      # dependencies; the monthly full run covers what an update could change.
+      - name: Name the results after the tests and settings
+        id: results
+        env:
+          HASH: ${{ hashFiles('src/**/*.test.ts', 'src/**/*.test.tsx', 'test/**', 'stryker.config.json') }}
+        run: echo "key=stryker-${HASH}" >> "$GITHUB_OUTPUT"
+      - name: Restore the last run's results
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: reports/stryker-incremental.json
+          key: ${{ steps.results.outputs.key }}-${{ github.run_id }}
+          restore-keys: ${{ steps.results.outputs.key }}-
       - name: Mutate the game rules and round logic
-        run: bun run test:mutation
+        env:
+          FULL: ${{ inputs.full || github.event.schedule == '17 5 1 * *' }}
+        run: |
+          if [ "$FULL" = true ]; then
+            bun run test:mutation --force
+          else
+            bun run test:mutation
+          fi
+      - name: Keep this run's results for the next one
+        if: always() && hashFiles('reports/stryker-incremental.json') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: reports/stryker-incremental.json
+          key: ${{ steps.results.outputs.key }}-${{ github.run_id }}
       - name: Upload the report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

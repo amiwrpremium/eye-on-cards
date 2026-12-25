@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import type { AnswerRecord } from './round.ts';
 import type { RoundConfig } from './rules.ts';
-import { percentOf, summarize } from './summary.ts';
+import { leastCommonMultiple, percentOf, summarize } from './summary.ts';
 
 // Four decks: a count offers 0 to 4, so a blind tap is right 1 time in 5.
 const config: RoundConfig = {
@@ -37,6 +37,18 @@ function whichEntry(answer: number, given: number | null): AnswerRecord {
     answerMs: given === null ? null : 1000,
   };
 }
+
+describe('leastCommonMultiple', () => {
+  test.each([
+    [[4, 6], 12],
+    [[2, 3, 4, 5], 60],
+    [[2, 3, 4, 5, 6, 7, 8, 9, 4], 2520],
+    [[7], 7],
+    [[], 1],
+  ])('of %p is %p', (numbers, multiple) => {
+    expect(leastCommonMultiple(numbers)).toBe(multiple);
+  });
+});
 
 describe('percentOf', () => {
   test.each([

@@ -38,15 +38,20 @@ function greatestCommonDivisor(a: number, b: number): number {
   return b === 0 ? a : greatestCommonDivisor(b, a % b);
 }
 
+/** The least number that each of `numbers` divides: 12 for 4 and 6. */
+export function leastCommonMultiple(numbers: readonly number[]): number {
+  return numbers.reduce((multiple, n) => (multiple * n) / greatestCommonDivisor(multiple, n), 1);
+}
+
 /**
  * A blind tap is right 1 time in 2 to 9, with 1 to 8 decks, or 1 in 4 on a
  * which-card question. Counting in units of 1/2520 of an answer, 2520 being the
  * least number all of these divide, keeps every sum exact.
  */
-const CHANCE_UNITS = [
+const CHANCE_UNITS = leastCommonMultiple([
   ...DECK_COUNTS.map((decks) => choiceCount('count', decks)),
   WHICH_CARD_CHOICES,
-].reduce((units, choices) => (units * choices) / greatestCommonDivisor(units, choices), 1);
+]);
 
 export function summarize(state: Pick<RoundState, 'config' | 'answers'>): RoundSummary {
   const { answers } = state;

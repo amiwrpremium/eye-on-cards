@@ -244,7 +244,7 @@ jobs:
         with:
           advanced-security: false
           # renovate: datasource=github-releases depName=zizmorcore/zizmor extractVersion=^v(?<version>.+)$
-          version: 1.26.1
+          version: 1.33.1
 
   ci-passed:
     name: CI passed

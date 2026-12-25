@@ -106,6 +106,9 @@ jobs:
       - name: Upload coverage to Codacy
         # Needs the CODACY_PROJECT_TOKEN secret; skipped until it is added, and for forks.
         if: always() && env.CODACY_PROJECT_TOKEN != ''
+        # Like Codecov above: an outage at Codacy shouldn't fail the tests. The action
+        # downloads its reporter script on every run, so that download can fail.
+        continue-on-error: true
         uses: codacy/codacy-coverage-reporter-action@89d6c85cfafaec52c72b6c5e8b2878d33104c699 # v1.3.0
         with:
           project-token: ${{ env.CODACY_PROJECT_TOKEN }}

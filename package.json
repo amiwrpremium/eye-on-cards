@@ -101,7 +101,7 @@
     "typescript-eslint": "8.77.0"
   },
   "overrides": {
-    "katex": "0.18.11",
+    "katex": "0.19.1",
     "minimatch": "11.0.22",
     "qs": "6.17.2"
   },

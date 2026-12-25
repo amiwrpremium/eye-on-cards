@@ -10,8 +10,27 @@ cd "$(dirname "$0")/.."
 CHECK_JSONSCHEMA_VERSION=0.40.0
 CHECK=(uvx --quiet --with pyjson5 "check-jsonschema@${CHECK_JSONSCHEMA_VERSION}")
 
-builtin() { "${CHECK[@]}" --builtin-schema "$@"; }
-remote() { "${CHECK[@]}" --schemafile "$@"; }
+# Schemas come from other sites, which sometimes fail for a moment (a 503). A
+# failed download is tried up to three times; a file that breaks its schema
+# fails straight away.
+check() {
+  local attempt output
+  for attempt in 1 2 3; do
+    if output=$("${CHECK[@]}" "$@" 2>&1); then
+      printf '%s\n' "${output}"
+      return 0
+    fi
+    if [[ "${attempt}" -eq 3 ]] || ! grep -q 'FailedDownloadError' <<<"${output}"; then
+      printf '%s\n' "${output}" >&2
+      return 1
+    fi
+    echo "Downloading a schema failed; trying again in 10 seconds (${attempt} of 3)" >&2
+    sleep 10
+  done
+}
+
+builtin() { check --builtin-schema "$@"; }
+remote() { check --schemafile "$@"; }
 
 builtin vendor.github-workflows .github/workflows/*.yml
 builtin vendor.github-actions .github/actions/*/action.yml
@@ -30,6 +49,6 @@ remote https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.s
 remote https://unpkg.com/knip@6/schema.json knip.json
 remote https://html-validate.org/schemas/config.json .htmlvalidate.json
 remote ./node_modules/@stryker-mutator/core/schema/stryker-schema.json stryker.config.json
-"${CHECK[@]}" --default-filetype json5 --schemafile \
+check --default-filetype json5 --schemafile \
   https://raw.githubusercontent.com/DavidAnson/markdownlint-cli2/main/schema/markdownlint-cli2-config-schema.json \
   .markdownlint-cli2.jsonc

@@ -21,6 +21,12 @@ async function box(
   return found;
 }
 
+/**
+ * A whole round is a few hundred clock steps. WebKit on a slow runner has
+ * taken 90 seconds for one, so give it twice that.
+ */
+const WHOLE_ROUND_MS = 180_000;
+
 test.describe('A round', () => {
   test('deals cards one at a time', async ({ page }) => {
     await openHome(page, { clock: true });
@@ -83,8 +89,7 @@ test.describe('A round', () => {
   });
 
   test('scores a perfect round and saves the best score', async ({ page }) => {
-    // A whole round is a few hundred clock steps; slower engines need the extra time.
-    test.slow();
+    test.setTimeout(WHOLE_ROUND_MS);
     await openHome(page, { clock: true });
     await chooseRound(page, 1, 'Fast');
     await startRound(page);
@@ -113,8 +118,7 @@ test.describe('A round', () => {
   });
 
   test('lists mistakes with what was said', async ({ page }) => {
-    // A whole round is a few hundred clock steps; slower engines need the extra time.
-    test.slow();
+    test.setTimeout(WHOLE_ROUND_MS);
     await openHome(page, { clock: true });
     await chooseRound(page, 2, 'Fast');
     await startRound(page);
@@ -131,8 +135,7 @@ test.describe('A round', () => {
   test('mixes in which-card questions and scores skill against their 1 in 4 chance', async ({
     page,
   }) => {
-    // A whole round is a few hundred clock steps; slower engines need the extra time.
-    test.slow();
+    test.setTimeout(WHOLE_ROUND_MS);
     await openHome(page, { clock: true });
     await chooseRound(page, 2, 'Fast', 'Mixed');
     await startRound(page);
@@ -172,8 +175,7 @@ test.describe('A round', () => {
   });
 
   test('plays again from the results', async ({ page }) => {
-    // A whole round is a few hundred clock steps; slower engines need the extra time.
-    test.slow();
+    test.setTimeout(WHOLE_ROUND_MS);
     await openHome(page, { clock: true });
     await chooseRound(page, 1, 'Fast');
     await startRound(page);

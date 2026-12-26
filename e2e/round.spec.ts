@@ -82,6 +82,16 @@ test.describe('A round', () => {
     await expect(page.getByRole('status')).toContainText('Time ran out.');
   });
 
+  test('deals only the shoe depth set in Settings', async ({ page }) => {
+    await openHome(page, { clock: true });
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('radio', { name: '50%' }).check();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await startRound(page);
+    await expect(page.getByRole('banner')).toContainText('Card 1 of 26');
+    await expect(page.getByText('1 deck, 50% dealt · Normal')).toBeVisible();
+  });
+
   test('offers 0 to 8 on two rows with eight decks', async ({ page }) => {
     await openHome(page, { clock: true });
     await page.getByRole('button', { name: 'Settings' }).click();

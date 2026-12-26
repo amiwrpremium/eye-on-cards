@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { BACKUP_VERSION, createBackup, parseBackup } from './backup.ts';
+import { BACKUP_VERSION, backupFileName, createBackup, parseBackup } from './backup.ts';
 import { DEFAULT_SETTINGS, type Settings } from './settings.ts';
 
 const SETTINGS: Settings = {
@@ -35,6 +35,15 @@ describe('createBackup', () => {
       kind: 'backup',
       backup: { settings: SETTINGS, bestScores: SCORES, exportedAt: MADE_AT },
     });
+  });
+});
+
+describe('backupFileName', () => {
+  test('names the file after the day it was made, with two-digit months and days', () => {
+    expect(backupFileName(new Date(2026, 0, 5, 23, 59))).toBe(
+      'eye-on-cards-backup-2026-01-05.json',
+    );
+    expect(backupFileName(new Date(2026, 11, 26))).toBe('eye-on-cards-backup-2026-12-26.json');
   });
 });
 

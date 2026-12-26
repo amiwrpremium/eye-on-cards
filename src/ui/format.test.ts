@@ -146,6 +146,10 @@ describe('format', () => {
     const custom = { ...fast, cardMs: 1300 };
     expect(configLabel(custom)).toBe('2 decks · 1.3 s per card');
     expect(roundRulesLabel(custom)).toBe('2 decks · 1.3 s per card');
+    expect(configLabel({ ...fast, depth: 75 })).toBe('2 decks, 75% dealt · Fast');
+    expect(roundRulesLabel({ ...fast, depth: 75 })).toBe(
+      '2 decks, 75% dealt · Fast · 0.8 s per card',
+    );
   });
 
   test.each([

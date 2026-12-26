@@ -1,7 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
 import {
-  ANSWER_TIME_MS,
   CARD_DISPLAY_MS,
   CARD_GAP_MS,
   DEFAULT_ROUND_CONFIG,
@@ -13,7 +12,7 @@ export const TIMING = {
   shuffle: SHUFFLE_MS,
   display: CARD_DISPLAY_MS.normal,
   gap: CARD_GAP_MS,
-  answer: ANSWER_TIME_MS,
+  answer: DEFAULT_ROUND_CONFIG.answerMs,
   /** From the first card until the first question opens. */
   firstQuestion:
     DEFAULT_ROUND_CONFIG.firstQuestion * CARD_DISPLAY_MS.normal +

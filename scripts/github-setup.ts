@@ -137,7 +137,9 @@ async function main(): Promise<void> {
   const repository = await repositoryName();
   console.log(`${isDryRun ? 'Would set up' : 'Setting up'} ${repository}`);
 
-  step('Repository: squash merges only, auto-merge, tidy branches, description and homepage');
+  // Feature pull requests are rebased, so their small commits reach master one
+  // by one; bots' pull requests are squashed into a single commit.
+  step('Repository: rebase or squash merges, auto-merge, tidy branches, description and homepage');
   await api('PATCH', `repos/${repository}`, {
     description: packageJson.description,
     homepage: packageJson.homepage,
@@ -146,7 +148,7 @@ async function main(): Promise<void> {
     has_projects: false,
     allow_squash_merge: true,
     allow_merge_commit: false,
-    allow_rebase_merge: false,
+    allow_rebase_merge: true,
     allow_auto_merge: true,
     allow_update_branch: true,
     delete_branch_on_merge: true,
@@ -200,7 +202,7 @@ async function main(): Promise<void> {
           require_code_owner_review: false,
           require_last_push_approval: false,
           required_review_thread_resolution: true,
-          allowed_merge_methods: ['squash'],
+          allowed_merge_methods: ['rebase', 'squash'],
         },
       },
       {

@@ -9,11 +9,13 @@ import {
 } from '../domain/rules.ts';
 import {
   answerTimeHint,
+  bestScoreCount,
   configLabel,
   deckHint,
   deckLabel,
   depthHint,
   depthLabel,
+  formatDate,
   formatDuration,
   formatSeconds,
   frequencyLabel,
@@ -159,6 +161,18 @@ describe('format', () => {
     [0, '0 s'],
   ])('%p ms is %s', (ms, label) => {
     expect(formatSeconds(ms)).toBe(label);
+  });
+
+  test('dates', () => {
+    expect(formatDate(new Date(2026, 11, 26, 23, 59))).toBe('Dec 26, 2026');
+  });
+
+  test('best score counts', () => {
+    expect([0, 1, 12].map((count) => bestScoreCount(count))).toEqual([
+      'no best scores',
+      '1 best score',
+      '12 best scores',
+    ]);
   });
 
   test('durations in words', () => {

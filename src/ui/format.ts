@@ -135,6 +135,19 @@ export function formatDuration(ms: number): string {
   return seconds === 1 ? '1 second' : `${seconds} seconds`;
 }
 
+/** "Dec 26, 2026" */
+export function formatDate(date: Date): string {
+  return new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(date);
+}
+
+/** "no best scores", "1 best score", "12 best scores" */
+export function bestScoreCount(count: number): string {
+  if (count === 0) {
+    return 'no best scores';
+  }
+  return count === 1 ? '1 best score' : `${count} best scores`;
+}
+
 /** "0 times", "1 time", "2 times" */
 export function timesLabel(count: number): string {
   return count === 1 ? '1 time' : `${count} times`;

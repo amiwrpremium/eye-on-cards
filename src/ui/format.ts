@@ -105,9 +105,9 @@ export function formatSeconds(ms: number): string {
   return `${seconds} s`;
 }
 
-/** "5 seconds", "1 second": for sentences, where "5 s" would read oddly. */
+/** "5 seconds", "2.5 seconds", "1 second": for sentences, where "5 s" would read oddly. */
 export function formatDuration(ms: number): string {
-  const seconds = Math.round(ms / 1000);
+  const seconds = Math.round(ms / 100) / 10;
   return seconds === 1 ? '1 second' : `${seconds} seconds`;
 }
 

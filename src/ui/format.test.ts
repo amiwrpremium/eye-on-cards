@@ -139,10 +139,12 @@ describe('format', () => {
   });
 
   test('durations in words', () => {
-    expect([formatDuration(5000), formatDuration(1000), formatDuration(2500)]).toEqual([
+    expect([5000, 1000, 2500, 3449, 15_000].map((ms) => formatDuration(ms))).toEqual([
       '5 seconds',
       '1 second',
-      '3 seconds',
+      '2.5 seconds',
+      '3.4 seconds',
+      '15 seconds',
     ]);
   });
 

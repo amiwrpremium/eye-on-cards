@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { bestFor, parseBestScores, recordScore, scoreKey } from './best-scores.ts';
+import { bestFor, mergeBestScores, parseBestScores, recordScore, scoreKey } from './best-scores.ts';
 import { DEFAULT_ROUND_CONFIG, type RoundConfig } from './rules.ts';
 
 const STANDARD: RoundConfig = DEFAULT_ROUND_CONFIG;
@@ -71,6 +71,35 @@ describe('recordScore', () => {
     expect(bestFor(update.scores, { ...STANDARD, questionMix: 'mixed' })).toBeNull();
     expect(bestFor(update.scores, { ...STANDARD, answerMs: 5500 })).toBeNull();
     expect(bestFor(update.scores, { ...STANDARD, depth: 95 })).toBeNull();
+  });
+});
+
+describe('mergeBestScores', () => {
+  test('keeps every combination from both, and the higher score where they share one', () => {
+    expect(
+      mergeBestScores(
+        { '1-1500-8-3-5-counts-5000-100': 90, '4-800-16-2-3-mixed-3000-75': 40 },
+        {
+          '1-1500-8-3-5-counts-5000-100': 70,
+          '4-800-16-2-3-mixed-3000-75': 55,
+          '2-1300-21-1-10-counts-7500-55': 0,
+        },
+      ),
+    ).toEqual({
+      '1-1500-8-3-5-counts-5000-100': 90,
+      '4-800-16-2-3-mixed-3000-75': 55,
+      '2-1300-21-1-10-counts-7500-55': 0,
+    });
+  });
+
+  test('changes neither input', () => {
+    const current = { '1-1500-8-3-5-counts-5000-100': 90 } as const;
+    const incoming = { '1-1500-8-3-5-counts-5000-100': 95 } as const;
+    mergeBestScores(current, incoming);
+    expect([current, incoming]).toEqual([
+      { '1-1500-8-3-5-counts-5000-100': 90 },
+      { '1-1500-8-3-5-counts-5000-100': 95 },
+    ]);
   });
 });
 

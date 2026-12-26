@@ -12,7 +12,7 @@ import {
   type AnswerRecord,
   type RoundState,
 } from '../../domain/round.ts';
-import { ANSWER_TIME_MS, SHUFFLE_MS, type RoundConfig } from '../../domain/rules.ts';
+import { SHUFFLE_MS, type RoundConfig } from '../../domain/rules.ts';
 import { cancelAnimation, dealIn, popIn, riffle, shake } from '../animation.ts';
 import { Dialog } from '../components/dialog.tsx';
 import { Icon } from '../components/icon.tsx';
@@ -61,9 +61,9 @@ function feedbackText(record: AnswerRecord): FeedbackText {
   };
 }
 
-/** What a screen reader hears when a question opens. */
-function questionAnnouncement(question: Question): string {
-  const time = `${formatDuration(ANSWER_TIME_MS)}.`;
+/** What a screen reader hears when a question opens, with the round's time to answer. */
+function questionAnnouncement(question: Question, answerMs: number): string {
+  const time = `${formatDuration(answerMs)}.`;
   if (question.kind === 'count') {
     return `How many times has the ${cardName(question.card)} been played? ${time}`;
   }
@@ -78,7 +78,7 @@ function announcement(state: RoundState): string {
       return card === null ? '' : cardName(card);
     }
     case 'asking': {
-      return questionAnnouncement(state.question);
+      return questionAnnouncement(state.question, state.config.answerMs);
     }
     case 'feedback': {
       const { title, detail } = feedbackText(state.record);
@@ -476,7 +476,7 @@ export function PlayScreen({
 
               {state.phase === 'asking' ? (
                 <p class="play__note">
-                  No answer in {formatDuration(ANSWER_TIME_MS)} counts as wrong.
+                  No answer in {formatDuration(state.config.answerMs)} counts as wrong.
                   <KeyHint question={state.question} decks={state.config.decks} />
                 </p>
               ) : (

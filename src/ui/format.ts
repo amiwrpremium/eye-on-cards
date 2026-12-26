@@ -107,10 +107,14 @@ export function questionsSummary(config: RoundConfig): string {
   return `${questions} · ${answerTimeHint(config.answerMs)}`;
 }
 
-/** "2 decks · Fast", or "2 decks · 1.3 s per card" for a card time set with the slider. */
-export function configLabel({ decks, cardMs }: RoundConfig): string {
+/**
+ * "2 decks · Fast", "2 decks · 1.3 s per card" for a card time set with the
+ * slider, and "2 decks, 75% dealt · Fast" when only part of the shoe is dealt.
+ */
+export function configLabel({ decks, depth, cardMs }: RoundConfig): string {
   const speed = speedFor(cardMs) === null ? speedHint(cardMs) : speedLabel(cardMs);
-  return `${deckLabel(decks)} · ${speed}`;
+  const shoe = depth === 100 ? deckLabel(decks) : `${deckLabel(decks)}, ${depthLabel(depth)} dealt`;
+  return `${shoe} · ${speed}`;
 }
 
 /** "2 decks · Fast · 0.8 s per card", or "2 decks · 1.3 s per card" for a custom card time. */

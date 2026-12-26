@@ -48,6 +48,7 @@ function finishedRound(answers: readonly AnswerRecord[]): RoundState {
     // Four decks: a count offers 0 to 4, so a blind tap is right 1 time in 5.
     config: {
       decks: 4,
+      depth: 100,
       cardMs: 800,
       answerMs: 5000,
       firstQuestion: 8,

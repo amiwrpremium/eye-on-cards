@@ -24,6 +24,7 @@ import { DECK_COUNTS, type RoundConfig } from './rules.ts';
 
 const ONE_DECK: RoundConfig = {
   decks: 1,
+  depth: 100,
   cardMs: 1500,
   answerMs: 5000,
   firstQuestion: 8,
@@ -91,6 +92,7 @@ describe('startRound', () => {
     const state = startRound(
       {
         decks: 2,
+        depth: 100,
         cardMs: 800,
         answerMs: 5000,
         firstQuestion: 8,

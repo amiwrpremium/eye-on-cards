@@ -7,6 +7,7 @@ function renderHome(overrides: Partial<HomeScreenProps> = {}): HomeScreenProps {
   const props: HomeScreenProps = {
     round: {
       decks: 1,
+      depth: 100,
       cardMs: 1500,
       answerMs: 5000,
       firstQuestion: 8,
@@ -49,6 +50,7 @@ describe('HomeScreen', () => {
     renderHome({
       round: {
         decks: 4,
+        depth: 100,
         cardMs: 800,
         answerMs: 5000,
         firstQuestion: 16,

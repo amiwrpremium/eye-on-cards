@@ -40,6 +40,7 @@ describe('parseSettings', () => {
       vibrate: true,
       round: {
         decks: 1,
+        depth: 100,
         cardMs: 1500,
         answerMs: 5000,
         firstQuestion: 8,
@@ -58,6 +59,7 @@ describe('parseSettings', () => {
       vibrate: false,
       round: {
         decks: 3,
+        depth: 100,
         cardMs: 1300,
         answerMs: 5000,
         firstQuestion: 21,
@@ -78,6 +80,7 @@ describe('parseSettings', () => {
         vibrate: null,
         round: {
           decks: 9,
+          depth: 100,
           cardMs: 1350,
           answerMs: 5000,
           firstQuestion: 2,
@@ -121,6 +124,7 @@ describe('parseSettings', () => {
       parseSettings({
         round: {
           decks: 4,
+          depth: 100,
           cardMs: 'fast',
           answerMs: 5000,
           firstQuestion: 12,
@@ -130,6 +134,7 @@ describe('parseSettings', () => {
       }).round,
     ).toEqual({
       decks: 4,
+      depth: 100,
       cardMs: 1500,
       answerMs: 5000,
       firstQuestion: 12,

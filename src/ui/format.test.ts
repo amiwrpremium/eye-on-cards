@@ -83,6 +83,7 @@ describe('format', () => {
     expect(
       questionsSummary({
         decks: 1,
+        depth: 100,
         cardMs: 1500,
         answerMs: 5000,
         firstQuestion: 12,
@@ -110,6 +111,7 @@ describe('format', () => {
     expect(
       questionsSummary({
         decks: 1,
+        depth: 100,
         cardMs: 1500,
         answerMs: 3500,
         firstQuestion: 8,
@@ -123,6 +125,7 @@ describe('format', () => {
   test('round config', () => {
     const fast: RoundConfig = {
       decks: 2,
+      depth: 100,
       cardMs: 800,
       answerMs: 5000,
       firstQuestion: 8,

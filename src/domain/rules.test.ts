@@ -9,6 +9,8 @@ import {
   DECK_OPTIONS,
   DECK_RANGE,
   DEFAULT_ROUND_CONFIG,
+  DEPTH_OPTIONS,
+  DEPTH_RANGE,
   FIRST_QUESTION_OPTIONS,
   FIRST_QUESTION_RANGE,
   FREQUENCY_OPTIONS,
@@ -28,6 +30,7 @@ describe('rules', () => {
   test('defaults to one deck at normal speed, asking counts only', () => {
     expect(DEFAULT_ROUND_CONFIG).toEqual({
       decks: 1,
+      depth: 100,
       cardMs: 1500,
       answerMs: 5000,
       firstQuestion: 8,
@@ -61,6 +64,12 @@ describe('rules', () => {
     expect(ANSWER_MS_OPTIONS.every((ms) => isInRange(ms, ANSWER_MS_RANGE))).toBe(true);
     const times: readonly number[] = ANSWER_MS_OPTIONS;
     expect(times).toContain(DEFAULT_ROUND_CONFIG.answerMs);
+  });
+
+  test('every shoe-depth button is a depth the slider can set, and the default deals it all', () => {
+    expect(DEPTH_OPTIONS.every((depth) => isInRange(depth, DEPTH_RANGE))).toBe(true);
+    expect(DEFAULT_ROUND_CONFIG.depth).toBe(DEPTH_RANGE.max);
+    expect(DEPTH_RANGE.max).toBe(100);
   });
 
   test('every first-question button is a count the slider can set', () => {

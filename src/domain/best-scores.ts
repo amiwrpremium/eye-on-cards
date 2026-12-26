@@ -1,6 +1,7 @@
 import {
   ANSWER_MS_RANGE,
   CARD_MS_RANGE,
+  DEFAULT_ROUND_CONFIG,
   FIRST_QUESTION_RANGE,
   QUESTION_GAP_RANGE,
   isDeckCount,
@@ -48,7 +49,8 @@ function configFromKey(key: string): RoundConfig | null {
   ) {
     return null;
   }
-  return { decks, cardMs, answerMs, firstQuestion, minGap, maxGap, questionMix };
+  const { depth } = DEFAULT_ROUND_CONFIG;
+  return { decks, depth, cardMs, answerMs, firstQuestion, minGap, maxGap, questionMix };
 }
 
 export function bestFor(scores: BestScores, config: RoundConfig): number | null {

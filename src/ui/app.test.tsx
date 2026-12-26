@@ -72,6 +72,7 @@ describe('App', () => {
       fourColorSuits: true,
       round: {
         decks: 2,
+        depth: 100,
         cardMs: 2500,
         answerMs: 5000,
         firstQuestion: 8,
@@ -119,6 +120,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Mixed' }));
     expect(services.preferences.loadSettings().round).toEqual({
       decks: 3,
+      depth: 100,
       cardMs: 2500,
       answerMs: 5000,
       firstQuestion: 16,

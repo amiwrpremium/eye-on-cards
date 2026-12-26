@@ -6,6 +6,7 @@ import { DEFAULT_ROUND_CONFIG, type RoundConfig } from './rules.ts';
 const STANDARD: RoundConfig = DEFAULT_ROUND_CONFIG;
 const HARD: RoundConfig = {
   decks: 4,
+  depth: 100,
   cardMs: 800,
   answerMs: 3000,
   firstQuestion: 16,
@@ -16,6 +17,7 @@ const HARD: RoundConfig = {
 /** Slider values that match none of the buttons. */
 const CUSTOM: RoundConfig = {
   decks: 2,
+  depth: 100,
   cardMs: 1300,
   answerMs: 7500,
   firstQuestion: 21,

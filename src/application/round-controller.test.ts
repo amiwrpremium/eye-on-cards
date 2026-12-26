@@ -5,7 +5,6 @@ import { mulberry32 } from '../domain/random.ts';
 import { trueAnswer } from '../../test/support/oracle.ts';
 import type { RoundState } from '../domain/round.ts';
 import {
-  ANSWER_TIME_MS,
   CARD_DISPLAY_MS,
   CARD_GAP_MS,
   FEEDBACK_MS,
@@ -156,8 +155,19 @@ describe('RoundController', () => {
     scheduler.advance(SHUFFLE_MS);
     scheduler.advance(FIRST_QUESTION_AT);
     // The click is handled before the timeout task that is due at the same moment.
-    scheduler.jump(ANSWER_TIME_MS);
+    scheduler.jump(CONFIG.answerMs);
     controller.answer(0);
+    expect(controller.snapshot.state.answers[0]?.given).toBeNull();
+  });
+
+  test("waits only the round's own answer time", () => {
+    const { controller, scheduler } = setup({ config: { ...CONFIG, answerMs: 3000 } });
+    controller.start();
+    scheduler.advance(SHUFFLE_MS);
+    scheduler.advance(FIRST_QUESTION_AT);
+    expect(controller.snapshot.timing.durationMs).toBe(3000);
+    scheduler.advance(3000);
+    expect(controller.snapshot.state.phase).toBe('feedback');
     expect(controller.snapshot.state.answers[0]?.given).toBeNull();
   });
 
@@ -167,7 +177,7 @@ describe('RoundController', () => {
     scheduler.advance(SHUFFLE_MS);
     scheduler.advance(FIRST_QUESTION_AT);
     const question = questionOf(controller);
-    expect(controller.snapshot.timing.durationMs).toBe(ANSWER_TIME_MS);
+    expect(controller.snapshot.timing.durationMs).toBe(CONFIG.answerMs);
 
     scheduler.advance(2100);
     controller.answer(trueAnswer(question, question.question));
@@ -194,7 +204,7 @@ describe('RoundController', () => {
     const { controller, scheduler, sound } = setup();
     controller.start();
     scheduler.advance(SHUFFLE_MS);
-    scheduler.advance(FIRST_QUESTION_AT + ANSWER_TIME_MS);
+    scheduler.advance(FIRST_QUESTION_AT + CONFIG.answerMs);
     const { state } = controller.snapshot;
     expect(state.phase).toBe('feedback');
     expect(state.answers[0]?.given).toBeNull();

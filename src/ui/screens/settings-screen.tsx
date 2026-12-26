@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 
+import type { Backup } from '../../domain/backup.ts';
 import type { Card } from '../../domain/cards.ts';
 import {
   ANSWER_MS_OPTIONS,
@@ -23,6 +24,7 @@ import {
   type RoundConfig,
 } from '../../domain/rules.ts';
 import { THEME_OPTIONS, type Settings, type Theme } from '../../domain/settings.ts';
+import { BackupControls } from '../components/backup-controls.tsx';
 import { Dialog } from '../components/dialog.tsx';
 import { Icon } from '../components/icon.tsx';
 import { ManualInstallSteps } from '../components/install-steps.tsx';
@@ -64,6 +66,10 @@ export interface SettingsScreenProps {
   readonly install: InstallState;
   readonly onChange: (settings: Settings) => void;
   readonly onResetScores: () => void;
+  /** Saves settings and best scores to a backup file. */
+  readonly onExport: () => void;
+  /** Restores a confirmed backup. */
+  readonly onImport: (backup: Backup) => void;
   readonly onBack: () => void;
 }
 
@@ -179,6 +185,8 @@ export function SettingsScreen({
   install,
   onChange,
   onResetScores,
+  onExport,
+  onImport,
   onBack,
 }: SettingsScreenProps): JSX.Element {
   useDocumentTitle('Settings');
@@ -449,6 +457,7 @@ export function SettingsScreen({
                 <span class="muted">No account. Nothing is sent anywhere.</span>
               </div>
             </div>
+            <BackupControls onExport={onExport} onImport={onImport} />
             <div class="settings-row">
               <button
                 type="button"

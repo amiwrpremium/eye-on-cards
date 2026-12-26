@@ -1,7 +1,8 @@
 import type { JSX } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useState } from 'preact/hooks';
 
-import { bestFor, recordScore, type BestScores } from '../domain/best-scores.ts';
+import { backupFileName, createBackup } from '../domain/backup.ts';
+import { bestFor, mergeBestScores, recordScore, type BestScores } from '../domain/best-scores.ts';
 import type { RoundState } from '../domain/round.ts';
 import type { RoundConfig } from '../domain/rules.ts';
 import { resolveTheme, type Settings } from '../domain/settings.ts';
@@ -197,6 +198,19 @@ export function App(): JSX.Element {
           onResetScores={() => {
             preferences.clearBestScores();
             setBestScores({});
+          }}
+          onExport={() => {
+            const now = new Date();
+            services.saveFile(
+              backupFileName(now),
+              createBackup(settings, bestScores, services.version, now),
+            );
+          }}
+          onImport={(backup) => {
+            updateSettings(backup.settings);
+            const merged = mergeBestScores(bestScores, backup.bestScores);
+            setBestScores(merged);
+            preferences.saveBestScores(merged);
           }}
           onBack={() => {
             back('home');

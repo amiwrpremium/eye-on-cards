@@ -8,6 +8,7 @@ import {
   type RoundConfig,
 } from '../domain/rules.ts';
 import {
+  answerTimeHint,
   configLabel,
   deckHint,
   deckLabel,
@@ -29,6 +30,13 @@ import {
 } from './format.ts';
 
 describe('format', () => {
+  test('answer time', () => {
+    expect([answerTimeHint(5000), answerTimeHint(2500)]).toEqual([
+      '5 s to answer',
+      '2.5 s to answer',
+    ]);
+  });
+
   test('decks', () => {
     expect([deckLabel(1), deckLabel(2), deckLabel(3)]).toEqual(['1 deck', '2 decks', '3 decks']);
     expect([deckHint(1), deckHint(8)]).toEqual(['1 deck, 52 cards', '8 decks, 416 cards']);

@@ -3,6 +3,8 @@ import { useState } from 'preact/hooks';
 
 import type { Card } from '../../domain/cards.ts';
 import {
+  ANSWER_MS_OPTIONS,
+  ANSWER_MS_RANGE,
   CARD_DISPLAY_MS,
   CARD_MS_RANGE,
   DECK_OPTIONS,
@@ -29,8 +31,10 @@ import { Slider } from '../components/slider.tsx';
 import { ToggleRow } from '../components/toggle-row.tsx';
 import { IconButton, TopBar } from '../components/top-bar.tsx';
 import {
+  answerTimeHint,
   deckHint,
   deckLabel,
+  formatSeconds,
   frequencyLabel,
   gapHint,
   questionMixHint,
@@ -68,6 +72,11 @@ const THEME_LABELS: Readonly<Record<Theme, string>> = {
 const THEME_SEGMENTS = THEME_OPTIONS.map((theme) => ({ value: theme, label: THEME_LABELS[theme] }));
 
 const DECK_SEGMENTS = DECK_OPTIONS.map((decks) => ({ value: decks, label: String(decks) }));
+const ANSWER_SEGMENTS = ANSWER_MS_OPTIONS.map((answerMs) => ({
+  value: answerMs,
+  label: formatSeconds(answerMs),
+  accessibleName: answerTimeHint(answerMs),
+}));
 // Five word labels don't fit a phone, so segments show the seconds and screen readers hear both.
 const SPEED_SEGMENTS = SPEED_OPTIONS.map((speed) => ({
   value: speed,
@@ -96,6 +105,8 @@ const QUESTION_MIX_SEGMENTS = QUESTION_MIX_OPTIONS.map((mix) => ({
 const HELP = {
   decks:
     'How many 52-card decks are shuffled together. A card can be played once per deck, so the answers go from 0 up to the number of decks. Pick one, or slide up to 8, a full casino shoe.',
+  answerMs:
+    'How long you have to answer each question. No answer in time counts as wrong. Pick one, or slide anywhere from 2 to 15 seconds.',
   speed:
     'How long each card stays on screen before the next one replaces it. The shorter, the harder. Pick a speed, or slide to any time from 0.3 seconds to 10.',
   firstQuestion:
@@ -238,6 +249,32 @@ export function SettingsScreen({
                   ends={[speedSeconds(CARD_MS_RANGE.min), speedSeconds(CARD_MS_RANGE.max)]}
                   onChange={(cardMs) => {
                     updateRound({ cardMs });
+                  }}
+                />
+              </SegmentedControl>
+              <SegmentedControl
+                legend="Answer time"
+                hint={answerTimeHint(round.answerMs)}
+                help={HELP.answerMs}
+                name="answer-time"
+                options={ANSWER_SEGMENTS}
+                value={
+                  ANSWER_SEGMENTS.find((option) => option.value === round.answerMs)?.value ?? null
+                }
+                onChange={(answerMs) => {
+                  updateRound({ answerMs });
+                }}
+              >
+                <Slider
+                  label="Seconds to answer"
+                  min={ANSWER_MS_RANGE.min}
+                  max={ANSWER_MS_RANGE.max}
+                  step={ANSWER_MS_RANGE.step}
+                  value={round.answerMs}
+                  valueText={answerTimeHint}
+                  ends={[formatSeconds(ANSWER_MS_RANGE.min), formatSeconds(ANSWER_MS_RANGE.max)]}
+                  onChange={(answerMs) => {
+                    updateRound({ answerMs });
                   }}
                 />
               </SegmentedControl>

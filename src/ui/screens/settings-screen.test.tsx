@@ -34,6 +34,8 @@ describe('SettingsScreen', () => {
 
   test.each([
     [/^Decks/, '4', { decks: 4 }],
+    [/^Answer time/, '3 s to answer', { answerMs: 3000 }],
+    [/^Answer time/, '8 s to answer', { answerMs: 8000 }],
     [/^Speed/, 'Very slow, 4 s per card', { cardMs: 4000 }],
     [/^Speed/, 'Very fast, 0.5 s per card', { cardMs: 500 }],
     [/^First question/, '12', { firstQuestion: 12 }],
@@ -54,6 +56,7 @@ describe('SettingsScreen', () => {
     renderSettings();
     expect(screen.getByRole('group', { name: 'Decks · 1 deck, 52 cards' })).toBeDefined();
     expect(screen.getByRole('group', { name: 'Speed · Normal' })).toBeDefined();
+    expect(screen.getByRole('group', { name: 'Answer time · 5 s to answer' })).toBeDefined();
     expect(screen.getByRole('group', { name: 'First question after · 8 cards' })).toBeDefined();
     expect(screen.getByRole('group', { name: 'Questions · every 3–5 cards' })).toBeDefined();
     expect(screen.getByRole('group', { name: 'Question types · how many times' })).toBeDefined();
@@ -62,6 +65,7 @@ describe('SettingsScreen', () => {
   test.each([
     ['Decks', /decks are shuffled together/],
     ['Speed', /each card stays on screen/],
+    ['Answer time', /How long you have to answer/],
     ['First question after', /before the first question/],
     ['Questions', /between one question and the next/],
     ['Question types', /played the most/],
@@ -105,6 +109,41 @@ describe('SettingsScreen', () => {
         .some((radio) => radio.checked),
     ).toBe(false);
     expect(within(group).getByRole('slider').getAttribute('aria-valuetext')).toBe('1.3 s per card');
+  });
+
+  test('sets any answer time from 2 to 15 seconds with a slider', () => {
+    const props = renderSettings();
+    const group = screen.getByRole('group', { name: /^Answer time/ });
+    const slider = within(group).getByRole<HTMLInputElement>('slider', {
+      name: 'Seconds to answer',
+    });
+    expect([slider.min, slider.max, slider.step, slider.value]).toEqual([
+      '2000',
+      '15000',
+      '500',
+      '5000',
+    ]);
+    expect(group.querySelector('.slider__ends')?.textContent).toBe('2 s15 s');
+    fireEvent.input(slider, { target: { value: '3500' } });
+    expect(props.onChange).toHaveBeenLastCalledWith({
+      ...DEFAULT_SETTINGS,
+      round: { ...DEFAULT_SETTINGS.round, answerMs: 3500 },
+    });
+  });
+
+  test('shows a custom answer time in the legend, with no button chosen', () => {
+    renderSettings({
+      settings: { ...DEFAULT_SETTINGS, round: { ...DEFAULT_SETTINGS.round, answerMs: 3500 } },
+    });
+    const group = screen.getByRole('group', { name: 'Answer time · 3.5 s to answer' });
+    expect(
+      within(group)
+        .getAllByRole<HTMLInputElement>('radio')
+        .some((radio) => radio.checked),
+    ).toBe(false);
+    expect(within(group).getByRole('slider').getAttribute('aria-valuetext')).toBe(
+      '3.5 s to answer',
+    );
   });
 
   test('sets up to 8 decks with a slider', () => {

@@ -22,6 +22,7 @@ import {
   isDeckCount,
   isInRange,
   isQuestionMix,
+  cardsDealt,
   questionSchedule,
   shoeSize,
   speedFor,
@@ -95,9 +96,19 @@ describe('rules', () => {
   });
 });
 
-describe('shoeSize', () => {
+describe('shoe size and cards dealt', () => {
   test('has 52 cards a deck', () => {
     expect([shoeSize(1), shoeSize(8)]).toEqual([52, 416]);
+  });
+
+  test.each([
+    [1, 100, 52],
+    [1, 75, 39],
+    [1, 25, 13],
+    [8, 85, 354],
+    [6, 50, 156],
+  ])('with %p decks at %p% deals %p cards', (decks, depth, cards) => {
+    expect(cardsDealt({ decks, depth })).toBe(cards);
   });
 });
 

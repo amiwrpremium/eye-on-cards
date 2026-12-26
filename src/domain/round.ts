@@ -22,7 +22,7 @@ import {
   type QuestionPicker,
 } from './questions.ts';
 import type { Random } from './random.ts';
-import { questionSchedule, type RoundConfig } from './rules.ts';
+import { cardsDealt, questionSchedule, type RoundConfig } from './rules.ts';
 import { planQuestions } from './schedule.ts';
 import { createShoe } from './shoe.ts';
 
@@ -74,9 +74,12 @@ function base(state: RoundState): RoundBase {
   };
 }
 
-/** Shuffles the shoe and plans the questions and their answers. Nothing is dealt yet. */
+/**
+ * Shuffles the shoe, keeps the share of it the round deals, and plans the
+ * questions and their answers within those cards. Nothing is dealt yet.
+ */
 export function startRound(config: RoundConfig, random: Random): RoundState {
-  const shoe = createShoe(config.decks, random);
+  const shoe = createShoe(config.decks, random).slice(0, cardsDealt(config));
   const schedule = planQuestions(shoe.length, random, questionSchedule(config));
   return {
     phase: 'ready',

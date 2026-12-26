@@ -150,6 +150,11 @@ export function shoeSize(decks: number): number {
   return decks * CARDS_PER_DECK;
 }
 
+/** How many cards a round deals: its share of the shoe, to the nearest card. */
+export function cardsDealt({ decks, depth }: Pick<RoundConfig, 'decks' | 'depth'>): number {
+  return Math.round((shoeSize(decks) * depth) / 100);
+}
+
 /** Whether `value` is one of the values a setting's slider can take. */
 export function isInRange(value: unknown, range: Range): value is number {
   return (

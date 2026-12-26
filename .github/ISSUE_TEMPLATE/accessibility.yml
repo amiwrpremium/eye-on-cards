@@ -1,0 +1,31 @@
+name: Accessibility problem
+description: Something is hard or impossible to use with a screen reader, keyboard, zoom or other assistive tech.
+labels: [accessibility]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's hard to use?
+      description: Which screen or control, and what gets in the way.
+    validations:
+      required: true
+  - type: input
+    id: assistive-tech
+    attributes:
+      label: Assistive technology
+      placeholder: VoiceOver on iPhone, keyboard only, 200% zoom
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 15, Safari 19 (installed app)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown at the bottom of Settings.
+      placeholder: 0.2.0

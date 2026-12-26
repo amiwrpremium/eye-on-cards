@@ -9,6 +9,8 @@ import {
   CARD_MS_RANGE,
   DECK_OPTIONS,
   DECK_RANGE,
+  DEPTH_OPTIONS,
+  DEPTH_RANGE,
   FIRST_QUESTION_OPTIONS,
   FIRST_QUESTION_RANGE,
   FREQUENCY_OPTIONS,
@@ -34,6 +36,8 @@ import {
   answerTimeHint,
   deckHint,
   deckLabel,
+  depthHint,
+  depthLabel,
   formatSeconds,
   frequencyLabel,
   gapHint,
@@ -72,6 +76,7 @@ const THEME_LABELS: Readonly<Record<Theme, string>> = {
 const THEME_SEGMENTS = THEME_OPTIONS.map((theme) => ({ value: theme, label: THEME_LABELS[theme] }));
 
 const DECK_SEGMENTS = DECK_OPTIONS.map((decks) => ({ value: decks, label: String(decks) }));
+const DEPTH_SEGMENTS = DEPTH_OPTIONS.map((depth) => ({ value: depth, label: depthLabel(depth) }));
 const ANSWER_SEGMENTS = ANSWER_MS_OPTIONS.map((answerMs) => ({
   value: answerMs,
   label: formatSeconds(answerMs),
@@ -105,6 +110,8 @@ const QUESTION_MIX_SEGMENTS = QUESTION_MIX_OPTIONS.map((mix) => ({
 const HELP = {
   decks:
     'How many 52-card decks are shuffled together. A card can be played once per deck, so the answers go from 0 up to the number of decks. Pick one, or slide up to 8, a full casino shoe.',
+  depth:
+    'How much of the shoe is dealt before the round ends. Below 100%, the round stops before the last cards, like a casino that reshuffles early, so the end of the shoe tells you nothing. Pick one, or slide anywhere from 25% to 100%.',
   answerMs:
     'How long you have to answer each question. No answer in time counts as wrong. Pick one, or slide anywhere from 2 to 15 seconds.',
   speed:
@@ -225,6 +232,30 @@ export function SettingsScreen({
                   ends={[String(DECK_RANGE.min), String(DECK_RANGE.max)]}
                   onChange={(decks) => {
                     updateRound({ decks });
+                  }}
+                />
+              </SegmentedControl>
+              <SegmentedControl
+                legend="Shoe depth"
+                hint={depthHint(round)}
+                help={HELP.depth}
+                name="depth"
+                options={DEPTH_SEGMENTS}
+                value={DEPTH_SEGMENTS.find((option) => option.value === round.depth)?.value ?? null}
+                onChange={(depth) => {
+                  updateRound({ depth });
+                }}
+              >
+                <Slider
+                  label="Share of the shoe dealt"
+                  min={DEPTH_RANGE.min}
+                  max={DEPTH_RANGE.max}
+                  step={DEPTH_RANGE.step}
+                  value={round.depth}
+                  valueText={(depth) => depthHint({ decks: round.decks, depth })}
+                  ends={[depthLabel(DEPTH_RANGE.min), depthLabel(DEPTH_RANGE.max)]}
+                  onChange={(depth) => {
+                    updateRound({ depth });
                   }}
                 />
               </SegmentedControl>

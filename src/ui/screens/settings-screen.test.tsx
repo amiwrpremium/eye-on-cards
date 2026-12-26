@@ -34,6 +34,7 @@ describe('SettingsScreen', () => {
 
   test.each([
     [/^Decks/, '4', { decks: 4 }],
+    [/^Shoe depth/, '75%', { depth: 75 }],
     [/^Answer time/, '3 s to answer', { answerMs: 3000 }],
     [/^Answer time/, '8 s to answer', { answerMs: 8000 }],
     [/^Speed/, 'Very slow, 4 s per card', { cardMs: 4000 }],
@@ -55,6 +56,7 @@ describe('SettingsScreen', () => {
   test('describes the chosen round rules', () => {
     renderSettings();
     expect(screen.getByRole('group', { name: 'Decks · 1 deck, 52 cards' })).toBeDefined();
+    expect(screen.getByRole('group', { name: 'Shoe depth · all 52 cards' })).toBeDefined();
     expect(screen.getByRole('group', { name: 'Speed · Normal' })).toBeDefined();
     expect(screen.getByRole('group', { name: 'Answer time · 5 s to answer' })).toBeDefined();
     expect(screen.getByRole('group', { name: 'First question after · 8 cards' })).toBeDefined();
@@ -64,6 +66,7 @@ describe('SettingsScreen', () => {
 
   test.each([
     ['Decks', /decks are shuffled together/],
+    ['Shoe depth', /reshuffles early/],
     ['Speed', /each card stays on screen/],
     ['Answer time', /How long you have to answer/],
     ['First question after', /before the first question/],
@@ -109,6 +112,33 @@ describe('SettingsScreen', () => {
         .some((radio) => radio.checked),
     ).toBe(false);
     expect(within(group).getByRole('slider').getAttribute('aria-valuetext')).toBe('1.3 s per card');
+  });
+
+  test('sets any shoe depth from 25% to 100% with a slider', () => {
+    const props = renderSettings();
+    const group = screen.getByRole('group', { name: /^Shoe depth/ });
+    const slider = within(group).getByRole<HTMLInputElement>('slider', {
+      name: 'Share of the shoe dealt',
+    });
+    expect([slider.min, slider.max, slider.step, slider.value]).toEqual(['25', '100', '5', '100']);
+    expect(slider.getAttribute('aria-valuetext')).toBe('all 52 cards');
+    fireEvent.input(slider, { target: { value: '55' } });
+    expect(props.onChange).toHaveBeenLastCalledWith({
+      ...DEFAULT_SETTINGS,
+      round: { ...DEFAULT_SETTINGS.round, depth: 55 },
+    });
+  });
+
+  test('shows a custom shoe depth with its cards in the legend, with no button chosen', () => {
+    renderSettings({
+      settings: { ...DEFAULT_SETTINGS, round: { ...DEFAULT_SETTINGS.round, decks: 2, depth: 55 } },
+    });
+    const group = screen.getByRole('group', { name: 'Shoe depth · 55%, 57 of 104 cards' });
+    expect(
+      within(group)
+        .getAllByRole<HTMLInputElement>('radio')
+        .some((radio) => radio.checked),
+    ).toBe(false);
   });
 
   test('sets any answer time from 2 to 15 seconds with a slider', () => {

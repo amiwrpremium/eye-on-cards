@@ -77,6 +77,23 @@ test.describe('Settings', () => {
     );
   });
 
+  test('deals part of the shoe with the depth slider and keeps it', async ({ page }) => {
+    const depth = page.getByRole('group', { name: /^Shoe depth/ });
+    await expect(depth).toHaveAccessibleName('Shoe depth · all 52 cards');
+    // One step left of 100% is 95%: 49 of 52 cards.
+    await depth.getByRole('slider', { name: 'Share of the shoe dealt' }).press('ArrowLeft');
+    await expect(depth).toHaveAccessibleName('Shoe depth · 95%, 49 of 52 cards');
+    await expect(depth.getByRole('radio', { checked: true })).toHaveCount(0);
+    await depth.getByRole('radio', { name: '50%' }).check();
+    await expect(depth).toHaveAccessibleName('Shoe depth · 50%, 26 of 52 cards');
+    await page.reload();
+    await expect(depth.getByRole('radio', { name: '50%' })).toBeChecked();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(page.getByRole('region', { name: 'Round rules' })).toContainText(
+      '1 deck, 50% dealt · Normal',
+    );
+  });
+
   test('sets the answer time with buttons or the slider', async ({ page }) => {
     const time = page.getByRole('group', { name: /^Answer time/ });
     await expect(time).toHaveAccessibleName('Answer time · 5 s to answer');

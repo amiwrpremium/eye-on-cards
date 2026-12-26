@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.1](https://github.com/amiwrpremium/eye-on-cards/compare/v0.1.0...v0.1.1) (2026-12-26)
+
+
+### Documentation
+
+* **contributing:** describe branch names, small commits and when to rebase or squash ([bfd915a](https://github.com/amiwrpremium/eye-on-cards/commit/bfd915a56b12a9a50dd24cdc10a227cca96ac052))
+* **github:** add a documentation issue form ([8c6ae52](https://github.com/amiwrpremium/eye-on-cards/commit/8c6ae5201b745c8b6502eb0d8f2dc476a332e9b0))
+* **github:** add a question form ([76778a2](https://github.com/amiwrpremium/eye-on-cards/commit/76778a23f143e9bcad53031b38ffd81e67e858d9))
+* **github:** add an accessibility issue form ([bd685e0](https://github.com/amiwrpremium/eye-on-cards/commit/bd685e02518ffdbf12cfb7d38e161e665524c75a))
+* **github:** add the change type, linked issue, screenshots and checks to the PR template ([b203138](https://github.com/amiwrpremium/eye-on-cards/commit/b20313825ba72e46fc878be41fe704a390c3e047))
+* **github:** ask bug reports for what was expected as well as what happened ([bb09bcb](https://github.com/amiwrpremium/eye-on-cards/commit/bb09bcbe04229e37640df30d7ea400591e29b2aa))
+
 ## 0.1.0 (2026-12-23)
 
 

@@ -6,6 +6,7 @@ import type {
   ApplyUpdate,
   Haptics,
   Install,
+  SaveFile,
   Scheduler,
   SoundPlayer,
   WatchLeaving,
@@ -33,6 +34,8 @@ export interface Services {
   readonly appearance: Appearance;
   /** Fair play: reports when the player leaves the app or tab. */
   readonly watchLeaving: WatchLeaving;
+  /** Saves a backup file to the player's device. */
+  readonly saveFile: SaveFile;
 }
 
 export const ServicesContext = createContext<Services | null>(null);

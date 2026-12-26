@@ -47,5 +47,8 @@ export interface Appearance {
   apply(theme: ResolvedTheme, hasFourColorSuits: boolean): void;
 }
 
+/** Saves text as a file on the player's device. Nothing is sent anywhere. */
+export type SaveFile = (name: string, text: string) => void;
+
 /** Calls `onLeave` when the player leaves the app or tab. Returns a stop function. */
 export type WatchLeaving = (onLeave: () => void) => Cancel;

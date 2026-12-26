@@ -11,6 +11,7 @@ import {
   watchInstallPrompt,
 } from './infrastructure/install-prompt.ts';
 import { watchForLeaving } from './infrastructure/leave-guard.ts';
+import { saveTextFile } from './infrastructure/save-file.ts';
 import { registerServiceWorker } from './infrastructure/service-worker.ts';
 import { createBrowserStore } from './infrastructure/storage.ts';
 import { browserAppearance } from './infrastructure/theme.ts';
@@ -48,6 +49,9 @@ export function bootstrap(root: HTMLElement, options: BootstrapOptions): Service
     watchUpdates: updates.watch,
     appearance: browserAppearance,
     watchLeaving: (onLeave) => watchForLeaving(onLeave),
+    saveFile: (name, text) => {
+      saveTextFile(name, text);
+    },
   };
 
   render(

@@ -1,6 +1,6 @@
 import {
+  ANSWER_MS_RANGE,
   CARD_MS_RANGE,
-  DEFAULT_ROUND_CONFIG,
   FIRST_QUESTION_RANGE,
   QUESTION_GAP_RANGE,
   isDeckCount,
@@ -13,27 +13,33 @@ import {
 /**
  * Best scores are kept for every exact combination of round settings, slider
  * values included: decks, card time, first question, fewest and most cards
- * between questions, and question types.
+ * between questions, question types and answer time. Newer settings go at
+ * the end, so a key saved before one of them still reads.
  */
-export type ScoreKey = `${number}-${number}-${number}-${number}-${number}-${QuestionMix}`;
+export type ScoreKey = `${number}-${number}-${number}-${number}-${number}-${QuestionMix}-${number}`;
 export type BestScores = Readonly<Partial<Record<ScoreKey, number>>>;
 
 export function scoreKey(config: RoundConfig): ScoreKey {
-  const { decks, cardMs, firstQuestion, minGap, maxGap, questionMix } = config;
-  return `${decks}-${cardMs}-${firstQuestion}-${minGap}-${maxGap}-${questionMix}`;
+  const { decks, cardMs, firstQuestion, minGap, maxGap, questionMix, answerMs } = config;
+  return `${decks}-${cardMs}-${firstQuestion}-${minGap}-${maxGap}-${questionMix}-${answerMs}`;
 }
+
+/** Keys saved before answer time end at the question types; they were all 5 seconds. */
+const BEFORE_ANSWER_TIME = '5000';
 
 /** The round settings a saved key stands for, or null if it isn't one `scoreKey` makes. */
 function configFromKey(key: string): RoundConfig | null {
-  const parts = /^(\d+)-(\d+)-(\d+)-(\d+)-(\d+)-([a-z]+)$/.exec(key);
+  const parts = /^(\d+)-(\d+)-(\d+)-(\d+)-(\d+)-([a-z]+)(?:-(\d+))?$/.exec(key);
   if (parts === null) {
     return null;
   }
   const [decks, cardMs, firstQuestion, minGap, maxGap] = parts.slice(1, 6).map(Number);
   const questionMix = parts[6];
+  const answerMs = Number(parts[7] ?? BEFORE_ANSWER_TIME);
   if (
     !isDeckCount(decks) ||
     !isInRange(cardMs, CARD_MS_RANGE) ||
+    !isInRange(answerMs, ANSWER_MS_RANGE) ||
     !isInRange(firstQuestion, FIRST_QUESTION_RANGE) ||
     !isInRange(minGap, QUESTION_GAP_RANGE) ||
     !isInRange(maxGap, QUESTION_GAP_RANGE) ||
@@ -42,7 +48,6 @@ function configFromKey(key: string): RoundConfig | null {
   ) {
     return null;
   }
-  const { answerMs } = DEFAULT_ROUND_CONFIG;
   return { decks, cardMs, answerMs, firstQuestion, minGap, maxGap, questionMix };
 }
 
@@ -71,7 +76,10 @@ function isPercent(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 100;
 }
 
-/** Reads saved scores, dropping anything that isn't a valid key with a 0–100 value. */
+/**
+ * Reads saved scores, dropping anything that isn't a valid key with a 0–100
+ * value. Keys from before a newer setting come back in today's form.
+ */
 export function parseBestScores(value: unknown): BestScores {
   if (typeof value !== 'object' || value === null) {
     return {};
@@ -79,9 +87,12 @@ export function parseBestScores(value: unknown): BestScores {
   const scores: Partial<Record<ScoreKey, number>> = {};
   for (const [key, score] of Object.entries(value as Record<string, unknown>)) {
     const config = configFromKey(key);
-    if (config !== null && isPercent(score)) {
-      scores[scoreKey(config)] = score;
+    if (config === null || !isPercent(score)) {
+      continue;
     }
+    // An old key and a new one can name the same rules: keep the higher.
+    const current = scoreKey(config);
+    scores[current] = Math.max(scores[current] ?? 0, score);
   }
   return scores;
 }

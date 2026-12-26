@@ -1,7 +1,7 @@
 import {
   ANSWER_MS_RANGE,
   CARD_MS_RANGE,
-  DEFAULT_ROUND_CONFIG,
+  DEPTH_RANGE,
   FIRST_QUESTION_RANGE,
   QUESTION_GAP_RANGE,
   isDeckCount,
@@ -14,31 +14,37 @@ import {
 /**
  * Best scores are kept for every exact combination of round settings, slider
  * values included: decks, card time, first question, fewest and most cards
- * between questions, question types and answer time. Newer settings go at
- * the end, so a key saved before one of them still reads.
+ * between questions, question types, answer time and shoe depth. Newer
+ * settings go at the end, so a key saved before one of them still reads.
  */
-export type ScoreKey = `${number}-${number}-${number}-${number}-${number}-${QuestionMix}-${number}`;
+export type ScoreKey =
+  `${number}-${number}-${number}-${number}-${number}-${QuestionMix}-${number}-${number}`;
 export type BestScores = Readonly<Partial<Record<ScoreKey, number>>>;
 
 export function scoreKey(config: RoundConfig): ScoreKey {
-  const { decks, cardMs, firstQuestion, minGap, maxGap, questionMix, answerMs } = config;
-  return `${decks}-${cardMs}-${firstQuestion}-${minGap}-${maxGap}-${questionMix}-${answerMs}`;
+  const { decks, cardMs, firstQuestion, minGap, maxGap, questionMix, answerMs, depth } = config;
+  return `${decks}-${cardMs}-${firstQuestion}-${minGap}-${maxGap}-${questionMix}-${answerMs}-${depth}`;
 }
 
 /** Keys saved before answer time end at the question types; they were all 5 seconds. */
 const BEFORE_ANSWER_TIME = '5000';
 
+/** Keys saved before shoe depth end at the answer time; they all dealt the whole shoe. */
+const BEFORE_DEPTH = '100';
+
 /** The round settings a saved key stands for, or null if it isn't one `scoreKey` makes. */
 function configFromKey(key: string): RoundConfig | null {
-  const parts = /^(\d+)-(\d+)-(\d+)-(\d+)-(\d+)-([a-z]+)(?:-(\d+))?$/.exec(key);
+  const parts = /^(\d+)-(\d+)-(\d+)-(\d+)-(\d+)-([a-z]+)(?:-(\d+)(?:-(\d+))?)?$/.exec(key);
   if (parts === null) {
     return null;
   }
   const [decks, cardMs, firstQuestion, minGap, maxGap] = parts.slice(1, 6).map(Number);
   const questionMix = parts[6];
   const answerMs = Number(parts[7] ?? BEFORE_ANSWER_TIME);
+  const depth = Number(parts[8] ?? BEFORE_DEPTH);
   if (
     !isDeckCount(decks) ||
+    !isInRange(depth, DEPTH_RANGE) ||
     !isInRange(cardMs, CARD_MS_RANGE) ||
     !isInRange(answerMs, ANSWER_MS_RANGE) ||
     !isInRange(firstQuestion, FIRST_QUESTION_RANGE) ||
@@ -49,7 +55,6 @@ function configFromKey(key: string): RoundConfig | null {
   ) {
     return null;
   }
-  const { depth } = DEFAULT_ROUND_CONFIG;
   return { decks, depth, cardMs, answerMs, firstQuestion, minGap, maxGap, questionMix };
 }
 

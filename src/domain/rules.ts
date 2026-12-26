@@ -1,8 +1,9 @@
 /**
  * The rules of a round. Players choose the decks, how long each card shows,
- * when the first question comes, how many cards pass between questions and
- * which kinds are asked; every other number is fixed here. Best scores are
- * kept for each exact combination, so they stay comparable.
+ * how long they have to answer, when the first question comes, how many cards
+ * pass between questions and which kinds are asked; every other number is
+ * fixed here. Best scores are kept for each exact combination, so they stay
+ * comparable.
  * @module
  */
 
@@ -38,6 +39,12 @@ export const FIRST_QUESTION_RANGE: Range = { min: 3, max: 30, step: 1 };
 
 /** First-question counts offered as buttons beside the slider. */
 export const FIRST_QUESTION_OPTIONS = [4, 8, 12, 16] as const;
+
+/** Time to answer a question, in milliseconds. No answer in time counts as wrong. */
+export const ANSWER_MS_RANGE: Range = { min: 2000, max: 15_000, step: 500 };
+
+/** Answer times offered as buttons beside the slider. */
+export const ANSWER_MS_OPTIONS = [3000, 5000, 8000] as const;
 
 /**
  * Cards between one question and the next, picked at random from the
@@ -81,6 +88,8 @@ export interface RoundConfig {
   readonly decks: number;
   /** How long each card stays on screen, in milliseconds. */
   readonly cardMs: number;
+  /** Time to answer each question, in milliseconds, from `ANSWER_MS_RANGE`. */
+  readonly answerMs: number;
   /** Cards dealt before the first question. */
   readonly firstQuestion: number;
   /** The fewest and the most cards between two questions. */
@@ -92,6 +101,7 @@ export interface RoundConfig {
 export const DEFAULT_ROUND_CONFIG: RoundConfig = {
   decks: 1,
   cardMs: CARD_DISPLAY_MS.normal,
+  answerMs: 5000,
   firstQuestion: 8,
   minGap: QUESTION_GAPS.normal.min,
   maxGap: QUESTION_GAPS.normal.max,

@@ -25,6 +25,7 @@ import { ANSWER_TIME_MS, DECK_COUNTS, type RoundConfig } from './rules.ts';
 const ONE_DECK: RoundConfig = {
   decks: 1,
   cardMs: 1500,
+  answerMs: 5000,
   firstQuestion: 8,
   minGap: 3,
   maxGap: 5,
@@ -88,7 +89,15 @@ function playThrough(config: RoundConfig, seed: number, respond: Responder): Rou
 describe('startRound', () => {
   test('shuffles the shoe and plans questions without dealing', () => {
     const state = startRound(
-      { decks: 2, cardMs: 800, firstQuestion: 8, minGap: 3, maxGap: 5, questionMix: 'counts' },
+      {
+        decks: 2,
+        cardMs: 800,
+        answerMs: 5000,
+        firstQuestion: 8,
+        minGap: 3,
+        maxGap: 5,
+        questionMix: 'counts',
+      },
       mulberry32(1),
     );
     expect(state.phase).toBe('ready');

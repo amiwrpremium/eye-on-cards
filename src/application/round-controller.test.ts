@@ -22,6 +22,7 @@ import {
 const CONFIG: RoundConfig = {
   decks: 1,
   cardMs: 1500,
+  answerMs: 5000,
   firstQuestion: 8,
   minGap: 3,
   maxGap: 5,
@@ -264,7 +265,15 @@ describe('RoundController', () => {
 
   test.each(['counts', 'mixed'] as const)('plays a whole round to the end, %s', (questionMix) => {
     const { controller, scheduler } = setup({
-      config: { decks: 2, cardMs: 800, firstQuestion: 8, minGap: 3, maxGap: 5, questionMix },
+      config: {
+        decks: 2,
+        cardMs: 800,
+        answerMs: 5000,
+        firstQuestion: 8,
+        minGap: 3,
+        maxGap: 5,
+        questionMix,
+      },
     });
     controller.subscribe(({ state }) => {
       if (state.phase === 'asking') {

@@ -41,6 +41,7 @@ describe('parseSettings', () => {
       round: {
         decks: 1,
         cardMs: 1500,
+        answerMs: 5000,
         firstQuestion: 8,
         minGap: 3,
         maxGap: 5,
@@ -58,6 +59,7 @@ describe('parseSettings', () => {
       round: {
         decks: 3,
         cardMs: 1300,
+        answerMs: 5000,
         firstQuestion: 21,
         minGap: 1,
         maxGap: 10,
@@ -77,6 +79,7 @@ describe('parseSettings', () => {
         round: {
           decks: 9,
           cardMs: 1350,
+          answerMs: 5000,
           firstQuestion: 2,
           minGap: 0,
           maxGap: 11,
@@ -112,6 +115,7 @@ describe('parseSettings', () => {
         round: {
           decks: 4,
           cardMs: 'fast',
+          answerMs: 5000,
           firstQuestion: 12,
           minGap: 'often',
           questionMix: 'mixed',
@@ -120,6 +124,7 @@ describe('parseSettings', () => {
     ).toEqual({
       decks: 4,
       cardMs: 1500,
+      answerMs: 5000,
       firstQuestion: 12,
       minGap: 3,
       maxGap: 5,

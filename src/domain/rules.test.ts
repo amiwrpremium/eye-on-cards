@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+  ANSWER_MS_OPTIONS,
+  ANSWER_MS_RANGE,
   CARD_DISPLAY_MS,
   CARD_MS_RANGE,
   DECK_COUNTS,
@@ -27,6 +29,7 @@ describe('rules', () => {
     expect(DEFAULT_ROUND_CONFIG).toEqual({
       decks: 1,
       cardMs: 1500,
+      answerMs: 5000,
       firstQuestion: 8,
       minGap: 3,
       maxGap: 5,
@@ -52,6 +55,12 @@ describe('rules', () => {
     expect(SPEED_OPTIONS.every((speed) => isInRange(CARD_DISPLAY_MS[speed], CARD_MS_RANGE))).toBe(
       true,
     );
+  });
+
+  test('every answer-time button is a time the slider can set', () => {
+    expect(ANSWER_MS_OPTIONS.every((ms) => isInRange(ms, ANSWER_MS_RANGE))).toBe(true);
+    const times: readonly number[] = ANSWER_MS_OPTIONS;
+    expect(times).toContain(DEFAULT_ROUND_CONFIG.answerMs);
   });
 
   test('every first-question button is a count the slider can set', () => {

@@ -7,6 +7,7 @@ const STANDARD: RoundConfig = DEFAULT_ROUND_CONFIG;
 const HARD: RoundConfig = {
   decks: 4,
   cardMs: 800,
+  answerMs: 5000,
   firstQuestion: 16,
   minGap: 2,
   maxGap: 3,
@@ -16,6 +17,7 @@ const HARD: RoundConfig = {
 const CUSTOM: RoundConfig = {
   decks: 2,
   cardMs: 1300,
+  answerMs: 5000,
   firstQuestion: 21,
   minGap: 1,
   maxGap: 10,

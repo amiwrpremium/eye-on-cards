@@ -49,6 +49,7 @@ function finishedRound(answers: readonly AnswerRecord[]): RoundState {
     config: {
       decks: 4,
       cardMs: 800,
+      answerMs: 5000,
       firstQuestion: 8,
       minGap: 3,
       maxGap: 5,

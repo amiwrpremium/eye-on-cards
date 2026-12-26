@@ -97,12 +97,19 @@ describe('parseSettings', () => {
     [{ firstQuestion: 8.5 }],
     [{ minGap: 6, maxGap: 4 }],
     [{ minGap: 3 }],
+    [{ answerMs: 1500 }],
+    [{ answerMs: 15_500 }],
+    [{ answerMs: 2250 }],
   ])('falls back to the defaults for %p', (round) => {
     expect(parseSettings({ round }).round).toEqual(DEFAULT_SETTINGS.round);
   });
 
   test.each([1, 4, 5, 8])('keeps %p decks', (decks) => {
     expect(parseSettings({ round: { decks } }).round.decks).toBe(decks);
+  });
+
+  test.each([2000, 3500, 15_000])('keeps an answer time of %p ms', (answerMs) => {
+    expect(parseSettings({ round: { answerMs } }).round.answerMs).toBe(answerMs);
   });
 
   test.each([300, 5000, 10_000])('keeps a card time of %p ms', (cardMs) => {

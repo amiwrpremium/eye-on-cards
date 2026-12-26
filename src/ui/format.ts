@@ -84,12 +84,17 @@ export function questionMixHint(mix: QuestionMix): string {
   return QUESTION_MIX_HINTS[mix];
 }
 
-/** "First question after 8 cards, then every 3–5 cards", saying so when questions are mixed. */
+/**
+ * "First question after 8 cards, then every 3–5 cards · 5 s to answer",
+ * saying so when questions are mixed.
+ */
 export function questionsSummary(config: RoundConfig): string {
   const timing = `after ${config.firstQuestion} cards, then ${gapHint(config)}`;
-  return config.questionMix === 'mixed'
-    ? `Mixed questions, the first ${timing}`
-    : `First question ${timing}`;
+  const questions =
+    config.questionMix === 'mixed'
+      ? `Mixed questions, the first ${timing}`
+      : `First question ${timing}`;
+  return `${questions} · ${answerTimeHint(config.answerMs)}`;
 }
 
 /** "2 decks · Fast", or "2 decks · 1.3 s per card" for a card time set with the slider. */

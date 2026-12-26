@@ -39,7 +39,9 @@ describe('HomeScreen', () => {
     renderHome();
     const rules = screen.getByRole('region', { name: 'Round rules' });
     expect(rules.textContent).toContain('1 deck · Normal · 1.5 s per card');
-    expect(rules.textContent).toContain('First question after 8 cards, then every 3–5 cards');
+    expect(rules.textContent).toContain(
+      'First question after 8 cards, then every 3–5 cards · 5 s to answer',
+    );
     expect(screen.getByText('84%')).toBeDefined();
   });
 

@@ -1,0 +1,21 @@
+name: Documentation
+description: Something in the README, the docs or the game's help is wrong, unclear or missing.
+labels: [docs]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Which page or screen?
+      placeholder: docs/game-rules.md, or How to play
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong or missing?
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What would make it clearer?

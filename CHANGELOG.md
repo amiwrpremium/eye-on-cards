@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.2.0](https://github.com/amiwrpremium/eye-on-cards/compare/v0.1.1...v0.2.0) (2026-12-26)
+
+
+### Features
+
+* **format:** say answer times to the half second ([8ad477a](https://github.com/amiwrpremium/eye-on-cards/commit/8ad477a01a01c9b25049254fba5fb9824f51d4a1))
+* **help:** explain the answer time in How to play and the scoring help ([c8762b5](https://github.com/amiwrpremium/eye-on-cards/commit/c8762b54ca680224535dd41255c1cc4344bbf539))
+* **home:** show the answer time in the round summary ([36e57c6](https://github.com/amiwrpremium/eye-on-cards/commit/36e57c6238a8b852a952ede2bc03fb8307a7e4c7))
+* **play:** say the round's answer time on the question screen ([d781c39](https://github.com/amiwrpremium/eye-on-cards/commit/d781c39e9a8606d983f1d44112cbbeee1ee2e011))
+* **round:** time each question with the round's answer time ([e9bd39f](https://github.com/amiwrpremium/eye-on-cards/commit/e9bd39f17e21c53edcdd4d2c1ba422fd0860d89d))
+* **rules:** add an answer time from 2 to 15 seconds, 5 by default ([f49780e](https://github.com/amiwrpremium/eye-on-cards/commit/f49780e31d9eb86819f17fba6d8a1a9c321cd216))
+* **scores:** keep best scores apart by answer time, reading older ones as 5 seconds ([e670685](https://github.com/amiwrpremium/eye-on-cards/commit/e6706855fdaecc5f6d23559de67132d69ee7e98f))
+* **settings:** add the Answer time control with buttons, a slider and a tooltip ([41f4970](https://github.com/amiwrpremium/eye-on-cards/commit/41f4970f22169ce2704d5771aea53b5a4289d018))
+* **settings:** keep the answer time in saved settings ([2e4389a](https://github.com/amiwrpremium/eye-on-cards/commit/2e4389ad4e7375aecdee58a4888fb4482701d56c))
+
+
+### Code changes
+
+* **rules:** drop the fixed answer time now that every round carries its own ([dd582b8](https://github.com/amiwrpremium/eye-on-cards/commit/dd582b845551f7ba920cc15584f904ac2ee27cf7))
+
+
+### Documentation
+
+* describe the answer time ([b59c013](https://github.com/amiwrpremium/eye-on-cards/commit/b59c0136759a01c6c2304c8a264a5c23c0f43d98))
+* **screenshots:** redraw the screens the answer time changed ([d9edcd4](https://github.com/amiwrpremium/eye-on-cards/commit/d9edcd4f7c9b8eac9a6ad2959284b723f03b7fa4))
+
 ## [0.1.1](https://github.com/amiwrpremium/eye-on-cards/compare/v0.1.0...v0.1.1) (2026-12-26)
 
 

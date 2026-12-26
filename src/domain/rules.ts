@@ -114,9 +114,6 @@ export const SHUFFLE_MS = 1600;
 /** Blank pause between two cards, so repeated cards still look like new ones. */
 export const CARD_GAP_MS = 250;
 
-/** Time to answer. No answer counts as wrong. */
-export const ANSWER_TIME_MS = 5000;
-
 /** How long the right or wrong banner stays before the deal continues. */
 export const FEEDBACK_MS = { correct: 600, wrong: 1200 } as const;
 

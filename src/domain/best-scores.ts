@@ -79,6 +79,15 @@ export function recordScore(scores: BestScores, config: RoundConfig, percent: nu
   };
 }
 
+/** Every best score from both, keeping the higher where they name the same rules. */
+export function mergeBestScores(current: BestScores, incoming: BestScores): BestScores {
+  const merged: Partial<Record<ScoreKey, number>> = { ...current };
+  for (const [key, score] of Object.entries(incoming) as [ScoreKey, number][]) {
+    merged[key] = Math.max(merged[key] ?? 0, score);
+  }
+  return merged;
+}
+
 function isPercent(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 100;
 }

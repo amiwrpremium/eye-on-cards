@@ -39,6 +39,8 @@ export const LABELS: readonly { name: string; color: string; description: string
   { name: 'build', color: 'c5def5', description: 'Build and tooling scripts' },
   { name: 'bug', color: 'd73a4a', description: "Something doesn't work" },
   { name: 'enhancement', color: 'a2eeef', description: 'New feature or request' },
+  { name: 'accessibility', color: '7057ff', description: 'Hard to use with assistive tech' },
+  { name: 'question', color: 'd876e3', description: 'Asking how something works' },
 ];
 
 /** What the repository is about, so people looking for these find it. GitHub allows 20. */

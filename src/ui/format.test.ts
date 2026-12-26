@@ -90,7 +90,7 @@ describe('format', () => {
         maxGap: 8,
         questionMix: 'counts',
       }),
-    ).toBe('First question after 12 cards, then every 5–8 cards');
+    ).toBe('First question after 12 cards, then every 5–8 cards · 5 s to answer');
   });
 
   test.each([
@@ -111,13 +111,13 @@ describe('format', () => {
       questionsSummary({
         decks: 1,
         cardMs: 1500,
-        answerMs: 5000,
+        answerMs: 3500,
         firstQuestion: 8,
         minGap: 2,
         maxGap: 3,
         questionMix: 'mixed',
       }),
-    ).toBe('Mixed questions, the first after 8 cards, then every 2–3 cards');
+    ).toBe('Mixed questions, the first after 8 cards, then every 2–3 cards · 3.5 s to answer');
   });
 
   test('round config', () => {

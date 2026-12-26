@@ -21,6 +21,11 @@ export function deckHint(decks: number): string {
   return `${deckLabel(decks)}, ${decks * CARDS_PER_DECK} cards`;
 }
 
+/** "5 s to answer" */
+export function answerTimeHint(answerMs: number): string {
+  return `${formatSeconds(answerMs)} to answer`;
+}
+
 /** "Normal", the name of a speed button. */
 export function speedName(speed: Speed): string {
   return SPEED_LABELS[speed];

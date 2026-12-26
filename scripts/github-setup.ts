@@ -39,9 +39,32 @@ export const LABELS: readonly { name: string; color: string; description: string
   { name: 'build', color: 'c5def5', description: 'Build and tooling scripts' },
   { name: 'bug', color: 'd73a4a', description: "Something doesn't work" },
   { name: 'enhancement', color: 'a2eeef', description: 'New feature or request' },
+  { name: 'accessibility', color: '7057ff', description: 'Hard to use with assistive tech' },
+  { name: 'question', color: 'd876e3', description: 'Asking how something works' },
 ];
 
-export const TOPICS = ['pwa', 'card-games', 'memory-training', 'bun', 'preact', 'typescript'];
+/** What the repository is about, so people looking for these find it. GitHub allows 20. */
+export const TOPICS = [
+  'pwa',
+  'card-games',
+  'memory-training',
+  'bun',
+  'preact',
+  'typescript',
+  'cards',
+  'playing-cards',
+  'card-memory',
+  'card-counting',
+  'blackjack',
+  'poker',
+  'gin-rummy',
+  'casino',
+  'memory-game',
+  'brain-training',
+  'concentration',
+  'offline-first',
+  'game',
+];
 
 /**
  * Network errors that come before the request reaches GitHub, as when a proxy
@@ -137,7 +160,9 @@ async function main(): Promise<void> {
   const repository = await repositoryName();
   console.log(`${isDryRun ? 'Would set up' : 'Setting up'} ${repository}`);
 
-  step('Repository: squash merges only, auto-merge, tidy branches, description and homepage');
+  // Feature pull requests are rebased, so their small commits reach master one
+  // by one; bots' pull requests are squashed into a single commit.
+  step('Repository: rebase or squash merges, auto-merge, tidy branches, description and homepage');
   await api('PATCH', `repos/${repository}`, {
     description: packageJson.description,
     homepage: packageJson.homepage,
@@ -146,7 +171,7 @@ async function main(): Promise<void> {
     has_projects: false,
     allow_squash_merge: true,
     allow_merge_commit: false,
-    allow_rebase_merge: false,
+    allow_rebase_merge: true,
     allow_auto_merge: true,
     allow_update_branch: true,
     delete_branch_on_merge: true,
@@ -200,7 +225,7 @@ async function main(): Promise<void> {
           require_code_owner_review: false,
           require_last_push_approval: false,
           required_review_thread_resolution: true,
-          allowed_merge_methods: ['squash'],
+          allowed_merge_methods: ['rebase', 'squash'],
         },
       },
       {

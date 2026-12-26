@@ -41,7 +41,28 @@ export const LABELS: readonly { name: string; color: string; description: string
   { name: 'enhancement', color: 'a2eeef', description: 'New feature or request' },
 ];
 
-export const TOPICS = ['pwa', 'card-games', 'memory-training', 'bun', 'preact', 'typescript'];
+/** What the repository is about, so people looking for these find it. GitHub allows 20. */
+export const TOPICS = [
+  'pwa',
+  'card-games',
+  'memory-training',
+  'bun',
+  'preact',
+  'typescript',
+  'cards',
+  'playing-cards',
+  'card-memory',
+  'card-counting',
+  'blackjack',
+  'poker',
+  'gin-rummy',
+  'casino',
+  'memory-game',
+  'brain-training',
+  'concentration',
+  'offline-first',
+  'game',
+];
 
 /**
  * Network errors that come before the request reaches GitHub, as when a proxy

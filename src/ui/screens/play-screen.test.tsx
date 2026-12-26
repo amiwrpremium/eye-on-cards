@@ -6,7 +6,6 @@ import { cardName } from '../../domain/cards.ts';
 import { mulberry32 } from '../../domain/random.ts';
 import { startRound, type RoundState } from '../../domain/round.ts';
 import {
-  ANSWER_TIME_MS,
   CARD_DISPLAY_MS,
   CARD_GAP_MS,
   FEEDBACK_MS,
@@ -210,7 +209,16 @@ describe('PlayScreen', () => {
 
   test('counts running out of time as wrong', async () => {
     const { advance } = setup();
-    await advance(FIRST_QUESTION_AT + ANSWER_TIME_MS);
+    await advance(FIRST_QUESTION_AT + ONE_DECK.answerMs);
+    expect(screen.getByRole('status').textContent).toContain('Time ran out.');
+  });
+
+  test("gives the round's own answer time and says so", async () => {
+    const { advance } = setup({ ...ONE_DECK, answerMs: 3000 });
+    await advance(FIRST_QUESTION_AT);
+    expect(screen.getByRole('status').textContent).toEndWith('3 seconds.');
+    expect(screen.getByText(/No answer in 3 seconds counts as wrong/)).toBeDefined();
+    await advance(3000);
     expect(screen.getByRole('status').textContent).toContain('Time ran out.');
   });
 
@@ -226,7 +234,7 @@ describe('PlayScreen', () => {
 
   test('moves on by itself once the feedback time is up', async () => {
     const { advance } = setup();
-    await advance(FIRST_QUESTION_AT + ANSWER_TIME_MS);
+    await advance(FIRST_QUESTION_AT + ONE_DECK.answerMs);
     expect(banner()).not.toBeNull();
     await advance(FEEDBACK_MS.wrong - 1);
     expect(banner()).not.toBeNull();

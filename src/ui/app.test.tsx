@@ -369,6 +369,21 @@ describe('App', () => {
     expect(services.preferences.loadBestScores()).toEqual({});
   });
 
+  test('restores the default settings and keeps the best scores', () => {
+    const services = createTestServices(SEED);
+    services.preferences.saveBestScores({ '1-1500-8-3-5-counts-5000-100': 80 });
+    renderApp(services);
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+    fireEvent.click(screen.getByRole('radio', { name: '3 s to answer' }));
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    fireEvent.click(screen.getByRole('button', { name: 'Restore default settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
+    expect(services.preferences.loadSettings()).toEqual(DEFAULT_SETTINGS);
+    expect(document.documentElement.dataset['theme']).toBe('light');
+    expect(services.preferences.loadBestScores()).toEqual({ '1-1500-8-3-5-counts-5000-100': 80 });
+  });
+
   test('exports the settings and best scores to a dated backup file', () => {
     const services = createTestServices(SEED);
     services.preferences.saveBestScores({ '1-1500-8-3-5-counts-5000-100': 80 });

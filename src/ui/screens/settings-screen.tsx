@@ -23,7 +23,12 @@ import {
   speedFor,
   type RoundConfig,
 } from '../../domain/rules.ts';
-import { THEME_OPTIONS, type Settings, type Theme } from '../../domain/settings.ts';
+import {
+  DEFAULT_SETTINGS,
+  THEME_OPTIONS,
+  type Settings,
+  type Theme,
+} from '../../domain/settings.ts';
 import { BackupControls } from '../components/backup-controls.tsx';
 import { Dialog } from '../components/dialog.tsx';
 import { Icon } from '../components/icon.tsx';
@@ -193,6 +198,8 @@ export function SettingsScreen({
   const heading = useFocusOnMount<HTMLHeadingElement>();
   const [isConfirmingReset, setConfirmingReset] = useState(false);
   const [hasReset, setHasReset] = useState(false);
+  const [isConfirmingDefaults, setConfirmingDefaults] = useState(false);
+  const [hasRestoredDefaults, setHasRestoredDefaults] = useState(false);
 
   const update = (patch: Partial<Settings>): void => {
     onChange({ ...settings, ...patch });
@@ -474,6 +481,22 @@ export function SettingsScreen({
                 </span>
               )}
             </div>
+            <div class="settings-row">
+              <button
+                type="button"
+                class="button button--text"
+                onClick={() => {
+                  setConfirmingDefaults(true);
+                }}
+              >
+                Restore default settings
+              </button>
+              {hasRestoredDefaults && (
+                <span class="muted" role="status">
+                  Settings restored
+                </span>
+              )}
+            </div>
           </div>
         </section>
 
@@ -531,6 +554,45 @@ export function SettingsScreen({
             }}
           >
             Reset
+          </button>
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={isConfirmingDefaults}
+        labelledBy="defaults-title"
+        describedBy="defaults-body"
+        onCancel={() => {
+          setConfirmingDefaults(false);
+        }}
+      >
+        <h2 class="dialog__title" id="defaults-title">
+          Restore default settings?
+        </h2>
+        <p class="dialog__body" id="defaults-body">
+          Every setting goes back to how the app started: round rules, theme, suit colors, sound and
+          vibration. Best scores stay as they are.
+        </p>
+        <div class="dialog__actions">
+          <button
+            type="button"
+            class="button button--text"
+            onClick={() => {
+              setConfirmingDefaults(false);
+            }}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="button button--text"
+            onClick={() => {
+              onChange(DEFAULT_SETTINGS);
+              setConfirmingDefaults(false);
+              setHasRestoredDefaults(true);
+            }}
+          >
+            Restore
           </button>
         </div>
       </Dialog>

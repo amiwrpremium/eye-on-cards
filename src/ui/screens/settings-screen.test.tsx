@@ -321,6 +321,43 @@ describe('SettingsScreen', () => {
     expect(dialog.open).toBe(false);
   });
 
+  test('restores every setting to its default after asking', () => {
+    const custom = {
+      ...DEFAULT_SETTINGS,
+      theme: 'dark',
+      sound: false,
+      round: { ...DEFAULT_SETTINGS.round, decks: 6, depth: 50, answerMs: 3000 },
+    } as const;
+    const props = renderSettings({ settings: custom });
+    fireEvent.click(screen.getByRole('button', { name: 'Restore default settings' }));
+    const dialog = screen.getByRole('dialog', { name: 'Restore default settings?' });
+    expect(dialog.textContent).toContain('Best scores stay as they are.');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Restore' }));
+    expect(props.onChange).toHaveBeenCalledWith(DEFAULT_SETTINGS);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('Settings restored')).toBeDefined();
+  });
+
+  test('keeps the settings when restoring defaults is cancelled, by button or with Escape', () => {
+    const props = renderSettings();
+    fireEvent.click(screen.getByRole('button', { name: 'Restore default settings' }));
+    fireEvent.click(
+      within(screen.getByRole('dialog', { name: 'Restore default settings?' })).getByRole(
+        'button',
+        { name: 'Cancel' },
+      ),
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Restore default settings' }));
+    const dialog = screen.getByRole<HTMLDialogElement>('dialog', {
+      name: 'Restore default settings?',
+    });
+    fireEvent(dialog, new Event('cancel', { cancelable: true }));
+    expect(dialog.open).toBe(false);
+    expect(props.onChange).not.toHaveBeenCalled();
+    expect(screen.queryByText('Settings restored')).toBeNull();
+  });
+
   test('offers the browser install prompt', () => {
     const onInstall = mock();
     renderSettings({ install: { kind: 'prompt', onInstall } });

@@ -128,6 +128,20 @@
   padding: var(--space-2) var(--space-4);
 }
 
+/* A row with its buttons under the text, and a status after them. */
+.settings-row--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
+.settings-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .settings-row__text {
   display: flex;
   flex-direction: column;

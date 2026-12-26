@@ -12,6 +12,8 @@ import {
   configLabel,
   deckHint,
   deckLabel,
+  depthHint,
+  depthLabel,
   formatDuration,
   formatSeconds,
   frequencyLabel,
@@ -30,6 +32,12 @@ import {
 } from './format.ts';
 
 describe('format', () => {
+  test('shoe depth', () => {
+    expect(depthLabel(75)).toBe('75%');
+    expect(depthHint({ decks: 1, depth: 100 })).toBe('all 52 cards');
+    expect(depthHint({ decks: 8, depth: 75 })).toBe('75%, 312 of 416 cards');
+  });
+
   test('answer time', () => {
     expect([answerTimeHint(5000), answerTimeHint(2500)]).toEqual([
       '5 s to answer',

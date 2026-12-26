@@ -1,5 +1,5 @@
 import type { Frequency, QuestionMix, RoundConfig, Speed } from '../domain/rules.ts';
-import { shoeSize, speedFor } from '../domain/rules.ts';
+import { cardsDealt, shoeSize, speedFor } from '../domain/rules.ts';
 
 const SPEED_LABELS: Readonly<Record<Speed, string>> = {
   verySlow: 'Very slow',
@@ -16,6 +16,19 @@ export function deckLabel(decks: number): string {
 /** "6 decks, 312 cards": how long a round with this many decks is. */
 export function deckHint(decks: number): string {
   return `${deckLabel(decks)}, ${shoeSize(decks)} cards`;
+}
+
+/** "75%" */
+export function depthLabel(depth: number): string {
+  return `${depth}%`;
+}
+
+/** "all 52 cards", or "75%, 39 of 52 cards" when only part of the shoe is dealt. */
+export function depthHint(config: Pick<RoundConfig, 'decks' | 'depth'>): string {
+  const total = shoeSize(config.decks);
+  return config.depth === 100
+    ? `all ${total} cards`
+    : `${depthLabel(config.depth)}, ${cardsDealt(config)} of ${total} cards`;
 }
 
 /** "5 s to answer" */

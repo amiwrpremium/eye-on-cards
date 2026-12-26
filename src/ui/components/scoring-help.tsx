@@ -2,7 +2,7 @@ import type { JSX } from 'preact';
 
 import { choiceCount } from '../../domain/questions.ts';
 import {
-  ANSWER_TIME_MS,
+  DEFAULT_ROUND_CONFIG,
   DECK_RANGE,
   RECENT_CARDS_SKIPPED,
   WHICH_CARD_CHOICES,
@@ -19,9 +19,18 @@ function countChances(): string {
   return `${countChance(min)}, ${countChance(min + 1)} and so on, up to ${countChance(max)}`;
 }
 
+interface ScoringHelpProps {
+  /** The round's time to answer, to name it. Left out, the help talks about any round. */
+  readonly answerMs?: number;
+}
+
 /** How every number on the results screen is worked out. */
-export function ScoringHelp(): JSX.Element {
-  const answerTime = formatDuration(ANSWER_TIME_MS);
+export function ScoringHelp({ answerMs }: ScoringHelpProps): JSX.Element {
+  const answerTime =
+    answerMs === undefined
+      ? `the answer time (${formatDuration(DEFAULT_ROUND_CONFIG.answerMs)} unless you change it)`
+      : formatDuration(answerMs);
+  const timeUp = answerMs === undefined ? 'the answer time' : `the ${formatDuration(answerMs)}`;
   return (
     <dl class="scoring-help">
       <dt>Score</dt>
@@ -56,7 +65,7 @@ export function ScoringHelp(): JSX.Element {
       <dd>Which-card questions where you picked the wrong card. Only in mixed rounds.</dd>
 
       <dt>No answer</dt>
-      <dd>Questions where the {answerTime} ran out.</dd>
+      <dd>Questions where {timeUp} ran out.</dd>
 
       <dt>Average answer time</dt>
       <dd>How long you took to answer, on average, over the questions you answered.</dd>

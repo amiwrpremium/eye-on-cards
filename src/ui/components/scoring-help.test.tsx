@@ -27,9 +27,20 @@ describe('ScoringHelp', () => {
     );
   });
 
-  test('uses the real answer time and recent-card rule', () => {
+  test('uses the default answer time and the recent-card rule', () => {
     render(<ScoringHelp />);
-    expect(screen.getByText(/No answer within 5 seconds counts as wrong/)).toBeDefined();
+    expect(
+      screen.getByText(
+        /No answer within the answer time \(5 seconds unless you change it\) counts as wrong/,
+      ),
+    ).toBeDefined();
+    expect(screen.getByText('Questions where the answer time ran out.')).toBeDefined();
     expect(screen.getByText(/never about the last 2 cards dealt/)).toBeDefined();
+  });
+
+  test("names a round's own answer time", () => {
+    render(<ScoringHelp answerMs={3000} />);
+    expect(screen.getByText(/No answer within 3 seconds counts as wrong/)).toBeDefined();
+    expect(screen.getByText('Questions where the 3 seconds ran out.')).toBeDefined();
   });
 });

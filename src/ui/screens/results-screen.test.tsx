@@ -235,6 +235,8 @@ describe('ResultsScreen', () => {
     const dialog = screen.getByRole<HTMLDialogElement>('dialog', { name: 'How scores work' });
     expect(dialog.open).toBe(true);
     expect(within(dialog).getByText(/Your score with luck taken out/)).toBeDefined();
+    // The round's own answer time, not the general wording How to play uses.
+    expect(within(dialog).getByText(/No answer within 5 seconds counts as wrong/)).toBeDefined();
     expect(
       within(dialog).getByRole('heading', { name: 'How scores work' }).hasAttribute('autofocus'),
     ).toBe(true);

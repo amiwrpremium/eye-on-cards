@@ -95,6 +95,18 @@ for (const scheme of ['light', 'dark'] as const) {
       await expectNoViolations(page);
     });
 
+    test('Restoring a backup', async ({ page }) => {
+      await openHome(page);
+      await page.getByRole('button', { name: 'Settings' }).click();
+      await page.locator('input[type="file"]').setInputFiles({
+        name: 'backup.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify({ format: 'eye-on-cards-backup', version: 1 })),
+      });
+      await expect(page.getByRole('dialog', { name: 'Restore this backup?' })).toBeVisible();
+      await expectNoViolations(page);
+    });
+
     test('Dealing', async ({ page }) => {
       await openHome(page);
       await startRound(page);

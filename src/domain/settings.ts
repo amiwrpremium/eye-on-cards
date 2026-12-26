@@ -2,6 +2,7 @@ import {
   ANSWER_MS_RANGE,
   CARD_MS_RANGE,
   DEFAULT_ROUND_CONFIG,
+  DEPTH_RANGE,
   FIRST_QUESTION_RANGE,
   QUESTION_GAP_RANGE,
   isDeckCount,
@@ -71,10 +72,10 @@ function parseRoundConfig(value: unknown): RoundConfig {
     return DEFAULT_ROUND_CONFIG;
   }
   const record = value as Record<string, unknown>;
-  const { decks, cardMs, answerMs, firstQuestion, questionMix } = record;
+  const { decks, depth, cardMs, answerMs, firstQuestion, questionMix } = record;
   return {
     decks: isDeckCount(decks) ? decks : DEFAULT_ROUND_CONFIG.decks,
-    depth: DEFAULT_ROUND_CONFIG.depth,
+    depth: isInRange(depth, DEPTH_RANGE) ? depth : DEFAULT_ROUND_CONFIG.depth,
     cardMs: isInRange(cardMs, CARD_MS_RANGE) ? cardMs : DEFAULT_ROUND_CONFIG.cardMs,
     answerMs: isInRange(answerMs, ANSWER_MS_RANGE) ? answerMs : DEFAULT_ROUND_CONFIG.answerMs,
     firstQuestion: isInRange(firstQuestion, FIRST_QUESTION_RANGE)

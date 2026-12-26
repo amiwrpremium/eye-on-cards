@@ -100,6 +100,9 @@ describe('parseSettings', () => {
     [{ firstQuestion: 8.5 }],
     [{ minGap: 6, maxGap: 4 }],
     [{ minGap: 3 }],
+    [{ depth: 20 }],
+    [{ depth: 105 }],
+    [{ depth: 72 }],
     [{ answerMs: 1500 }],
     [{ answerMs: 15_500 }],
     [{ answerMs: 2250 }],
@@ -109,6 +112,10 @@ describe('parseSettings', () => {
 
   test.each([1, 4, 5, 8])('keeps %p decks', (decks) => {
     expect(parseSettings({ round: { decks } }).round.decks).toBe(decks);
+  });
+
+  test.each([25, 50, 85, 100])('keeps a shoe depth of %p%', (depth) => {
+    expect(parseSettings({ round: { depth } }).round.depth).toBe(depth);
   });
 
   test.each([2000, 3500, 15_000])('keeps an answer time of %p ms', (answerMs) => {

@@ -72,7 +72,8 @@ four and asks which has been played the most, or not yet.
 monitoring with Prometheus, Loki, Tempo and Grafana that keeps nothing about the people playing;
 see [docs/self-hosting.md](docs/self-hosting.md).
 
-- No account, no tracking: settings and best scores stay on your device.
+- No account, no tracking: settings and best scores stay on your device. Export them to a file,
+  and import it to restore them or move them to another device.
 - Choose the decks, how much of the shoe is dealt, the speed, the time to answer, when the first
   question comes, how often questions follow and whether to mix in which-card questions: with
   buttons, or any value with a slider. Every setting explains itself behind an info button.

@@ -77,6 +77,18 @@ test.describe('Settings', () => {
     );
   });
 
+  test('sets the answer time with buttons or the slider', async ({ page }) => {
+    const time = page.getByRole('group', { name: /^Answer time/ });
+    await expect(time).toHaveAccessibleName('Answer time · 5 s to answer');
+    await time.getByRole('radio', { name: '8 s to answer' }).check();
+    await expect(time).toHaveAccessibleName('Answer time · 8 s to answer');
+    await time.getByRole('slider', { name: 'Seconds to answer' }).press('Home');
+    await expect(time).toHaveAccessibleName('Answer time · 2 s to answer');
+    await expect(time.getByRole('radio', { checked: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(page.getByRole('region', { name: 'Round rules' })).toContainText('2 s to answer');
+  });
+
   test('sets when questions start and how far apart they are with sliders', async ({ page }) => {
     const first = page.getByRole('group', { name: /^First question after/ });
     await first.getByRole('slider', { name: 'Cards before the first question' }).press('Home');

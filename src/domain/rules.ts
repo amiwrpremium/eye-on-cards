@@ -7,6 +7,8 @@
  * @module
  */
 
+import { CARDS_PER_DECK } from './cards.ts';
+
 /** A setting a slider can set to any whole number from `min` to `max`, in steps of `step`. */
 export interface Range {
   readonly min: number;
@@ -141,6 +143,11 @@ export interface QuestionSchedule {
 
 export function questionSchedule(config: RoundConfig): QuestionSchedule {
   return { firstAfter: config.firstQuestion, minGap: config.minGap, maxGap: config.maxGap };
+}
+
+/** Cards in a shoe of this many decks. */
+export function shoeSize(decks: number): number {
+  return decks * CARDS_PER_DECK;
 }
 
 /** Whether `value` is one of the values a setting's slider can take. */

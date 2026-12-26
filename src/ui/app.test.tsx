@@ -171,7 +171,7 @@ describe('App', () => {
     await playPerfectRound(services);
     expect(location.hash).toBe('#/results');
     expect(screen.getByText('New best!')).toBeDefined();
-    expect(services.preferences.loadBestScores()).toEqual({ '1-1500-8-3-5-counts': 100 });
+    expect(services.preferences.loadBestScores()).toEqual({ '1-1500-8-3-5-counts-5000': 100 });
 
     const back = spyOn(history, 'back').mockImplementation(() => {
       history.replaceState({ depth: 0 }, '', '#/');
@@ -358,7 +358,7 @@ describe('App', () => {
 
   test('resets best scores from Settings', () => {
     const services = createTestServices(SEED);
-    services.preferences.saveBestScores({ '1-1500-8-3-5-counts': 80 });
+    services.preferences.saveBestScores({ '1-1500-8-3-5-counts-5000': 80 });
     renderApp(services);
     expect(screen.getByText('80%')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));

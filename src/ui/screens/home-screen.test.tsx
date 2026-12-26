@@ -14,7 +14,7 @@ function renderHome(overrides: Partial<HomeScreenProps> = {}): HomeScreenProps {
       maxGap: 5,
       questionMix: 'counts',
     },
-    bestScores: { '1-1500-8-3-5-counts': 84 },
+    bestScores: { '1-1500-8-3-5-counts-5000': 84 },
     theme: 'light',
     onEditRules: mock(),
     onToggleTheme: mock(),

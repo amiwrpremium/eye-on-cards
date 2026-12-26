@@ -7,7 +7,7 @@ const STANDARD: RoundConfig = DEFAULT_ROUND_CONFIG;
 const HARD: RoundConfig = {
   decks: 4,
   cardMs: 800,
-  answerMs: 5000,
+  answerMs: 3000,
   firstQuestion: 16,
   minGap: 2,
   maxGap: 3,
@@ -17,7 +17,7 @@ const HARD: RoundConfig = {
 const CUSTOM: RoundConfig = {
   decks: 2,
   cardMs: 1300,
-  answerMs: 5000,
+  answerMs: 7500,
   firstQuestion: 21,
   minGap: 1,
   maxGap: 10,
@@ -26,30 +26,30 @@ const CUSTOM: RoundConfig = {
 
 describe('scoreKey', () => {
   test('combines every round setting, exact values included', () => {
-    expect(scoreKey(STANDARD)).toBe('1-1500-8-3-5-counts');
-    expect(scoreKey(HARD)).toBe('4-800-16-2-3-mixed');
-    expect(scoreKey(CUSTOM)).toBe('2-1300-21-1-10-counts');
+    expect(scoreKey(STANDARD)).toBe('1-1500-8-3-5-counts-5000');
+    expect(scoreKey(HARD)).toBe('4-800-16-2-3-mixed-3000');
+    expect(scoreKey(CUSTOM)).toBe('2-1300-21-1-10-counts-7500');
   });
 });
 
 describe('recordScore', () => {
   test('saves the first score for a combination', () => {
     expect(recordScore({}, STANDARD, 70)).toEqual({
-      scores: { '1-1500-8-3-5-counts': 70 },
+      scores: { '1-1500-8-3-5-counts-5000': 70 },
       isNewBest: true,
       previousBest: null,
     });
   });
 
   test('replaces a lower best', () => {
-    const update = recordScore({ '1-1500-8-3-5-counts': 70 }, STANDARD, 82);
-    expect(update.scores).toEqual({ '1-1500-8-3-5-counts': 82 });
+    const update = recordScore({ '1-1500-8-3-5-counts-5000': 70 }, STANDARD, 82);
+    expect(update.scores).toEqual({ '1-1500-8-3-5-counts-5000': 82 });
     expect(update.isNewBest).toBe(true);
     expect(update.previousBest).toBe(70);
   });
 
   test('keeps a higher or equal best', () => {
-    const scores = { '1-1500-8-3-5-counts': 90 } as const;
+    const scores = { '1-1500-8-3-5-counts-5000': 90 } as const;
     expect(recordScore(scores, STANDARD, 90)).toEqual({
       scores,
       isNewBest: false,
@@ -58,24 +58,43 @@ describe('recordScore', () => {
   });
 
   test('keeps every exact combination apart', () => {
-    const update = recordScore({ '1-1500-8-3-5-counts': 90 }, HARD, 40);
-    expect(update.scores).toEqual({ '1-1500-8-3-5-counts': 90, '4-800-16-2-3-mixed': 40 });
+    const update = recordScore({ '1-1500-8-3-5-counts-5000': 90 }, HARD, 40);
+    expect(update.scores).toEqual({
+      '1-1500-8-3-5-counts-5000': 90,
+      '4-800-16-2-3-mixed-3000': 40,
+    });
     expect(bestFor(update.scores, { ...STANDARD, cardMs: 1400 })).toBeNull();
     expect(bestFor(update.scores, { ...STANDARD, firstQuestion: 9 })).toBeNull();
     expect(bestFor(update.scores, { ...STANDARD, maxGap: 6 })).toBeNull();
     expect(bestFor(update.scores, { ...STANDARD, questionMix: 'mixed' })).toBeNull();
+    expect(bestFor(update.scores, { ...STANDARD, answerMs: 5500 })).toBeNull();
   });
 });
 
 describe('parseBestScores', () => {
   test('keeps valid entries, custom values included', () => {
     const scores = {
-      '1-1500-8-3-5-counts': 84,
-      '4-800-16-2-3-mixed': 0,
-      '2-1300-21-1-10-counts': 100,
-      '8-10000-30-1-10-mixed': 55,
+      '1-1500-8-3-5-counts-5000': 84,
+      '4-800-16-2-3-mixed-3000': 0,
+      '2-1300-21-1-10-counts-7500': 100,
+      '8-10000-30-1-10-mixed-15000': 55,
     };
     expect(parseBestScores(scores)).toEqual(scores);
+  });
+
+  test('reads keys saved before answer time as 5 seconds', () => {
+    const scores = parseBestScores({ '1-1500-8-3-5-counts': 84, '4-800-16-2-3-mixed': 40 });
+    expect(scores).toEqual({ '1-1500-8-3-5-counts-5000': 84, '4-800-16-2-3-mixed-5000': 40 });
+    expect(bestFor(scores, STANDARD)).toBe(84);
+  });
+
+  test('keeps the higher score when an old key and a new one name the same rules', () => {
+    expect(parseBestScores({ '1-1500-8-3-5-counts-5000': 70, '1-1500-8-3-5-counts': 84 })).toEqual({
+      '1-1500-8-3-5-counts-5000': 84,
+    });
+    expect(parseBestScores({ '1-1500-8-3-5-counts': 84, '1-1500-8-3-5-counts-5000': 90 })).toEqual({
+      '1-1500-8-3-5-counts-5000': 90,
+    });
   });
 
   test('drops keys that name a setting instead of giving its number', () => {
@@ -99,6 +118,9 @@ describe('parseBestScores', () => {
         '1-1500-8-3-5-which': 50,
         '1-1500-8-3-5': 50,
         '1-1500-8-3-5-counts-extra': 50,
+        '1-1500-8-3-5-counts-1500': 50,
+        '1-1500-8-3-5-counts-15500': 50,
+        '1-1500-8-3-5-counts-2250': 50,
         '1-1500-9-3-5-counts': 101,
         '1-1500-10-3-5-counts': -1,
         '1-1500-11-3-5-counts': '9',
@@ -108,8 +130,8 @@ describe('parseBestScores', () => {
   });
 
   test('writes every key it keeps the way scoreKey does', () => {
-    expect(Object.keys(parseBestScores({ '01-1500-08-3-5-counts': 60 }))).toEqual([
-      '1-1500-8-3-5-counts',
+    expect(Object.keys(parseBestScores({ '01-1500-08-3-5-counts-03000': 60 }))).toEqual([
+      '1-1500-8-3-5-counts-3000',
     ]);
   });
 

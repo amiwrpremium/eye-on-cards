@@ -22,8 +22,8 @@ describe('preferences', () => {
   test('saves, loads and clears best scores', () => {
     const store = new MemoryStore();
     const preferences = createPreferencesRepository(store);
-    preferences.saveBestScores({ '2-800-8-3-5-mixed': 75 });
-    expect(preferences.loadBestScores()).toEqual({ '2-800-8-3-5-mixed': 75 });
+    preferences.saveBestScores({ '2-800-8-3-5-mixed-3000': 75 });
+    expect(preferences.loadBestScores()).toEqual({ '2-800-8-3-5-mixed-3000': 75 });
     preferences.clearBestScores();
     expect(store.get(STORAGE_KEYS.bestScores)).toBeNull();
     expect(preferences.loadBestScores()).toEqual({});

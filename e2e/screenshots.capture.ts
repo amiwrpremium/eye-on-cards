@@ -175,7 +175,12 @@ test.describe('Phone', () => {
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
     await capture(page, 'phone/light/settings', { isFullPage: true });
     await page.getByRole('button', { name: 'About Questions' }).click();
-    await expect(page.getByText(/between one question and the next/)).toBeVisible();
+    const tip = page.getByText(/between one question and the next/);
+    await expect(tip).toBeVisible();
+    // The tip opens below its button: centre it, so all of it is on screen however long Settings grows.
+    await tip.evaluate((element) => {
+      element.scrollIntoView({ block: 'center' });
+    });
     await capture(page, 'phone/light/setting-tip');
   });
 

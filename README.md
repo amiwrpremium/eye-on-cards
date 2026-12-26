@@ -73,9 +73,9 @@ monitoring with Prometheus, Loki, Tempo and Grafana that keeps nothing about the
 see [docs/self-hosting.md](docs/self-hosting.md).
 
 - No account, no tracking: settings and best scores stay on your device.
-- Choose the decks, the speed, the time to answer, when the first question comes, how often
-  questions follow and whether to mix in which-card questions: with buttons, or any value with a
-  slider. Every setting explains itself behind an info button.
+- Choose the decks, how much of the shoe is dealt, the speed, the time to answer, when the first
+  question comes, how often questions follow and whether to mix in which-card questions: with
+  buttons, or any value with a slider. Every setting explains itself behind an info button.
 - Answers go from 0 up to the number of decks, and a lightbulb on the results explains how every
   score is worked out.
 - A skill score beside the raw score takes out what tapping at random would get.

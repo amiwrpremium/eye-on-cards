@@ -17,15 +17,15 @@ flowchart LR
 
 ## Layers
 
-| Layer            | Knows about                    | Contents                                                                                   |
-| ---------------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
-| `domain`         | nothing else                   | Cards, shuffling, question schedule and choice, the round state machine, scoring, settings |
-| `application`    | `domain`                       | Ports (interfaces) for time, storage, sound and haptics; the round controller; preferences |
-| `infrastructure` | `application`, `domain`        | Adapters for `setTimeout`, `localStorage`, Web Audio, vibration, theme, install, updates   |
-| `ui`             | `application`, `domain`, infra | Components, screens, hooks, routing and Web Animations                                     |
-| `bootstrap`      | everything                     | Builds the real services and renders the app (the only place that wires adapters to ports) |
-| `theme-boot`     | `application`, infra           | A second, tiny entry inlined into the page head to apply the saved theme before paint      |
-| `offline`, `sw`  | nothing else                   | Cache-first rules and the service worker that uses them                                    |
+| Layer            | Knows about                    | Contents                                                                                                 |
+| ---------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `domain`         | nothing else                   | Cards, shuffling, question schedule and choice, the round state machine, scoring, settings, backups      |
+| `application`    | `domain`                       | Ports (interfaces) for time, storage, sound and haptics; the round controller; preferences               |
+| `infrastructure` | `application`, `domain`        | Adapters for `setTimeout`, `localStorage`, Web Audio, vibration, theme, install, updates, file downloads |
+| `ui`             | `application`, `domain`, infra | Components, screens, hooks, routing and Web Animations                                                   |
+| `bootstrap`      | everything                     | Builds the real services and renders the app (the only place that wires adapters to ports)               |
+| `theme-boot`     | `application`, infra           | A second, tiny entry inlined into the page head to apply the saved theme before paint                    |
+| `offline`, `sw`  | nothing else                   | Cache-first rules and the service worker that uses them                                                  |
 
 ## How a round runs
 

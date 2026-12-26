@@ -8,6 +8,7 @@ function renderHome(overrides: Partial<HomeScreenProps> = {}): HomeScreenProps {
     round: {
       decks: 1,
       cardMs: 1500,
+      answerMs: 5000,
       firstQuestion: 8,
       minGap: 3,
       maxGap: 5,
@@ -47,6 +48,7 @@ describe('HomeScreen', () => {
       round: {
         decks: 4,
         cardMs: 800,
+        answerMs: 5000,
         firstQuestion: 16,
         minGap: 2,
         maxGap: 3,

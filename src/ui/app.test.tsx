@@ -73,6 +73,7 @@ describe('App', () => {
       round: {
         decks: 2,
         cardMs: 2500,
+        answerMs: 5000,
         firstQuestion: 8,
         minGap: 3,
         maxGap: 5,
@@ -119,6 +120,7 @@ describe('App', () => {
     expect(services.preferences.loadSettings().round).toEqual({
       decks: 3,
       cardMs: 2500,
+      answerMs: 5000,
       firstQuestion: 16,
       minGap: 2,
       maxGap: 3,

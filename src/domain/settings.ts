@@ -74,6 +74,7 @@ function parseRoundConfig(value: unknown): RoundConfig {
   return {
     decks: isDeckCount(decks) ? decks : DEFAULT_ROUND_CONFIG.decks,
     cardMs: isInRange(cardMs, CARD_MS_RANGE) ? cardMs : DEFAULT_ROUND_CONFIG.cardMs,
+    answerMs: DEFAULT_ROUND_CONFIG.answerMs,
     firstQuestion: isInRange(firstQuestion, FIRST_QUESTION_RANGE)
       ? firstQuestion
       : DEFAULT_ROUND_CONFIG.firstQuestion,

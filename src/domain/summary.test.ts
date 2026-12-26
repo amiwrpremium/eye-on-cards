@@ -8,6 +8,7 @@ import { leastCommonMultiple, percentOf, summarize } from './summary.ts';
 const config: RoundConfig = {
   decks: 4,
   cardMs: 800,
+  answerMs: 5000,
   firstQuestion: 8,
   minGap: 3,
   maxGap: 5,

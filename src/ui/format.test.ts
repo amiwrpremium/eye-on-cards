@@ -76,6 +76,7 @@ describe('format', () => {
       questionsSummary({
         decks: 1,
         cardMs: 1500,
+        answerMs: 5000,
         firstQuestion: 12,
         minGap: 5,
         maxGap: 8,
@@ -102,6 +103,7 @@ describe('format', () => {
       questionsSummary({
         decks: 1,
         cardMs: 1500,
+        answerMs: 5000,
         firstQuestion: 8,
         minGap: 2,
         maxGap: 3,
@@ -114,6 +116,7 @@ describe('format', () => {
     const fast: RoundConfig = {
       decks: 2,
       cardMs: 800,
+      answerMs: 5000,
       firstQuestion: 8,
       minGap: 3,
       maxGap: 5,

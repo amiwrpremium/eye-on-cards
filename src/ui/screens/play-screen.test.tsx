@@ -21,6 +21,7 @@ const SEED = 7;
 const ONE_DECK: RoundConfig = {
   decks: 1,
   cardMs: 1500,
+  answerMs: 5000,
   firstQuestion: 8,
   minGap: 3,
   maxGap: 5,
@@ -305,6 +306,7 @@ describe('PlayScreen', () => {
       const { advance } = setup({
         decks,
         cardMs: 1500,
+        answerMs: 5000,
         firstQuestion: 8,
         minGap: 3,
         maxGap: 5,
@@ -324,6 +326,7 @@ describe('PlayScreen', () => {
     const { advance, expected, props } = setup({
       decks: 1,
       cardMs: 800,
+      answerMs: 5000,
       firstQuestion: 8,
       minGap: 3,
       maxGap: 5,

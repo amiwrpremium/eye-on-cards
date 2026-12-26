@@ -225,7 +225,7 @@ export function ResultsScreen({
           How scores work
         </h2>
         {/* Only while open, so the results' own labels aren't repeated in the page. */}
-        {isScoringHelpOpen && <ScoringHelp />}
+        {isScoringHelpOpen && <ScoringHelp answerMs={summary.config.answerMs} />}
         <div class="dialog__actions">
           <button
             type="button"

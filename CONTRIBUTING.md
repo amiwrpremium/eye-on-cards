@@ -33,13 +33,20 @@ If you change the `Dockerfile`, `compose.yaml` or `docker/`, also run `make dock
 
 `make ci` runs both.
 
-## Commits and pull requests
+## Branches, commits and pull requests
 
-- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org):
-  `feat: …`, `fix: …`, `docs: …`, `refactor: …`, `test: …`, `build: …`, `ci: …`, `chore: …`.
-  The commit hook checks them.
-- Keep commits small and focused; one idea per commit.
-- Pull request titles follow the same format, since squash merges use the title.
+- Every change gets its own branch off `master`, named after its type: `feat/answer-time`,
+  `fix/timer-in-safari`, `docs/game-rules`, `ci/macos-job`. Nothing is committed to `master`
+  directly.
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), with a
+  scope where one fits: `feat(settings): …`, `fix(round): …`, `docs: …`, `refactor: …`,
+  `test(e2e): …`, `build: …`, `ci(github): …`, `chore: …`. The commit hook checks them.
+- Keep commits small and focused, one idea each, and make every commit build and pass its tests
+  on its own.
+- Pull request titles follow the same format. The template asks what changed, why and how it was
+  checked.
+- Feature pull requests are merged with **Rebase and merge**, so each commit lands on `master` as
+  it is. Renovate's and release-please's pull requests are squashed, so they land as one commit.
 - `feat` and `fix` commits appear in the changelog and decide the next version.
 
 ## Reporting a security problem

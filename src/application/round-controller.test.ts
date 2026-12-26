@@ -20,6 +20,7 @@ import {
 
 const CONFIG: RoundConfig = {
   decks: 1,
+  depth: 100,
   cardMs: 1500,
   answerMs: 5000,
   firstQuestion: 8,
@@ -277,6 +278,7 @@ describe('RoundController', () => {
     const { controller, scheduler } = setup({
       config: {
         decks: 2,
+        depth: 100,
         cardMs: 800,
         answerMs: 5000,
         firstQuestion: 8,

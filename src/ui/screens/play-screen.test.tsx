@@ -19,6 +19,7 @@ import { PlayScreen, type PlayScreenProps } from './play-screen.tsx';
 const SEED = 7;
 const ONE_DECK: RoundConfig = {
   decks: 1,
+  depth: 100,
   cardMs: 1500,
   answerMs: 5000,
   firstQuestion: 8,
@@ -313,6 +314,7 @@ describe('PlayScreen', () => {
     async (decks, columns) => {
       const { advance } = setup({
         decks,
+        depth: 100,
         cardMs: 1500,
         answerMs: 5000,
         firstQuestion: 8,
@@ -333,6 +335,7 @@ describe('PlayScreen', () => {
   test('plays a whole round and reports the result', async () => {
     const { advance, expected, props } = setup({
       decks: 1,
+      depth: 100,
       cardMs: 800,
       answerMs: 5000,
       firstQuestion: 8,

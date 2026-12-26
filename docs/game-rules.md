@@ -24,12 +24,13 @@ numbers live in [`src/domain/rules.ts`](../src/domain/rules.ts).
 
 <img src="screenshots/phone/light/settings.png" width="180" align="right" alt="The round rules in Settings">
 
-All six are in **Settings → Round**; Home shows a summary with a Change button. Each has an info
+All seven are in **Settings → Round**; Home shows a summary with a Change button. Each has an info
 button that explains it. Best scores are kept separately for every exact combination.
 
 | Rule                 | Buttons                                                              | Slider                             | Default |
 | -------------------- | -------------------------------------------------------------------- | ---------------------------------- | ------- |
 | Decks                | 1, 2, 3, 4                                                           | 1 to 8 decks                       | 1       |
+| Shoe depth           | 50%, 75%, 100%                                                       | 25% to 100%, in steps of 5%        | 100%    |
 | Speed                | Very fast 0.5 s, Fast 0.8 s, Normal 1.5 s, Slow 2.5 s, Very slow 4 s | 0.3 s to 10 s, in steps of 0.1 s   | Normal  |
 | Answer time          | 3 s, 5 s, 8 s                                                        | 2 s to 15 s, in steps of 0.5 s     | 5 s     |
 | First question after | 4, 8, 12 or 16 cards                                                 | 3 to 30 cards                      | 8       |
@@ -41,6 +42,9 @@ Buttons and sliders all run from the smallest value on the left to the largest o
 
 - **Decks** go up to 8, a full casino shoe of 416 cards. Settings shows the round's number of
   cards beside "Decks". Eight decks at Normal speed deal for about 12 minutes, before questions.
+- **Shoe depth** is how much of the shoe is dealt before the round ends. Below 100%, the round
+  stops before the last cards, like a casino that reshuffles early, so the end of the shoe is no
+  cue. Settings shows how many cards that is, such as "75%, 312 of 416 cards".
 - **Speed** is how long each card stays on screen. Settings shows the seconds on each button and
   the chosen speed's name beside "Speed", or the exact time for a custom one. The shortest time,
   the fastest deal, is on the left. Every card is followed by a 0.25 s blank.
@@ -129,8 +133,8 @@ With **Question types: Mixed**, about half the questions show four cards instead
 - Mistakes are split into "said too few", "said too many", "wrong card" (in mixed rounds) and "no
   answer".
 - The best score is kept for each exact combination of round rules, slider values included, so
-  1.3 s per card has its own best apart from 1.5 s. Best scores from before answer time count as
-  5 seconds, the only answer time there was then.
+  1.3 s per card has its own best apart from 1.5 s. Best scores from before answer time and shoe
+  depth count as 5 seconds and the whole shoe, the only rules there were then.
 - **How scores work**, behind the lightbulb on the results screen and on How to play, explains
   every number.
 - Rounds that are stopped don't count.

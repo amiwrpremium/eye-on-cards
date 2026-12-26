@@ -45,6 +45,14 @@ export function createBackup(
   return `${JSON.stringify(file, null, 2)}\n`;
 }
 
+/** "eye-on-cards-backup-2026-12-26.json", dated by the device's own calendar. */
+export function backupFileName(date: Date): string {
+  const day = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, '0'))
+    .join('-');
+  return `eye-on-cards-backup-${day}.json`;
+}
+
 function parseJson(text: string): unknown {
   try {
     return JSON.parse(text) as unknown;

@@ -22,7 +22,7 @@ import {
   type QuestionPicker,
 } from './questions.ts';
 import type { Random } from './random.ts';
-import { ANSWER_TIME_MS, questionSchedule, type RoundConfig } from './rules.ts';
+import { questionSchedule, type RoundConfig } from './rules.ts';
 import { planQuestions } from './schedule.ts';
 import { createShoe } from './shoe.ts';
 
@@ -157,7 +157,7 @@ export function answer(state: RoundState, given: number, answerMs: number): Roun
   if (state.phase !== 'asking' || !isAnswerFor(state.question, given, state.config.decks)) {
     return state;
   }
-  if (answerMs >= ANSWER_TIME_MS) {
+  if (answerMs >= state.config.answerMs) {
     return record(state, null, null);
   }
   return record(state, given, Math.max(0, answerMs));

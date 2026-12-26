@@ -20,7 +20,7 @@ import {
   expireQuestion,
   type RoundState,
 } from './round.ts';
-import { ANSWER_TIME_MS, DECK_COUNTS, type RoundConfig } from './rules.ts';
+import { DECK_COUNTS, type RoundConfig } from './rules.ts';
 
 const ONE_DECK: RoundConfig = {
   decks: 1,
@@ -205,8 +205,15 @@ describe('answering', () => {
 
   test('treats an answer that arrives after the time limit as no answer', () => {
     const asking = untilQuestion(startRound(ONE_DECK, mulberry32(6)));
-    const state = answer(asking, 0, ANSWER_TIME_MS);
+    const state = answer(asking, 0, ONE_DECK.answerMs);
     expect(state.answers[0]).toMatchObject({ given: null, answerMs: null });
+  });
+
+  test("times answers against the round's own answer time", () => {
+    const config = { ...ONE_DECK, answerMs: 3000 };
+    const asking = untilQuestion(startRound(config, mulberry32(6)));
+    expect(answer(asking, 0, 2999).answers[0]?.answerMs).toBe(2999);
+    expect(answer(asking, 0, 3000).answers[0]).toMatchObject({ given: null, answerMs: null });
   });
 
   test('asks for the planned answer', () => {

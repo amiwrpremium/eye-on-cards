@@ -17,13 +17,7 @@ import {
   stopRound,
   type RoundState,
 } from '../domain/round.ts';
-import {
-  ANSWER_TIME_MS,
-  CARD_GAP_MS,
-  FEEDBACK_MS,
-  SHUFFLE_MS,
-  type RoundConfig,
-} from '../domain/rules.ts';
+import { CARD_GAP_MS, FEEDBACK_MS, SHUFFLE_MS, type RoundConfig } from '../domain/rules.ts';
 import type { Cancel, Haptics, Scheduler, SoundName, SoundPlayer } from './ports.ts';
 
 /** When the current phase began and how long it lasts, for progress bars. */
@@ -113,7 +107,7 @@ export class RoundController {
         return this.#after(CARD_GAP_MS, () => dealNext(this.#snapshot.state));
       }
       case 'asking': {
-        return this.#after(ANSWER_TIME_MS, () => expireQuestion(this.#snapshot.state));
+        return this.#after(state.config.answerMs, () => expireQuestion(this.#snapshot.state));
       }
       case 'feedback': {
         const ms = isCorrect(state.record) ? FEEDBACK_MS.correct : FEEDBACK_MS.wrong;

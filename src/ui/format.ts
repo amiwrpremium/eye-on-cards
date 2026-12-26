@@ -1,6 +1,5 @@
-import { RANKS, SUITS } from '../domain/cards.ts';
 import type { Frequency, QuestionMix, RoundConfig, Speed } from '../domain/rules.ts';
-import { speedFor } from '../domain/rules.ts';
+import { shoeSize, speedFor } from '../domain/rules.ts';
 
 const SPEED_LABELS: Readonly<Record<Speed, string>> = {
   verySlow: 'Very slow',
@@ -14,11 +13,9 @@ export function deckLabel(decks: number): string {
   return decks === 1 ? '1 deck' : `${decks} decks`;
 }
 
-const CARDS_PER_DECK = RANKS.length * SUITS.length;
-
 /** "6 decks, 312 cards": how long a round with this many decks is. */
 export function deckHint(decks: number): string {
-  return `${deckLabel(decks)}, ${decks * CARDS_PER_DECK} cards`;
+  return `${deckLabel(decks)}, ${shoeSize(decks)} cards`;
 }
 
 /** "5 s to answer" */

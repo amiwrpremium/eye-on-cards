@@ -23,6 +23,7 @@ import {
   isInRange,
   isQuestionMix,
   questionSchedule,
+  shoeSize,
   speedFor,
 } from './rules.ts';
 
@@ -91,6 +92,12 @@ describe('rules', () => {
       minGap: 5,
       maxGap: 8,
     });
+  });
+});
+
+describe('shoeSize', () => {
+  test('has 52 cards a deck', () => {
+    expect([shoeSize(1), shoeSize(8)]).toEqual([52, 416]);
   });
 });
 

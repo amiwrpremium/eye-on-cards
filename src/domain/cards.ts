@@ -9,6 +9,9 @@ export type Suit = (typeof SUITS)[number];
 export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'] as const;
 export type Rank = (typeof RANKS)[number];
 
+/** One of every rank in every suit. */
+export const CARDS_PER_DECK = RANKS.length * SUITS.length;
+
 export interface Card {
   readonly rank: Rank;
   readonly suit: Suit;

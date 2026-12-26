@@ -1,8 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 
-import { RANKS, SUITS, cardKey, cardName, createDeck } from './cards.ts';
+import { CARDS_PER_DECK, RANKS, SUITS, cardKey, cardName, createDeck } from './cards.ts';
 
 describe('createDeck', () => {
+  test('has CARDS_PER_DECK cards: 52', () => {
+    expect(createDeck()).toHaveLength(CARDS_PER_DECK);
+    expect(CARDS_PER_DECK).toBe(52);
+  });
+
   test('has 52 unique cards', () => {
     const deck = createDeck();
     expect(deck).toHaveLength(52);

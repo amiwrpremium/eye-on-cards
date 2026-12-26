@@ -287,6 +287,22 @@ describe('a whole round', () => {
     expect(correctCount(state)).toBe(state.schedule.length);
   });
 
+  test.each([
+    [1, 75, 39],
+    [2, 50, 52],
+    [8, 25, 104],
+  ])('with %p decks at %p% deals only %p cards and asks within them', (decks, depth, cards) => {
+    const state = playThrough({ ...MIXED, decks, depth }, decks + depth, (asking) => {
+      return trueAnswer(asking, asking.question);
+    });
+    expect(state.phase).toBe('finished');
+    expect(state.shoe).toHaveLength(cards);
+    expect(state.dealt).toBe(cards);
+    expect(state.schedule.every((position) => position <= cards)).toBe(true);
+    expect(state.answers).toHaveLength(state.schedule.length);
+    expect(correctCount(state)).toBe(state.schedule.length);
+  });
+
   test.each(DECK_COUNTS)('with %p decks mixes counts with which-card questions', (decks) => {
     const state = playThrough({ ...MIXED, decks }, decks * 11, (asking) => {
       return trueAnswer(asking, asking.question);

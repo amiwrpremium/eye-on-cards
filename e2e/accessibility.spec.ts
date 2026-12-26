@@ -107,6 +107,14 @@ for (const scheme of ['light', 'dark'] as const) {
       await expectNoViolations(page);
     });
 
+    test('Restoring the default settings', async ({ page }) => {
+      await openHome(page);
+      await page.getByRole('button', { name: 'Settings' }).click();
+      await page.getByRole('button', { name: 'Restore default settings' }).click();
+      await expect(page.getByRole('dialog', { name: 'Restore default settings?' })).toBeVisible();
+      await expectNoViolations(page);
+    });
+
     test('Dealing', async ({ page }) => {
       await openHome(page);
       await startRound(page);

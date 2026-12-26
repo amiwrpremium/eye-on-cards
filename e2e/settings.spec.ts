@@ -160,6 +160,25 @@ test.describe('Settings', () => {
     await expect(page.getByRole('switch', { name: /Vibrate/ })).not.toBeChecked();
   });
 
+  test('restores every setting to its default after asking', async ({ page }) => {
+    await page.getByRole('radio', { name: 'Dark' }).check();
+    await page.getByRole('radio', { name: '50%' }).check();
+    await page.getByRole('radio', { name: '8 s to answer' }).check();
+    await page.getByRole('button', { name: 'Restore default settings' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Restore default settings?' });
+    await expect(dialog).toContainText('Best scores stay as they are.');
+    await dialog.getByRole('button', { name: 'Restore' }).click();
+    await expect(page.getByText('Settings restored')).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'System' })).toBeChecked();
+    await expect(page.getByRole('group', { name: /^Shoe depth/ })).toHaveAccessibleName(
+      'Shoe depth · all 52 cards',
+    );
+    await page.reload();
+    await expect(page.getByRole('group', { name: /^Answer time/ })).toHaveAccessibleName(
+      'Answer time · 5 s to answer',
+    );
+  });
+
   test('asks before resetting best scores', async ({ page }) => {
     await page.getByRole('button', { name: 'Reset best scores' }).click();
     const dialog = page.getByRole('dialog', { name: 'Reset best scores?' });

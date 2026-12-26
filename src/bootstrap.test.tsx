@@ -3,6 +3,7 @@ import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
 import { render } from 'preact';
 
 import { bootstrap } from './bootstrap.tsx';
+import type { Services } from './ui/services.tsx';
 
 const mounted: HTMLElement[] = [];
 
@@ -17,19 +18,33 @@ afterEach(async () => {
   mock.restore();
 });
 
-async function boot(isServiceWorkerEnabled: boolean): Promise<void> {
+async function boot(isServiceWorkerEnabled: boolean): Promise<Services> {
   const container = document.createElement('div');
   document.body.append(container);
   mounted.push(container);
+  let services: Services | undefined;
   await act(() => {
-    bootstrap(container, { version: '9.9.9', isServiceWorkerEnabled });
+    services = bootstrap(container, { version: '9.9.9', isServiceWorkerEnabled });
   });
+  if (services === undefined) {
+    throw new Error('bootstrap returned no services');
+  }
+  return services;
 }
 
 describe('bootstrap', () => {
   test('renders the app with real browser services', async () => {
     await boot(false);
     expect(screen.getByRole('button', { name: 'Start round' })).toBeDefined();
+  });
+
+  test('saves files through the browser download', async () => {
+    const created = spyOn(URL, 'createObjectURL').mockReturnValue('blob:backup');
+    const clicked = spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const services = await boot(false);
+    services.saveFile('backup.json', '{}');
+    expect(created).toHaveBeenCalledTimes(1);
+    expect(clicked).toHaveBeenCalledTimes(1);
   });
 
   test('starts a round with the real browser services', async () => {

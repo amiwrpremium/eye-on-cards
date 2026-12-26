@@ -18,6 +18,8 @@ export interface TestServices extends Services {
   announceUpdate: (apply: ApplyUpdate) => void;
   /** Simulates the device switching between light and dark. */
   setSystemDark: (isDark: boolean) => void;
+  /** Every file the app saved, oldest first. */
+  readonly savedFiles: { readonly name: string; readonly text: string }[];
 }
 
 /** Services backed by fakes: a manual clock, recorded sounds and in-memory storage. */
@@ -27,6 +29,7 @@ export function createTestServices(seed = 42, installHelp: InstallHelp = 'none')
   const updates = createReplayChannel<ApplyUpdate>();
   const themeListeners = new Set<(isDark: boolean) => void>();
   const system = { isDark: false };
+  const savedFiles: { name: string; text: string }[] = [];
   return {
     scheduler: new ManualScheduler(),
     sound: new RecordingSound(),
@@ -65,5 +68,9 @@ export function createTestServices(seed = 42, installHelp: InstallHelp = 'none')
       }
     },
     watchLeaving: (onLeave) => watchForLeaving(onLeave),
+    savedFiles,
+    saveFile: (name, text) => {
+      savedFiles.push({ name, text });
+    },
   };
 }

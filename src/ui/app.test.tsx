@@ -368,4 +368,59 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
     expect(services.preferences.loadBestScores()).toEqual({});
   });
+
+  test('exports the settings and best scores to a dated backup file', () => {
+    const services = createTestServices(SEED);
+    services.preferences.saveBestScores({ '1-1500-8-3-5-counts-5000-100': 80 });
+    renderApp(services);
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+    expect(services.savedFiles).toHaveLength(1);
+    const [saved] = services.savedFiles;
+    expect(saved?.name).toMatch(/^eye-on-cards-backup-\d{4}-\d{2}-\d{2}\.json$/);
+    expect(JSON.parse(saved?.text ?? '')).toMatchObject({
+      appVersion: '1.2.3',
+      settings: { ...DEFAULT_SETTINGS, theme: 'dark' },
+      bestScores: { '1-1500-8-3-5-counts-5000-100': 80 },
+    });
+  });
+
+  test('restores a backup: its settings, and the higher of each best score', async () => {
+    const services = createTestServices(SEED);
+    services.preferences.saveBestScores({
+      '1-1500-8-3-5-counts-5000-100': 80,
+      '2-800-8-3-5-counts-5000-100': 60,
+    });
+    renderApp(services);
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    const backup = JSON.stringify({
+      format: 'eye-on-cards-backup',
+      version: 1,
+      settings: {
+        ...DEFAULT_SETTINGS,
+        theme: 'dark',
+        round: { ...DEFAULT_SETTINGS.round, decks: 3 },
+      },
+      bestScores: { '1-1500-8-3-5-counts-5000-100': 95, '2-800-8-3-5-counts-5000-100': 40 },
+    });
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+    fireEvent.change(input ?? document.body, {
+      target: { files: [new File([backup], 'backup.json')] },
+    });
+    await screen.findByRole('dialog', { name: 'Restore this backup?' });
+    await act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
+    });
+    expect(services.preferences.loadSettings()).toMatchObject({
+      theme: 'dark',
+      round: { decks: 3 },
+    });
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    expect(services.preferences.loadBestScores()).toEqual({
+      '1-1500-8-3-5-counts-5000-100': 95,
+      '2-800-8-3-5-counts-5000-100': 60,
+    });
+    expect(screen.getByRole('group', { name: /^Decks · 3 decks/ })).toBeDefined();
+  });
 });

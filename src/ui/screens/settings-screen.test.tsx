@@ -11,6 +11,8 @@ function renderSettings(overrides: Partial<SettingsScreenProps> = {}): SettingsS
     install: { kind: 'unavailable' },
     onChange: mock(),
     onResetScores: mock(),
+    onExport: mock(),
+    onImport: mock(),
     onBack: mock(),
     ...overrides,
   };
@@ -283,6 +285,15 @@ describe('SettingsScreen', () => {
     const props = renderSettings();
     fireEvent.click(screen.getByRole('switch', { name }));
     expect(props.onChange).toHaveBeenCalledWith({ ...DEFAULT_SETTINGS, ...patch });
+  });
+
+  test('offers to export and import a backup beside the reset', () => {
+    const props = renderSettings();
+    const data = screen.getByRole('region', { name: 'Your data' });
+    expect(within(data).getByText('Backup')).toBeDefined();
+    fireEvent.click(within(data).getByRole('button', { name: 'Export' }));
+    expect(props.onExport).toHaveBeenCalledTimes(1);
+    expect(within(data).getByRole('button', { name: 'Import' })).toBeDefined();
   });
 
   test('asks before resetting best scores', () => {

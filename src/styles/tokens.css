@@ -85,12 +85,10 @@
   --radius-lg: 28px;
   --radius-full: 999px;
 
-  /* Spacing */
+  /* Spacing: an 8 px grid. The 4 px half step is only for an icon beside its words or tight lines of text. */
   --space-1: 4px;
   --space-2: 8px;
-  --space-3: 12px;
   --space-4: 16px;
-  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
 

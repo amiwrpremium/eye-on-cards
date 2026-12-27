@@ -46,15 +46,15 @@
 .rules-tile {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  gap: var(--space-4);
+  padding: var(--space-4);
 }
 
 .rules-tile__text {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
@@ -88,7 +88,7 @@
 .home__footer {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   margin-top: auto;
 }
 
@@ -102,13 +102,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4) var(--space-4);
 }
 
 .best-tile__text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .best-tile__label {
@@ -134,7 +134,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-2) var(--space-3);
+  gap: var(--space-2) var(--space-4);
   padding: var(--space-4);
   border-radius: var(--radius-md);
   background: var(--color-primary-container);
@@ -162,7 +162,7 @@
 /* Phones with browser toolbars leave about 660 px: keep Start round on screen. */
 @media (height <= 760px) {
   .home {
-    gap: var(--space-3);
+    gap: var(--space-4);
   }
 
   .home__hero {

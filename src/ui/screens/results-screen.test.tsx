@@ -86,6 +86,11 @@ afterEach(() => {
   mock.restore();
 });
 
+/** The score counting up: shown to the eye, while screen readers get the final score. */
+function shownPercent(): string | null | undefined {
+  return document.querySelector('.score__percent > [aria-hidden="true"]')?.textContent;
+}
+
 describe('ResultsScreen', () => {
   test('shows the score, the round and the best', () => {
     renderResults([entry(1, 1, 1), entry(2, 1, 0), entry(3, 2, null)]);
@@ -126,11 +131,11 @@ describe('ResultsScreen', () => {
     await act(() => {
       frames.shift()?.(0);
     });
-    expect(screen.getByText('0%', { selector: '[aria-hidden]' })).toBeDefined();
+    expect(shownPercent()).toBe('0%');
     await act(() => {
       frames.shift()?.(10_000);
     });
-    expect(screen.getByText('100%', { selector: '[aria-hidden]' })).toBeDefined();
+    expect(shownPercent()).toBe('100%');
   });
 
   test('splits mistakes into too few, too many and no answer', () => {

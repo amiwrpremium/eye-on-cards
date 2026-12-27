@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.4.0](https://github.com/amiwrpremium/eye-on-cards/compare/v0.3.0...v0.4.0) (2026-12-27)
+
+
+### Features
+
+* **backup:** add Export and Import controls that ask before restoring ([fde122e](https://github.com/amiwrpremium/eye-on-cards/commit/fde122ea93e3143f946b763ad46012c799d3be1e))
+* **backup:** name backup files after the day they're made ([9e50247](https://github.com/amiwrpremium/eye-on-cards/commit/9e50247c65ad10ab4461cb42f88ea6c08f140a29))
+* **backup:** write and read backup files of settings and best scores ([458abc8](https://github.com/amiwrpremium/eye-on-cards/commit/458abc88e53b02f7f4db6eeab51d564263f7765e))
+* **files:** save files to the player's device through the browser's download ([56b6ace](https://github.com/amiwrpremium/eye-on-cards/commit/56b6acede9d9b036db7952e9cca50f8ad9d21918))
+* **format:** give dates and best-score counts for the backup summary ([dedb9de](https://github.com/amiwrpremium/eye-on-cards/commit/dedb9de8c5967844dfa6c4b47d1d1b518e543362))
+* **scores:** merge two sets of best scores, keeping the higher of each ([2d5f4e7](https://github.com/amiwrpremium/eye-on-cards/commit/2d5f4e74b4072aa435dce5a8d6ed35191939ac58))
+* **settings:** put backups in Your data and restore them in the app ([ccd6bd7](https://github.com/amiwrpremium/eye-on-cards/commit/ccd6bd7df35e9ea7fbee977b310a87410864f3ae))
+
+
+### Documentation
+
+* **architecture:** list backups and the file download adapter ([92bf028](https://github.com/amiwrpremium/eye-on-cards/commit/92bf02887a24227be19f0836ff46e6d0c233ac19))
+* describe backups ([74d1a7b](https://github.com/amiwrpremium/eye-on-cards/commit/74d1a7be3c66014fa7007c0bfcb5aeb8b544327f))
+* **screenshots:** redraw Settings with the backup row ([ff8e39e](https://github.com/amiwrpremium/eye-on-cards/commit/ff8e39e7d096910db829292e0e23f57bb3074a3a))
+
 ## [0.3.0](https://github.com/amiwrpremium/eye-on-cards/compare/v0.2.0...v0.3.0) (2026-12-27)
 
 

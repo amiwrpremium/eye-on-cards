@@ -20,9 +20,9 @@
 }
 
 .score__percent {
-  font-size: 3.5625rem;
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
   font-weight: 400;
-  line-height: 4rem;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -35,20 +35,21 @@
 }
 
 .score__skill-value {
-  font-size: 2rem;
-  line-height: 2.5rem;
+  font-size: var(--text-number);
+  line-height: var(--leading-number);
   font-variant-numeric: tabular-nums;
 }
 
 .score__skill-label {
   color: var(--color-text-muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
   font-weight: 500;
-  line-height: 1rem;
 }
 
 .score__count {
-  font-size: 1rem;
+  font-size: var(--text-heading);
+  line-height: var(--leading-heading);
   font-weight: 500;
 }
 
@@ -57,8 +58,8 @@
   margin-top: var(--space-1);
   color: var(--color-text-muted);
   text-align: center;
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
 }
 
 .score__chips {
@@ -76,7 +77,8 @@
   border-color: var(--color-outline-muted);
   background: transparent;
   color: var(--color-icon);
-  font-size: 0.875rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
 }
 
 .chip--highlight {
@@ -105,15 +107,15 @@
 }
 
 .stat__value {
-  font-size: 1.375rem;
+  font-size: var(--text-title);
+  line-height: var(--leading-title);
   font-weight: 500;
-  line-height: 1.75rem;
 }
 
 .stat__label {
   color: var(--color-text-muted);
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
 }
 
 .results__section {
@@ -124,7 +126,8 @@
 
 .results__hint {
   margin-top: calc(var(--space-2) * -1);
-  font-size: 0.8125rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
 }
 
 .mistakes {
@@ -152,11 +155,14 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
 }
 
 .mistake__truth {
   font-weight: 500;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .history {

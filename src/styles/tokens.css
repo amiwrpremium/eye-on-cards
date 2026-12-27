@@ -60,6 +60,24 @@
   --font-sans: 'Roboto Variable', roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, 'SF Mono', menlo, consolas, monospace;
 
+  /* Type scale: eight sizes, each line height a multiple of 4 px. */
+  --text-caption: 0.75rem;
+  --leading-caption: 1rem;
+  --text-label: 0.875rem;
+  --leading-label: 1.25rem;
+  --text-body: 1rem;
+  --leading-body: 1.5rem;
+  --text-heading: 1.25rem;
+  --leading-heading: 1.75rem;
+  --text-title: 1.5rem;
+  --leading-title: 2rem;
+  --text-number: 2rem;
+  --leading-number: 2.5rem;
+  --text-headline: 2.5rem;
+  --leading-headline: 3rem;
+  --text-display: 4rem;
+  --leading-display: 4rem;
+
   /* Shape */
   --radius-xs: 6px;
   --radius-sm: 8px;

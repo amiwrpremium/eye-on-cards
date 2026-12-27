@@ -114,23 +114,25 @@ export function ResultsScreen({
   return (
     <div class="screen">
       <TopBar
+        align="center"
         leading={<IconButton icon="close" label="Close results" onClick={onHome} />}
         title={
           <h1 class="screen__heading" ref={heading} tabIndex={-1}>
             Results
           </h1>
         }
-      />
-      <main class="screen__main results">
-        <section class="score" aria-label="Score">
+        trailing={
           <IconButton
             icon="lightbulb"
             label="How scores work"
-            class="score__help"
             onClick={() => {
               setScoringHelpOpen(true);
             }}
           />
+        }
+      />
+      <main class="screen__main results">
+        <section class="score" aria-label="Score">
           <div class="score__figures">
             <div class="score__percent">
               <span aria-hidden="true">

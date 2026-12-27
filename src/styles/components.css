@@ -165,7 +165,8 @@
   line-height: var(--leading-heading);
 }
 
-.top-bar--center .top-bar__title {
+.top-bar--center .top-bar__title,
+.top-bar--center .screen__heading {
   text-align: center;
   font-size: var(--text-body);
   line-height: var(--leading-body);

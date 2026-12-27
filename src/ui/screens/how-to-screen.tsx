@@ -63,10 +63,11 @@ export function HowToScreen({ onBack }: HowToScreenProps): JSX.Element {
             <div class="step__body">
               <h2 class="section-title">Answer the question</h2>
               <p class="muted">
-                Every few cards, a card with a dashed border appears. Tap how many times it has been
-                played so far. You have {formatDuration(DEFAULT_ROUND_CONFIG.answerMs)}, or the time
-                you set in Settings. With mixed questions, some show four cards instead: tap the one
-                played the most, or the one not played yet.
+                Every few cards, a card with a glowing blue ring and a question mark appears. Tap
+                how many times it has been played so far. You have{' '}
+                {formatDuration(DEFAULT_ROUND_CONFIG.answerMs)}, or the time you set in Settings.
+                With mixed questions, some show four cards instead: tap the one played the most, or
+                the one not played yet.
               </p>
               <div class="step__chips" aria-hidden="true">
                 <span class="chip">0</span>

@@ -55,6 +55,8 @@
   --glass-raised-shadow: 0 2px 8px rgb(40 48 110 / 8%);
   --glass-dialog: rgb(255 255 255 / 88%);
   --glass-blur: blur(24px) saturate(160%);
+  --primary-glow: rgb(67 85 185 / 40%);
+  --primary-highlight: rgb(255 255 255 / 25%);
 
   /* Cards */
   --card-face: #fff;
@@ -165,6 +167,8 @@
   --glass-raised-shadow: 0 0 transparent;
   --glass-dialog: rgb(22 26 46 / 88%);
   --glass-blur: blur(24px) saturate(140%);
+  --primary-glow: rgb(91 108 255 / 55%);
+  --primary-highlight: rgb(255 255 255 / 45%);
   --card-face: #f4f3ee;
   --card-border: #f4f3ee;
   --card-red: #b3261e;

@@ -23,8 +23,12 @@
   opacity: 0.5;
 }
 
+/* The main action: solid, with its own light under it. */
 .button--filled {
   background: var(--color-primary);
+  box-shadow:
+    inset 0 1px 0 var(--primary-highlight),
+    0 12px 32px var(--primary-glow);
   color: var(--color-on-primary);
 }
 

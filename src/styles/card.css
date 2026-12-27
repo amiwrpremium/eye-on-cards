@@ -80,21 +80,12 @@
   height: calc(var(--w) * 0.26);
 }
 
-/* The card being asked about: dashed, tinted, flat, with a ? badge. */
+/* The card being asked about: an indigo ring, lit from behind, with a ? badge. */
 .card--question {
-  --ink: var(--card-question-ink);
-  --red: var(--card-question-red);
-  --diamond: var(--card-question-red);
-  --club: var(--card-question-ink);
-
-  border: 2px dashed var(--card-question-border);
-  background: var(--card-question-bg);
-  box-shadow: none;
-}
-
-:root[data-four-color] .card--question {
-  --diamond: var(--card-question-blue);
-  --club: var(--card-question-green);
+  box-shadow:
+    0 0 0 2px var(--color-primary),
+    0 0 40px var(--primary-glow),
+    var(--card-shadow-raised);
 }
 
 .card__badge {

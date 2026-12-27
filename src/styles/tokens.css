@@ -70,12 +70,6 @@
   --card-shadow: 0 1px 2px rgb(23 27 45 / 12%), 0 8px 20px rgb(23 27 45 / 10%);
   --card-shadow-small: 0 1px 2px rgb(23 27 45 / 14%);
   --card-back: #4355b9;
-  --card-question-bg: #eef0ff;
-  --card-question-border: #4355b9;
-  --card-question-ink: #1b1d24;
-  --card-question-red: #c62828;
-  --card-question-blue: #1565c0;
-  --card-question-green: #2e7d32;
   --card-badge-bg: #4355b9;
   --card-badge-fg: #fff;
 
@@ -179,14 +173,6 @@
   --card-shadow: 0 1px 2px rgb(0 0 0 / 50%), 0 8px 24px rgb(0 0 0 / 40%);
   --card-shadow-small: 0 1px 2px rgb(0 0 0 / 50%);
   --card-back: #3d4fc4;
-  --card-question-bg: #20253a;
-  --card-question-border: #b9c3ff;
-  --card-question-ink: #e3e5ec;
-  --card-question-red: #ffb4ab;
-  --card-question-blue: #a8c7fa;
-  --card-question-green: #8fd49a;
-  --card-badge-bg: #b9c3ff;
-  --card-badge-fg: #102178;
 }
 
 /* Less transparency or more contrast asked for: solid surfaces instead of glass. */

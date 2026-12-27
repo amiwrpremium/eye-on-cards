@@ -47,6 +47,21 @@
   aspect-ratio: 5 / 7;
 }
 
+/* A light on the table behind the card in play, dealt or asked about. */
+.card-slot,
+.play__question-card {
+  position: relative;
+}
+
+.card-slot::before,
+.play__question-card::before {
+  position: absolute;
+  z-index: -1;
+  inset: -35%;
+  background: radial-gradient(closest-side, var(--light-pool), transparent);
+  content: '';
+}
+
 .play__deal .timer-bar {
   width: min(240px, 62vw, 40dvh);
 }

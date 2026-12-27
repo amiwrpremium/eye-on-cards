@@ -31,16 +31,16 @@
 }
 
 .home__title {
-  font-size: 1.75rem;
+  font-size: var(--text-headline);
+  line-height: var(--leading-headline);
   font-weight: 500;
-  line-height: 2.125rem;
   letter-spacing: -0.01em;
 }
 
 .home__lead {
   color: var(--color-text-muted);
-  font-size: 0.9375rem;
-  line-height: 1.375rem;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .rules-tile {
@@ -60,21 +60,23 @@
 
 .rules-tile__title {
   color: var(--color-text-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
   font-weight: 500;
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
 .rules-tile__main {
-  font-size: 0.9375rem;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   font-weight: 500;
 }
 
 .rules-tile__detail {
   color: var(--color-text-muted);
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
 }
 
 .rules-tile__change {
@@ -110,17 +112,20 @@
 }
 
 .best-tile__label {
-  font-size: 0.875rem;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   font-weight: 500;
 }
 
 .best-tile__combo {
   color: var(--color-text-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
 }
 
 .best-tile__value {
-  font-size: 1.375rem;
+  font-size: var(--text-title);
+  line-height: var(--leading-title);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -137,12 +142,14 @@
 }
 
 .install-card__title {
-  font-size: 1rem;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   font-weight: 500;
 }
 
 .install-card__body {
-  font-size: 0.875rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
 }
 
 .install-card__actions {
@@ -178,8 +185,8 @@
   }
 
   .home__title {
-    font-size: 1.5rem;
-    line-height: 1.875rem;
+    font-size: var(--text-number);
+    line-height: var(--leading-number);
   }
 }
 

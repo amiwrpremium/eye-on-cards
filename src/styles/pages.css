@@ -70,8 +70,8 @@
 .how-to__disclaimer {
   margin-top: auto;
   color: var(--color-text-muted);
-  font-size: 0.75rem;
-  line-height: 1.125rem;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
 }
 
 .how-to__done {
@@ -89,7 +89,8 @@
 .settings__title {
   padding: 0 var(--space-1);
   color: var(--color-primary);
-  font-size: 0.875rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
   font-weight: 500;
 }
 
@@ -110,13 +111,14 @@
 .settings__about {
   padding: var(--space-4);
   color: var(--color-text-muted);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
 }
 
 .settings__note {
   padding: 0 var(--space-1);
-  font-size: 0.8125rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
 }
 
 .settings-row {
@@ -146,11 +148,13 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 0.9375rem;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .settings-row__text .muted {
-  font-size: 0.875rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
 }
 
 .suit-preview {

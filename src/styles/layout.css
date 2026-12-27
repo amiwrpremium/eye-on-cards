@@ -65,7 +65,7 @@ body:has(.snackbar) .screen {
 .section-title {
   font-size: var(--text-heading);
   line-height: var(--leading-heading);
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .muted {

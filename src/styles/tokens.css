@@ -103,20 +103,20 @@
 }
 
 :root[data-theme='dark'] {
-  --color-bg: #111318;
-  --color-surface: #1b1e25;
-  --color-surface-variant: #262a33;
+  --color-bg: #0a0c18;
+  --color-surface: #161a2e;
+  --color-surface-variant: #232842;
   --color-outline: #8e93a1;
-  --color-outline-variant: #2e323c;
-  --color-outline-muted: #454a57;
-  --color-track: #2e323c;
-  --color-text: #e3e5ec;
-  --color-text-muted: #a9aebc;
+  --color-outline-variant: #262b42;
+  --color-outline-muted: #3c4260;
+  --color-track: #262b42;
+  --color-text: #f2f3fa;
+  --color-text-muted: #aeb2c0;
   --color-text-disabled: #6f7482;
-  --color-icon: #c4c8d4;
-  --color-primary: #b9c3ff;
-  --color-primary-hover: #dee1ff;
-  --color-on-primary: #12207a;
+  --color-icon: #d6d9e4;
+  --color-primary: #7b88ff;
+  --color-primary-hover: #9aa4ff;
+  --color-on-primary: #0b0e2a;
   --color-primary-container: #3b4279;
   --color-on-primary-container: #dee1ff;
   --color-display-timer: #6b76b8;
@@ -131,12 +131,12 @@
   --color-on-snackbar: #2f3036;
   --color-snackbar-action: #4355b9;
   --color-scrim: rgb(0 0 0 / 60%);
-  --card-face: #ecebe6;
-  --card-border: #ecebe6;
+  --card-face: #f4f3ee;
+  --card-border: #f4f3ee;
   --card-red: #b3261e;
   --card-shadow: 0 1px 2px rgb(0 0 0 / 50%), 0 8px 24px rgb(0 0 0 / 40%);
   --card-shadow-small: 0 1px 2px rgb(0 0 0 / 50%);
-  --card-back: #3a4ba8;
+  --card-back: #3d4fc4;
   --card-question-bg: #20253a;
   --card-question-border: #b9c3ff;
   --card-question-ink: #e3e5ec;

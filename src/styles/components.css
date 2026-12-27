@@ -32,14 +32,22 @@
   background: var(--color-primary-hover);
 }
 
+/* Raised glass: a step above the panels. */
 .button--outlined {
-  border-color: var(--color-outline);
+  border-color: var(--glass-raised-border);
+  background: var(--glass-raised);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--glass-raised-shadow);
   color: var(--color-text);
 }
 
-.button--text:hover,
-.button--outlined:hover {
+.button--text:hover {
   background: var(--color-surface-variant);
+}
+
+.button--outlined:hover {
+  background: var(--glass-raised-hover);
 }
 
 .button--large {
@@ -133,6 +141,19 @@
   min-width: var(--touch-target);
 }
 
+/* Top bar buttons are raised glass circles. */
+.top-bar .icon-button {
+  border: 1px solid var(--glass-raised-border);
+  background: var(--glass-raised);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--glass-raised-shadow);
+}
+
+.top-bar .icon-button:hover {
+  background: var(--glass-raised-hover);
+}
+
 .top-bar__title {
   flex: 1;
   min-width: 0;
@@ -177,8 +198,9 @@
   display: flex;
   height: var(--touch-target);
   overflow: hidden;
-  border: 1px solid var(--color-outline);
+  border: 1px solid var(--glass-raised-border);
   border-radius: var(--radius-full);
+  background: var(--glass-raised);
 }
 
 .segmented__option {
@@ -191,7 +213,7 @@
 }
 
 .segmented__option + .segmented__option {
-  border-left: 1px solid var(--color-outline);
+  border-left: 1px solid var(--glass-raised-border);
 }
 
 .segmented__input {
@@ -233,7 +255,7 @@
 }
 
 .segmented__option:hover .segmented__input:not(:checked) + .segmented__label {
-  background: var(--color-surface-variant);
+  background: var(--glass-raised-hover);
 }
 
 /* Slider: a native range input with a filled track and labelled ends */
@@ -476,11 +498,14 @@
 .dialog {
   width: min(100% - 48px, 340px);
   padding: var(--space-6);
-  border: 0;
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  background: var(--glass-dialog);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 8px 32px rgb(0 0 0 / 24%);
   color: var(--color-text);
-  box-shadow: 0 8px 32px rgb(0 0 0 / 24%);
+  backdrop-filter: var(--glass-blur);
 }
 
 /* Room for a longer explanation, such as how scores work. */

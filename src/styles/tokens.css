@@ -43,6 +43,19 @@
   --light-indigo: rgb(91 108 255 / 22%);
   --light-rose: rgb(232 69 123 / 14%);
 
+  /* Layered glass: panels sit on the stage, raised glass (buttons, chips) sits a step above */
+  --glass: rgb(255 255 255 / 55%);
+  --glass-border: rgb(255 255 255 / 90%);
+  --glass-edge: rgb(27 29 36 / 6%);
+  --glass-highlight: #fff;
+  --glass-shadow: 0 16px 40px rgb(40 48 110 / 12%);
+  --glass-raised: rgb(255 255 255 / 80%);
+  --glass-raised-hover: #fff;
+  --glass-raised-border: rgb(27 29 36 / 10%);
+  --glass-raised-shadow: 0 2px 8px rgb(40 48 110 / 8%);
+  --glass-dialog: rgb(255 255 255 / 88%);
+  --glass-blur: blur(24px) saturate(160%);
+
   /* Cards */
   --card-face: #fff;
   --card-border: #dcdfe8;
@@ -141,6 +154,17 @@
   --light-spot: rgb(255 255 255 / 10%);
   --light-indigo: rgb(91 108 255 / 42%);
   --light-rose: rgb(232 69 123 / 26%);
+  --glass: rgb(255 255 255 / 6%);
+  --glass-border: rgb(255 255 255 / 10%);
+  --glass-edge: transparent;
+  --glass-highlight: rgb(255 255 255 / 10%);
+  --glass-shadow: 0 16px 40px rgb(0 0 0 / 35%);
+  --glass-raised: rgb(255 255 255 / 10%);
+  --glass-raised-hover: rgb(255 255 255 / 16%);
+  --glass-raised-border: rgb(255 255 255 / 16%);
+  --glass-raised-shadow: 0 0 transparent;
+  --glass-dialog: rgb(22 26 46 / 88%);
+  --glass-blur: blur(24px) saturate(140%);
   --card-face: #f4f3ee;
   --card-border: #f4f3ee;
   --card-red: #b3261e;
@@ -155,4 +179,18 @@
   --card-question-green: #8fd49a;
   --card-badge-bg: #b9c3ff;
   --card-badge-fg: #102178;
+}
+
+/* Less transparency or more contrast asked for: solid surfaces instead of glass. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root,
+  :root[data-theme='dark'] {
+    --glass: var(--color-surface);
+    --glass-border: var(--color-outline-variant);
+    --glass-raised: var(--color-surface);
+    --glass-raised-hover: var(--color-surface-variant);
+    --glass-raised-border: var(--color-outline);
+    --glass-dialog: var(--color-surface);
+    --glass-blur: none;
+  }
 }

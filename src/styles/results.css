@@ -74,9 +74,8 @@
   width: auto;
   height: 32px;
   padding: 0 var(--space-4);
-  border-color: var(--color-outline-muted);
-  background: transparent;
-  color: var(--color-icon);
+  border-radius: var(--radius-full);
+  color: var(--color-text);
   font-size: var(--text-label);
   line-height: var(--leading-label);
 }

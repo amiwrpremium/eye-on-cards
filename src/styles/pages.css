@@ -54,9 +54,9 @@
   justify-content: center;
   width: 48px;
   height: 40px;
-  border: 1px solid var(--color-outline);
+  border: 1px solid var(--glass-raised-border);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: var(--glass-raised);
   font-weight: 500;
 }
 

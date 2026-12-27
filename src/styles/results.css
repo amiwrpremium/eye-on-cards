@@ -113,7 +113,7 @@
 .stat__value {
   font-size: var(--text-title);
   line-height: var(--leading-title);
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .stat__label {

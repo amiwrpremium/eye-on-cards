@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/preact';
+import { fireEvent, render, screen, within } from '@testing-library/preact';
 import { describe, expect, mock, test } from 'bun:test';
 
 import { HomeScreen, type HomeScreenProps } from './home-screen.tsx';
@@ -36,14 +36,15 @@ describe('HomeScreen', () => {
     expect(document.title).toBe('Eye on Cards');
   });
 
-  test('sums up the round rules and their best score', () => {
+  test('sums up the round rules with their best score on the same panel', () => {
     renderHome();
     const rules = screen.getByRole('region', { name: 'Round rules' });
     expect(rules.textContent).toContain('1 deck · Normal · 1.5 s per card');
     expect(rules.textContent).toContain(
       'First question after 8 cards, then every 3–5 cards · 5 s to answer',
     );
-    expect(screen.getByText('84%')).toBeDefined();
+    expect(within(rules).getByText('Best score')).toBeDefined();
+    expect(within(rules).getByText('84%')).toBeDefined();
   });
 
   test('shows a dash when there is no best score yet for these rules', () => {
@@ -59,8 +60,8 @@ describe('HomeScreen', () => {
         questionMix: 'mixed',
       },
     });
-    expect(screen.getByText('—')).toBeDefined();
     const rules = screen.getByRole('region', { name: 'Round rules' });
+    expect(within(rules).getByText('—')).toBeDefined();
     expect(rules.textContent).toContain('4 decks · Fast · 0.8 s per card');
     expect(rules.textContent).toContain(
       'Mixed questions, the first after 16 cards, then every 2–3 cards',

@@ -49,7 +49,7 @@ test.describe('Backup', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByRole('region', { name: 'Round rules' })).toContainText('2 decks');
-    await expect(page.locator('.best-tile')).toContainText('77%');
+    await expect(page.locator('.home-panel__best')).toContainText('77%');
   });
 
   test('refuses a file that is not a backup', async ({ page }) => {

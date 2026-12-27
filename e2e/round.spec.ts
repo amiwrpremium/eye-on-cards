@@ -138,7 +138,7 @@ test.describe('A round', () => {
     await expect(help).toBeHidden();
 
     await page.getByRole('button', { name: 'Home' }).click();
-    await expect(page.locator('.best-tile')).toContainText('100%');
+    await expect(page.locator('.home-panel__best')).toContainText('100%');
   });
 
   test('lists mistakes with what was said', async ({ page }) => {
@@ -175,9 +175,9 @@ test.describe('A round', () => {
     await expect(page.getByText('Wrong card')).toBeVisible();
 
     await page.getByRole('button', { name: 'Home' }).click();
-    await expect(page.locator('.best-tile')).toContainText('100%');
+    await expect(page.locator('.home-panel__best')).toContainText('100%');
     await chooseRound(page, 2, 'Fast', 'Counts');
-    await expect(page.locator('.best-tile')).toContainText('—');
+    await expect(page.locator('.home-panel__best')).toContainText('—');
   });
 
   test('shows four cards to pick from and how often each was played', async ({ page }) => {

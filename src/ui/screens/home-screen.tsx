@@ -81,33 +81,33 @@ export function HomeScreen({
           </p>
         </div>
 
-        <section class="tile rules-tile" aria-labelledby="rules-title">
-          <div class="rules-tile__text">
-            <h2 class="rules-tile__title" id="rules-title">
+        {/* The rules and the best score for them, together on one panel. */}
+        <section class="tile home-panel" aria-labelledby="rules-title">
+          <div class="home-panel__head">
+            <h2 class="home-panel__title" id="rules-title">
               Round rules
             </h2>
-            <p class="rules-tile__main">{roundRulesLabel(round)}</p>
-            <p class="rules-tile__detail">{questionsSummary(round)}</p>
+            <button
+              type="button"
+              class="button button--outlined home-panel__change"
+              aria-label="Change round rules"
+              onClick={onEditRules}
+            >
+              Change
+            </button>
           </div>
-          <button
-            type="button"
-            class="button button--outlined rules-tile__change"
-            aria-label="Change round rules"
-            onClick={onEditRules}
-          >
-            Change
-          </button>
+          <p class="home-panel__rules">{roundRulesLabel(round)}</p>
+          <p class="home-panel__detail">{questionsSummary(round)}</p>
+          <div class="home-panel__best">
+            <div class="home-panel__best-text">
+              <span class="home-panel__best-label">Best score</span>
+              <span class="home-panel__best-combo">With these rules</span>
+            </div>
+            <span class="home-panel__best-value">{percentLabel(bestFor(bestScores, round))}</span>
+          </div>
         </section>
 
         <div class="home__footer">
-          <div class="tile best-tile">
-            <div class="best-tile__text">
-              <span class="best-tile__label">Best score</span>
-              <span class="best-tile__combo">With these rules</span>
-            </div>
-            <span class="best-tile__value">{percentLabel(bestFor(bestScores, round))}</span>
-          </div>
-
           <div class="home__actions">
             <button type="button" class="button button--filled button--large" onClick={onStart}>
               <Icon name="play" size={20} />

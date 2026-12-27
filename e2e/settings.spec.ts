@@ -50,7 +50,7 @@ test.describe('Settings', () => {
     await expect(page.getByRole('region', { name: 'Round rules' })).toContainText(
       '1 deck · 1.6 s per card',
     );
-    await expect(page.locator('.best-tile')).toContainText('—');
+    await expect(page.locator('.home-panel__best')).toContainText('—');
   });
 
   test('slows a card down to 10 s at the right end of the speed slider', async ({ page }) => {

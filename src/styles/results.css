@@ -203,11 +203,13 @@
 }
 
 .history__question--right {
+  border: 1px solid color-mix(in srgb, var(--color-correct) 40%, transparent);
   background: var(--color-correct-container);
   color: var(--color-on-correct-container);
 }
 
 .history__question--wrong {
+  border: 1px solid color-mix(in srgb, var(--color-wrong) 40%, transparent);
   background: var(--color-wrong-container);
   color: var(--color-on-wrong-container);
 }

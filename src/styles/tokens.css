@@ -100,6 +100,7 @@
   --radius-sm: 8px;
   --radius-md: 16px;
   --radius-lg: 24px;
+  --radius-xl: 32px;
   --radius-full: 999px;
 
   /* Spacing: an 8 px grid. The 4 px half step is only for an icon beside its words or tight lines of text. */

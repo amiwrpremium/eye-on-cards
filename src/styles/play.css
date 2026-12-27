@@ -79,12 +79,22 @@
   --card-width: min(176px, 44vw, 28dvh);
 }
 
+/* The question, its timer and the answers, together on one glass panel. */
 .play__panel {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-6);
   width: 100%;
+  padding: var(--space-6);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  background: var(--glass);
+  box-shadow:
+    0 0 0 1px var(--glass-edge),
+    inset 0 1px 0 var(--glass-highlight),
+    var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
 }
 
 .play__prompt {
@@ -92,7 +102,8 @@
   text-align: center;
   font-size: var(--text-title);
   line-height: var(--leading-title);
-  font-weight: 500;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .countdown {
@@ -123,10 +134,11 @@
   color: var(--color-timer-low);
 }
 
+/* Close together, so eight decks' answers, five to a row, keep 48 px each on a phone. */
 .answers {
   display: grid;
   grid-template-columns: repeat(var(--answer-columns, 3), minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-2);
   width: 100%;
 }
 
@@ -171,7 +183,7 @@
 .answer__value {
   font-size: var(--text-number);
   line-height: var(--leading-number);
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .answer__tag {
@@ -279,6 +291,10 @@
   .play__question,
   .play__panel {
     gap: var(--space-2);
+  }
+
+  .play__panel {
+    padding: var(--space-4);
   }
 
   .play__question-card .card {

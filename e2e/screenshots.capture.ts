@@ -26,6 +26,19 @@ const PHONE = {
 } as const;
 
 async function capture(page: Page, name: string, { isFullPage = false } = {}): Promise<void> {
+  const viewport = page.viewportSize();
+  // The stage's lights are fixed to the screen, so a full-page shot would light only its top.
+  // Grow the screen to the page for the shot, then put it back.
+  const tall =
+    isFullPage && viewport !== null
+      ? {
+          width: viewport.width,
+          height: await page.evaluate(() => document.documentElement.scrollHeight),
+        }
+      : null;
+  if (tall !== null) {
+    await page.setViewportSize(tall);
+  }
   await page.screenshot({
     path: path.join(DIRECTORY, `${name}.png`),
     fullPage: isFullPage,
@@ -33,6 +46,9 @@ async function capture(page: Page, name: string, { isFullPage = false } = {}): P
     animations: 'allow',
     caret: 'hide',
   });
+  if (tall !== null && viewport !== null) {
+    await page.setViewportSize(viewport);
+  }
 }
 
 /** Replaces the secure generator with a seeded one, for this page only. */

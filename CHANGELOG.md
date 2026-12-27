@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.6.0](https://github.com/amiwrpremium/eye-on-cards/compare/v0.5.0...v0.6.0) (2026-12-27)
+
+
+### Features
+
+* **home:** enlarge the hero cards and light the table under them ([645259b](https://github.com/amiwrpremium/eye-on-cards/commit/645259b5febc14c95e11bd67513afaeb6cb66493))
+* **home:** put the best score on the round rules panel ([4ca786e](https://github.com/amiwrpremium/eye-on-cards/commit/4ca786e989c8f8df974080dec11d4012a5c6e98d))
+* **play:** light the card in play, and ring the asked card instead of dashing it ([07a2a35](https://github.com/amiwrpremium/eye-on-cards/commit/07a2a3575a119a695e7f04ebcc889356fb68f2cf))
+* **play:** put the question, timer and answers on one glass panel ([17a4051](https://github.com/amiwrpremium/eye-on-cards/commit/17a40518b43f30e69fb13e3421d597afb55a8178))
+* **play:** thicken the answer timer to 8 px ([8ba14cd](https://github.com/amiwrpremium/eye-on-cards/commit/8ba14cddb6a19c2f07243336080e547b9f4a4c69))
+* **results:** bold the stat numbers ([42c0301](https://github.com/amiwrpremium/eye-on-cards/commit/42c0301f8f8b9b919ffdd58ebbd4f2cd474422a1))
+* **results:** give the right and wrong tiles an edge ([71c7821](https://github.com/amiwrpremium/eye-on-cards/commit/71c7821b6e8c1fca44689abbb333766d269b6635))
+* **results:** list the mistakes on one glass panel ([09f01d6](https://github.com/amiwrpremium/eye-on-cards/commit/09f01d6d258db4e01d68073789c3d8ffd91ab140))
+* **results:** make the score the hero, with Skill beside it ([d7a3935](https://github.com/amiwrpremium/eye-on-cards/commit/d7a39354193002e7c61c03729288f6cad4da7fcc))
+* **results:** move How scores work into the top bar ([e6be9e4](https://github.com/amiwrpremium/eye-on-cards/commit/e6be9e4dd53a8869a51d7e2de07ac7d5e695d6d3))
+* **theme:** bold the section titles ([cdd616a](https://github.com/amiwrpremium/eye-on-cards/commit/cdd616a5531218453bd45511db3ecc518522660d))
+* **theme:** darken light mode's muted text so it reads on glass and under the lights ([6e32653](https://github.com/amiwrpremium/eye-on-cards/commit/6e3265324f701932f20496adfb2e2ad29f6ff498))
+* **theme:** deepen dark mode into a night stage ([25c9b62](https://github.com/amiwrpremium/eye-on-cards/commit/25c9b62b1d885efb2e90c289cd2ea2f2d01e138f))
+* **theme:** give the main button its own light ([5e1ccd6](https://github.com/amiwrpremium/eye-on-cards/commit/5e1ccd648e74573442bf4f256cb499a3248ef4a2))
+* **theme:** light the stage with a top band and soft indigo and rose lights ([986453c](https://github.com/amiwrpremium/eye-on-cards/commit/986453c41e70526a87ad1d574d3e18b27d6c0e3c))
+* **theme:** round dialogs and large surfaces at 24 px ([00e906e](https://github.com/amiwrpremium/eye-on-cards/commit/00e906e12c188f2c8d4aa0d44dfe69812d25b02b))
+* **theme:** set every font size on an eight-step type scale ([be9c66b](https://github.com/amiwrpremium/eye-on-cards/commit/be9c66b7a9e132337f56c773f83d4129be96809d))
+* **theme:** space everything on an 8-point grid ([3c10181](https://github.com/amiwrpremium/eye-on-cards/commit/3c10181b5676068de65eda8da12bd72ec820453b))
+* **theme:** tint right and wrong in dark mode instead of filling them ([215ba65](https://github.com/amiwrpremium/eye-on-cards/commit/215ba6593d1366f27cd547ce32005ebff27f68ab))
+* **theme:** turn panels, buttons, chips and dialogs into layered glass ([21cac73](https://github.com/amiwrpremium/eye-on-cards/commit/21cac73c29d423dfbfcc792837a2d51ef8c3f81d))
+
+
+### Code changes
+
+* **styles:** write each repeated spacing value once ([5aeaea1](https://github.com/amiwrpremium/eye-on-cards/commit/5aeaea1e392eed2aac71cc1ebbe8b64ce74e3c72))
+
+
+### Documentation
+
+* **decisions:** record the type scale, 8-point grid, glass and lights ([63be9a6](https://github.com/amiwrpremium/eye-on-cards/commit/63be9a6c999e1445b22f0e8b948e898b97c33821))
+* describe the lit stage, the glass and the ringed question card ([e6836db](https://github.com/amiwrpremium/eye-on-cards/commit/e6836dba0752f57ec2ad860ce80fceb4ad678a29))
+* **screenshots:** redraw every screen with the new look ([e0632b3](https://github.com/amiwrpremium/eye-on-cards/commit/e0632b36d43f246da4b046f4013bc434fd4b09a1))
+
 ## [0.5.0](https://github.com/amiwrpremium/eye-on-cards/compare/v0.4.0...v0.5.0) (2026-12-27)
 
 

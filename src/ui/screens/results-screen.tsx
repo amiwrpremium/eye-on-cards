@@ -191,13 +191,13 @@ export function ResultsScreen({
           {summary.mistakes.length === 0 ? (
             <p class="muted">No mistakes. Every answer was right.</p>
           ) : (
-            <ul class="mistakes">
+            <ul class="tile mistakes">
               {summary.mistakes.map((entry) => (
-                <li key={entry.position} class="tile mistake">
+                <li key={entry.position} class="mistake">
                   <PlayingCard card={entry.question.card} variant="mini" />
                   <div class="mistake__text">
                     <span class="mistake__truth">{truthLabel(entry)}</span>
-                    <span class="muted">{saidLabel(entry)}</span>
+                    <span class="mistake__said">{saidLabel(entry)}</span>
                   </div>
                 </li>
               ))}

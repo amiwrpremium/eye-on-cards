@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.3.0](https://github.com/amiwrpremium/eye-on-cards/compare/v0.2.0...v0.3.0) (2026-12-27)
+
+
+### Features
+
+* **format:** name the share of the shoe dealt in round labels when below 100% ([583c77a](https://github.com/amiwrpremium/eye-on-cards/commit/583c77a07feb880c31c7b8bc21e54c48c29a9350))
+* **round:** deal only the round's share of the shoe ([f6c6e4f](https://github.com/amiwrpremium/eye-on-cards/commit/f6c6e4f93aea0cf4a69acc15f4f297d9305ee279))
+* **rules:** add a shoe depth from 25% to 100%, the whole shoe by default ([41f5ce5](https://github.com/amiwrpremium/eye-on-cards/commit/41f5ce544a06ea230b96bfc40a78c555457e968f))
+* **scores:** keep best scores apart by shoe depth, reading older ones as the whole shoe ([abc3bd6](https://github.com/amiwrpremium/eye-on-cards/commit/abc3bd6085291a49bc4afa93fa6ec10ef3e83bbf))
+* **settings:** add the Shoe depth control with buttons, a slider and a tooltip ([2a8575a](https://github.com/amiwrpremium/eye-on-cards/commit/2a8575a3ef3d1ea3653e3c034ef19df8d86f7df4))
+* **settings:** keep the shoe depth in saved settings ([dd7598c](https://github.com/amiwrpremium/eye-on-cards/commit/dd7598cd3af5f5d366d464b48600415516a63245))
+
+
+### Code changes
+
+* **rules:** count the cards in a shoe in one place ([78f1f24](https://github.com/amiwrpremium/eye-on-cards/commit/78f1f2415739ca670d1dafe80c3b2c67154ac047))
+
+
+### Documentation
+
+* describe the shoe depth ([ff042e2](https://github.com/amiwrpremium/eye-on-cards/commit/ff042e2ae60be8378aa15d9f5c6a9f47fb2f07f0))
+* **screenshots:** redraw Settings with the Shoe depth control ([1193245](https://github.com/amiwrpremium/eye-on-cards/commit/1193245317c6f1909e6fd2f8188e91a06d4739fc))
+
 ## [0.2.0](https://github.com/amiwrpremium/eye-on-cards/compare/v0.1.1...v0.2.0) (2026-12-26)
 
 

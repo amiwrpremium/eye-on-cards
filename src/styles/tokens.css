@@ -139,10 +139,10 @@
   --color-on-primary-container: #dee1ff;
   --color-display-timer: #6b76b8;
   --color-correct: #8fd49a;
-  --color-correct-container: #0f5223;
+  --color-correct-container: rgb(61 220 132 / 16%);
   --color-on-correct-container: #b6f2c0;
   --color-wrong: #ffb4ab;
-  --color-wrong-container: #8c1d18;
+  --color-wrong-container: rgb(255 107 107 / 18%);
   --color-on-wrong-container: #ffdad6;
   --color-timer-low: #ffb4ab;
   --color-snackbar: #e3e5ec;

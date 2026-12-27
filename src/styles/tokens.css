@@ -37,6 +37,12 @@
   --color-snackbar-action: #b9c3ff;
   --color-scrim: rgb(23 27 45 / 40%);
 
+  /* Ambient light: the band across the top and the lights behind every screen */
+  --stage-band: #dce1ff;
+  --light-spot: rgb(255 255 255 / 90%);
+  --light-indigo: rgb(91 108 255 / 22%);
+  --light-rose: rgb(232 69 123 / 14%);
+
   /* Cards */
   --card-face: #fff;
   --card-border: #dcdfe8;
@@ -131,6 +137,10 @@
   --color-on-snackbar: #2f3036;
   --color-snackbar-action: #4355b9;
   --color-scrim: rgb(0 0 0 / 60%);
+  --stage-band: #161c40;
+  --light-spot: rgb(255 255 255 / 10%);
+  --light-indigo: rgb(91 108 255 / 42%);
+  --light-rose: rgb(232 69 123 / 26%);
   --card-face: #f4f3ee;
   --card-border: #f4f3ee;
   --card-red: #b3261e;

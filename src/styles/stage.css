@@ -1,0 +1,48 @@
+/* The stage: a lit band across the top of every screen, and soft lights in the cards' colors. */
+
+html {
+  /* The band scrolls with the page; the lights below stay put behind it. */
+  background: linear-gradient(var(--stage-band), var(--color-bg) 480px) no-repeat var(--color-bg);
+}
+
+/* Indigo from the card back, rose from the hearts, a spotlight from above: by the column, even on wide screens. */
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(300px 420px at 50% -64px, var(--light-spot), transparent),
+    radial-gradient(
+      260px circle at max(8%, calc(50% - 280px)) 224px,
+      var(--light-indigo),
+      transparent
+    ),
+    radial-gradient(
+      224px circle at min(94%, calc(50% + 280px)) 264px,
+      var(--light-rose),
+      transparent
+    ),
+    radial-gradient(
+      256px circle at max(0%, calc(50% - 320px)) 82%,
+      var(--light-indigo),
+      transparent
+    ),
+    radial-gradient(
+      232px circle at min(100%, calc(50% + 320px)) 96%,
+      var(--light-rose),
+      transparent
+    );
+  content: '';
+  pointer-events: none;
+}
+
+/* Less transparency or more contrast asked for: a plain stage. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html {
+    background: var(--color-bg);
+  }
+
+  body::before {
+    display: none;
+  }
+}

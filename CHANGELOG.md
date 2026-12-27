@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.0](https://github.com/amiwrpremium/eye-on-cards/compare/v0.4.0...v0.5.0) (2026-12-27)
+
+
+### Features
+
+* **settings:** restore every setting to its default after asking ([22978f4](https://github.com/amiwrpremium/eye-on-cards/commit/22978f4c393be3dd960dbd90c536d361e0630def))
+
+
+### Documentation
+
+* mention restoring the default settings ([2ca41e2](https://github.com/amiwrpremium/eye-on-cards/commit/2ca41e2cec1dd12af302d3413f42be99b17140a1))
+* **screenshots:** redraw Settings with Restore default settings ([a627120](https://github.com/amiwrpremium/eye-on-cards/commit/a627120867d48acc4dd88b45075798d7017a32a4))
+
 ## [0.4.0](https://github.com/amiwrpremium/eye-on-cards/compare/v0.3.0...v0.4.0) (2026-12-27)
 
 

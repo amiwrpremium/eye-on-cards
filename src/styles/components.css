@@ -111,7 +111,7 @@
   display: block;
   width: max-content;
   max-width: min(300px, calc(100vw - 64px));
-  padding: var(--space-4) var(--space-4);
+  padding: var(--space-4);
   border-radius: var(--radius-sm);
   background: var(--color-snackbar);
   box-shadow: var(--card-shadow);

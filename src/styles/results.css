@@ -19,12 +19,22 @@
   gap: var(--space-6);
 }
 
+/* The score is the hero: the display size, with a light of its own. */
 .score__percent {
   font-size: var(--text-display);
   line-height: var(--leading-display);
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 32px var(--primary-glow);
+}
+
+/* The sign sits smaller, top-aligned, so the number leads. */
+.score__unit {
+  font-size: var(--text-number);
+  line-height: var(--leading-number);
+  letter-spacing: 0;
+  vertical-align: top;
 }
 
 .score__skill {
@@ -37,6 +47,7 @@
 .score__skill-value {
   font-size: var(--text-number);
   line-height: var(--leading-number);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -45,6 +56,8 @@
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
   font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .score__count {

@@ -133,7 +133,10 @@ export function ResultsScreen({
           />
           <div class="score__figures">
             <div class="score__percent">
-              <span aria-hidden="true">{shownPercent}%</span>
+              <span aria-hidden="true">
+                {shownPercent}
+                <span class="score__unit">%</span>
+              </span>
               <span class="visually-hidden">{summary.percent}%</span>
             </div>
             {/* The label comes first for screen readers and shows under the number. */}

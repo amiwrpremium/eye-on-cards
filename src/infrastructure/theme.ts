@@ -4,7 +4,7 @@ import { resolveTheme, type ResolvedTheme, type Settings } from '../domain/setti
 /** Matches the page background, so the browser bar blends in. */
 export const THEME_COLORS: Readonly<Record<ResolvedTheme, string>> = {
   light: '#f5f6fa',
-  dark: '#111318',
+  dark: '#0a0c18',
 };
 
 export const DARK_QUERY = '(prefers-color-scheme: dark)';

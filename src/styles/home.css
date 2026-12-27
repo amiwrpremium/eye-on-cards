@@ -152,6 +152,11 @@
   line-height: var(--leading-label);
 }
 
+/* On the card's own color, text buttons take its text color, not the primary. */
+.install-card .button--text {
+  color: var(--color-on-primary-container);
+}
+
 .install-card__actions {
   display: flex;
   grid-column: 1 / -1;

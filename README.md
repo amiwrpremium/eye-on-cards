@@ -83,7 +83,9 @@ see [docs/self-hosting.md](docs/self-hosting.md).
 - A skill score beside the raw score takes out what tapping at random would get.
 - A shuffle with a riffle sound, then sounds for every card and every answer, all made in the
   browser.
-- Light and dark themes, plus an optional four-color deck.
+- Light and dark themes on a lit stage, with glass panels and soft lights in the cards' colors,
+  plus an optional four-color deck. Asking the system for less transparency or more contrast
+  turns the glass solid and the lights off.
 - Installs as an app and works offline. On iPhone and iPad, where Safari has no install button,
   Home shows how to add it from the Share menu.
 - Fair play: leaving the app stops the round, and there is no way to scroll back.
@@ -98,8 +100,8 @@ Screenshots of every screen, at phone and desktop size in both themes, are in
 
 1. All decks are shuffled into one pile, with a riffle on screen.
 2. Cards are dealt one by one, from 0.3 s to 10 s each, with a short blank in between.
-3. After the first few cards, and then every few cards at random, a card appears with a dashed
-   border.
+3. After the first few cards, and then every few cards at random, a card appears with a glowing
+   blue ring and a question mark.
 4. Say how many times it has been played, from 0 up to the number of decks, since a card can't
    come up more often than that. You have 5 seconds, or the time you set.
 5. With mixed questions, about half show four cards instead: pick the one played the most, or

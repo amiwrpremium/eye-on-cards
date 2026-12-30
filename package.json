@@ -102,7 +102,7 @@
   },
   "overrides": {
     "katex": "0.19.1",
-    "minimatch": "11.0.22",
+    "minimatch": "11.0.25",
     "qs": "6.17.2"
   },
   "trustedDependencies": [
